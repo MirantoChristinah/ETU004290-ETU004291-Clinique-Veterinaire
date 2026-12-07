@@ -66,14 +66,7 @@ return [
 	 *         Database Settings          *
 	 **************************************/
 	'database' => [
-		// MySQL Example:
-		'host'     => 'localhost', 
-		'dbname'   => 'flight',
-		'user'     => 'root',  
-		'password' => '',
-
-		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => dirname(__DIR__, 2) . $ds . 'sql' . $ds . 'database.db',
 	],
 
 	// Google OAuth Credentials
