@@ -1,0 +1,142 @@
+PRAGMA foreign_keys = ON;
+
+
+CREATE TABLE roles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE,
+    descri TEXT,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now'))
+);
+INSERT INTO roles (nom) VALUES ('utilisateur'), ('gestionnaire'), ('administrateur');
+
+CREATE TABLE utilisateurs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_complet TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    mot_de_passe_hache TEXT NOT NULL,
+    role_id INTEGER NOT NULL,
+    est_actif INTEGER NOT NULL DEFAULT 1 CHECK (est_actif IN (0,1)),
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    date_modification DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE jetons_reinitialisation (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    jeton_hache TEXT NOT NULL UNIQUE,
+    date_expiration DATETIME NOT NULL,
+    date_utilisation DATETIME,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
+-- date_suppression : NULL = actif, sinon dans la corbeille
+CREATE TABLE clients (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prenom TEXT NOT NULL,
+    nom TEXT NOT NULL,
+    telephone TEXT,
+    email TEXT COLLATE NOCASE,
+    adresse TEXT,
+    date_suppression DATETIME,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    date_modification DATETIME NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE animaux (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    nom TEXT NOT NULL,
+    espece TEXT NOT NULL,
+    race TEXT,
+    date_naissance DATE,
+    sexe TEXT NOT NULL DEFAULT 'inconnu' CHECK (sexe IN ('male','femelle','inconnu')),
+    poids_kg REAL CHECK (poids_kg > 0),
+    notes TEXT,
+    date_suppression DATETIME,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    date_modification DATETIME NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (id, client_id),
+    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    description TEXT,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE produits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    categorie_id INTEGER,
+    nom TEXT NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('produit','service')),
+    description TEXT,
+    prix_unitaire INTEGER NOT NULL CHECK (prix_unitaire >= 0),
+    quantite_stock INTEGER CHECK (quantite_stock >= 0),
+    est_actif INTEGER NOT NULL DEFAULT 1 CHECK (est_actif IN (0,1)),
+    date_suppression DATETIME,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    date_modification DATETIME NOT NULL DEFAULT (datetime('now')),
+    CHECK ((type = 'produit' AND quantite_stock IS NOT NULL)
+        OR (type = 'service' AND quantite_stock IS NULL)),
+    FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE SET NULL
+);
+
+CREATE TABLE commandes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    animal_id INTEGER,
+    utilisateur_id INTEGER NOT NULL,
+    date_commande DATETIME NOT NULL DEFAULT (datetime('now')),
+    statut TEXT NOT NULL DEFAULT 'en_attente'
+        CHECK (statut IN ('en_attente','payee','annulee')),
+    montant_total INTEGER NOT NULL DEFAULT 0 CHECK (montant_total >= 0),
+    notes TEXT,
+    date_suppression DATETIME,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    date_modification DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT,
+    -- l'animal doit appartenir au client de la commande
+    FOREIGN KEY (animal_id, client_id) REFERENCES animaux(id, client_id) ON DELETE RESTRICT,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE lignes_commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commande_id INTEGER NOT NULL,
+    produit_id INTEGER NOT NULL,
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_unitaire INTEGER NOT NULL CHECK (prix_unitaire >= 0),  -- prix au moment de la vente
+    total_ligne INTEGER GENERATED ALWAYS AS (quantite * prix_unitaire) STORED,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+    FOREIGN KEY (produit_id) REFERENCES produits(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE journaux_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER,
+    action TEXT NOT NULL,
+    entite TEXT NOT NULL,
+    entite_id INTEGER,
+    details TEXT,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
+CREATE UNIQUE INDEX uq_clients_email ON clients(email) WHERE date_suppression IS NULL;
+CREATE INDEX idx_clients_nom ON clients(nom, prenom);
+CREATE INDEX idx_animaux_client ON animaux(client_id);
+CREATE INDEX idx_produits_categorie ON produits(categorie_id);
+CREATE INDEX idx_produits_nom ON produits(nom);
+CREATE INDEX idx_commandes_client ON commandes(client_id);
+CREATE INDEX idx_commandes_animal ON commandes(animal_id);
+CREATE INDEX idx_commandes_date ON commandes(date_commande);
+CREATE INDEX idx_commandes_statut ON commandes(statut);
+CREATE INDEX idx_lignes_commande ON lignes_commande(commande_id);
+CREATE INDEX idx_lignes_produit ON lignes_commande(produit_id);
+CREATE INDEX idx_jetons_utilisateur ON jetons_reinitialisation(utilisateur_id);
+CREATE INDEX idx_journal_utilisateur ON journaux_actions(utilisateur_id);
