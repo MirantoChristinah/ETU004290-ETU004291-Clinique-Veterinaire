@@ -1,11 +1,35 @@
-<p class="breadcrumb"><a href="/clients">Clients</a> / Formulaire</p>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-<form class="panel form-grid" method="post" action="<?= !empty($client['id']) ? '/clients/' . $e($client['id']) : '/clients' ?>">
+<form class="clinic-form" method="post" action="<?= !empty($client['id']) ? '/clients/' . $e($client['id']) : '/clients' ?>">
 	<input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>">
-	<label for="prenom">Prénom <span aria-hidden="true">*</span></label><input id="prenom" name="prenom" required maxlength="100" value="<?= $e($client['prenom']) ?>">
-	<label for="nom">Nom <span aria-hidden="true">*</span></label><input id="nom" name="nom" required maxlength="100" value="<?= $e($client['nom']) ?>">
-	<label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" maxlength="30" value="<?= $e($client['telephone']) ?>">
-	<label for="email">E-mail</label><input id="email" name="email" type="email" maxlength="254" value="<?= $e($client['email']) ?>">
-	<label for="adresse">Adresse</label><textarea id="adresse" name="adresse" maxlength="500" rows="3"><?= $e($client['adresse']) ?></textarea>
-	<p class="form-actions"><a class="button button-secondary" href="/clients">Annuler</a><button class="button" type="submit">Enregistrer</button></p>
+	<section class="clinic-form-section" aria-labelledby="coordonnees-client">
+		<header class="clinic-form-section-heading">
+			<h2 id="coordonnees-client">1. Coordonnées du client</h2>
+		</header>
+		<div class="clinic-form-grid clinic-form-grid-two">
+			<div class="clinic-field">
+				<label for="prenom">Prénom <span aria-hidden="true">*</span></label>
+				<input id="prenom" name="prenom" required maxlength="100" autocomplete="given-name" value="<?= $e($client['prenom']) ?>">
+			</div>
+			<div class="clinic-field">
+				<label for="nom">Nom <span aria-hidden="true">*</span></label>
+				<input id="nom" name="nom" required maxlength="100" autocomplete="family-name" value="<?= $e($client['nom']) ?>">
+			</div>
+			<div class="clinic-field">
+				<label for="telephone">Téléphone</label>
+				<input id="telephone" name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="034 12 456 78" value="<?= $e($client['telephone']) ?>">
+			</div>
+			<div class="clinic-field">
+				<label for="email">Adresse e-mail</label>
+				<input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="nom@exemple.mg" value="<?= $e($client['email']) ?>">
+			</div>
+			<div class="clinic-field clinic-field-full">
+				<label for="adresse">Adresse</label>
+				<input id="adresse" name="adresse" type="text" maxlength="500" autocomplete="street-address" placeholder="Lot, rue, quartier, ville" value="<?= $e($client['adresse']) ?>">
+			</div>
+		</div>
+	</section>
+	<footer class="clinic-form-actions">
+		<a class="button button-secondary" href="/clients">Annuler</a>
+		<button class="button" type="submit"><span aria-hidden="true">▣</span> Enregistrer le client</button>
+	</footer>
 </form>

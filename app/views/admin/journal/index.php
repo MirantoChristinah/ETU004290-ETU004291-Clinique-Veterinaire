@@ -19,18 +19,18 @@ require __DIR__ . '/../../layouts/header.php';
 		<label for="action">Action</label>
 		<select id="action" name="action">
 			<option value="">Toutes les actions</option>
-			<option value="connexion" <?= $filtres['action'] === 'connexion' ? 'selected' : '' ?>>Connexion</option>
-			<option value="déconnexion" <?= $filtres['action'] === 'déconnexion' ? 'selected' : '' ?>>Déconnexion</option>
-			<option value="inscription" <?= $filtres['action'] === 'inscription' ? 'selected' : '' ?>>Inscription</option>
-			<option value="oubli mot de passe" <?= $filtres['action'] === 'oubli mot de passe' ? 'selected' : '' ?>>Mot de passe oublié</option>
-			<option value="modification profil" <?= $filtres['action'] === 'modification profil' ? 'selected' : '' ?>>Modification profil</option>
-			<option value="changement mot de passe" <?= $filtres['action'] === 'changement mot de passe' ? 'selected' : '' ?>>Changement mot de passe</option>
-			<option value="création catégorie" <?= $filtres['action'] === 'création catégorie' ? 'selected' : '' ?>>Création catégorie</option>
-			<option value="modification catégorie" <?= $filtres['action'] === 'modification catégorie' ? 'selected' : '' ?>>Modification catégorie</option>
-			<option value="suppression catégorie" <?= $filtres['action'] === 'suppression catégorie' ? 'selected' : '' ?>>Suppression catégorie</option>
-			<option value="création produit" <?= $filtres['action'] === 'création produit' ? 'selected' : '' ?>>Création produit</option>
-			<option value="modification produit" <?= $filtres['action'] === 'modification produit' ? 'selected' : '' ?>>Modification produit</option>
-			<option value="suppression produit" <?= $filtres['action'] === 'suppression produit' ? 'selected' : '' ?>>Suppression produit</option>
+			<option value="connexion" <?= (($filtres['action'] ?? '') === 'connexion' ? 'selected' : '' ) ?>>Connexion</option>
+			<option value="déconnexion" <?= (($filtres['action'] ?? '') === 'déconnexion' ? 'selected' : '' ) ?>>Déconnexion</option>
+			<option value="inscription" <?= (($filtres['action'] ?? '') === 'inscription' ? 'selected' : '' ) ?>>Inscription</option>
+			<option value="oubli mot de passe" <?= (($filtres['action'] ?? '') === 'oubli mot de passe' ? 'selected' : '' ) ?>>Mot de passe oublié</option>
+			<option value="modification profil" <?= (($filtres['action'] ?? '') === 'modification profil' ? 'selected' : '' ) ?>>Modification profil</option>
+			<option value="changement mot de passe" <?= (($filtres['action'] ?? '') === 'changement mot de passe' ? 'selected' : '' ) ?>>Changement mot de passe</option>
+			<option value="création catégorie" <?= (($filtres['action'] ?? '') === 'création catégorie' ? 'selected' : '' ) ?>>Création catégorie</option>
+			<option value="modification catégorie" <?= (($filtres['action'] ?? '') === 'modification catégorie' ? 'selected' : '' ) ?>>Modification catégorie</option>
+			<option value="suppression catégorie" <?= (($filtres['action'] ?? '') === 'suppression catégorie' ? 'selected' : '' ) ?>>Suppression catégorie</option>
+			<option value="création produit" <?= (($filtres['action'] ?? '') === 'création produit' ? 'selected' : '' ) ?>>Création produit</option>
+			<option value="modification produit" <?= (($filtres['action'] ?? '') === 'modification produit' ? 'selected' : '' ) ?>>Modification produit</option>
+			<option value="suppression produit" <?= (($filtres['action'] ?? '') === 'suppression produit' ? 'selected' : '' ) ?>>Suppression produit</option>
 		</select>
 	</div>
 
@@ -38,9 +38,9 @@ require __DIR__ . '/../../layouts/header.php';
 		<label for="entité">Entité</label>
 		<select id="entité" name="entite">
 			<option value="">Toutes les entités</option>
-			<option value="utilisateurs" <?= $filtres['entite'] === 'utilisateurs' ? 'selected' : '' ?>>Utilisateurs</option>
-			<option value="catégories" <?= $filtres['entite'] === 'catégories' ? 'selected' : '' ?>>Catégories</option>
-			<option value="produits" <?= $filtres['entite'] === 'produits' ? 'selected' : '' ?>>Produits</option>
+			<option value="utilisateurs" (($filtres['entite'] ?? '') === 'utilisateurs' ? 'selected' : '' ) ?>>Utilisateurs</option>
+			<option value="catégories" (($filtres['entite'] ?? '') === 'catégories' ? 'selected' : '' ) ?>>Catégories</option>
+			<option value="produits" (($filtres['entite'] ?? '') === 'produits' ? 'selected' : '' ) ?>>Produits</option>
 		</select>
 	</div>
 

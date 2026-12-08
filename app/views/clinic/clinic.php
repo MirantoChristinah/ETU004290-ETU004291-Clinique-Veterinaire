@@ -62,6 +62,12 @@ if ($view === 'clients') {
 	$topAction = ['href' => '/animaux/new', 'label' => 'Ajouter un animal', 'style' => 'btn-secondary'];
 } elseif ($view === 'orders') {
 	$topAction = ['href' => '/commandes/new', 'label' => 'Nouvelle commande', 'style' => 'btn-primary'];
+} elseif ($view === 'client-form') {
+	$topAction = ['href' => '/clients', 'label' => 'Retour aux clients', 'style' => 'btn-secondary', 'icon' => '←'];
+} elseif ($view === 'animal-form') {
+	$topAction = ['href' => '/animaux', 'label' => 'Retour aux animaux', 'style' => 'btn-secondary', 'icon' => '←'];
+} elseif ($view === 'order-form') {
+	$topAction = ['href' => '/commandes', 'label' => 'Retour aux commandes', 'style' => 'btn-secondary', 'icon' => '←'];
 }
 $messages = function_exists('lire_flash') ? lire_flash() : [];
 if (!empty($flash) && is_array($flash)) {
@@ -89,7 +95,7 @@ $nonceCsp = class_exists(\Flight::class) ? (string) \Flight::get('csp_nonce') : 
 					</div>
 					<?php if ($topAction !== null): ?>
 						<div class="dashboard-actions">
-							<a class="btn <?= $e($topAction['style']) ?> btn-small" href="<?= $e($topAction['href']) ?>"><span aria-hidden="true">＋</span> <?= $e($topAction['label']) ?></a>
+							<a class="btn <?= $e($topAction['style']) ?> btn-small" href="<?= $e($topAction['href']) ?>"><span aria-hidden="true"><?= $e($topAction['icon'] ?? '＋') ?></span> <?= $e($topAction['label']) ?></a>
 						</div>
 					<?php endif; ?>
 				</header>
