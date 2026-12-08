@@ -7,6 +7,7 @@
 $utilisateur = utilisateur_connecte();
 $role = $utilisateur['role'] ?? null;
 $titrePage = $titre ?? 'VetCare';
+$pageAuth = $pageAuth ?? false;
 $messages = lire_flash();
 $typesAutorises = ['success', 'error', 'info'];
 $nonceCsp = (string) Flight::get('csp_nonce');
@@ -20,9 +21,10 @@ $nonceCsp = (string) Flight::get('csp_nonce');
 	<link rel="stylesheet" href="/assets/css/app.css">
 	<script src="/assets/js/app.js" nonce="<?= e($nonceCsp) ?>" defer></script>
 </head>
-<body>
+<body class="<?= $pageAuth ? 'auth-body' : '' ?>">
 <a class="skip-link" href="#contenu">Aller au contenu principal</a>
 
+<?php if (!$pageAuth): ?>
 <header class="site-header">
 	<div class="container header-inner">
 		<a class="logo" href="/accueil" aria-label="VetCare, accueil">
@@ -32,8 +34,9 @@ $nonceCsp = (string) Flight::get('csp_nonce');
 		<?php require __DIR__ . '/menu.php'; ?>
 	</div>
 </header>
+<?php endif; ?>
 
-<main id="contenu" class="container main-content">
+<main id="contenu" class="<?= $pageAuth ? 'auth-main' : 'container main-content' ?>">
 	<?php foreach ($messages as $message): ?>
 		<?php
 		$type = in_array(($message['type'] ?? ''), $typesAutorises, true)
