@@ -279,8 +279,8 @@ class AuthController extends BaseController
 			exit;
 		}
 
-		if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-			verifier_csrf('/reset-mot-de-passe-' . $validation['utilisateur_id']);
+	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+			verifier_csrf('/reset-mot-de-passe');
 
 			$nouveauMotDePasse = champ_post_brut('nouveau_mot_de_passe');
 			$confirmation = champ_post_brut('confirmation');
@@ -290,6 +290,8 @@ class AuthController extends BaseController
 				$this->rendre('auth/reset-mot-de-passe', [
 					'jeton' => $jeton,
 					'email' => $validation['email'],
+					'utilisateur_id' => $validation['utilisateur_id'],
+					'jeton_id' => $validation['jeton_id'],
 				]);
 				exit;
 			}
@@ -300,6 +302,8 @@ class AuthController extends BaseController
 				$this->rendre('auth/reset-mot-de-passe', [
 					'jeton' => $jeton,
 					'email' => $validation['email'],
+					'utilisateur_id' => $validation['utilisateur_id'],
+					'jeton_id' => $validation['jeton_id'],
 				]);
 				exit;
 			} elseif (confirmation_valide($nouveauMotDePasse, $confirmation) === false) {
@@ -307,6 +311,8 @@ class AuthController extends BaseController
 				$this->rendre('auth/reset-mot-de-passe', [
 					'jeton' => $jeton,
 					'email' => $validation['email'],
+					'utilisateur_id' => $validation['utilisateur_id'],
+					'jeton_id' => $validation['jeton_id'],
 				]);
 				exit;
 			}
@@ -319,7 +325,7 @@ class AuthController extends BaseController
 				);
 
 				// Marquer le jeton comme utilisé.
-				$modele->marquerTokenUtilise($validation['jeton_id'] ?? 0); // Need to adjust - we don't have jeton_id from verifierToken. Let's modify approach.
+				$modele->marquerTokenUtilise($validation['jeton_id']);
 
 				flash('success', 'Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.');
 				$this->app->redirect('/connexion');
@@ -330,6 +336,8 @@ class AuthController extends BaseController
 				$this->rendre('auth/reset-mot-de-passe', [
 					'jeton' => $jeton,
 					'email' => $validation['email'],
+					'utilisateur_id' => $validation['utilisateur_id'],
+					'jeton_id' => $validation['jeton_id'],
 				]);
 				exit;
 			}
@@ -338,6 +346,8 @@ class AuthController extends BaseController
 		$this->rendre('auth/reset-mot-de-passe', [
 			'jeton' => $jeton,
 			'email' => $validation['email'],
+			'utilisateur_id' => $validation['utilisateur_id'],
+			'jeton_id' => $validation['jeton_id'],
 		]);
 	}
 }
