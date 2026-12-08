@@ -259,6 +259,76 @@ class AuthController extends BaseController
 		$this->rendre('auth/mot-de-passe-oublie');
 	}
 
+	public function oubliMotDePasse(): void
+	{
+		if (est_connecte()) {
+			$this->app->redirect('/accueil');
+			exit;
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+			verifier_csrf('/mot-de-passe-oublie');
+
+			$email = champ_post('email');
+
+			if (email_valide($email) === false) {
+				flash('error', 'Veuillez saisir une adresse e-mail valide.');
+				$this->app->redirect('/mot-de-passe-oublie');
+				exit;
+			}
+
+			// On vérifie que le compte existe (mais on renvoie toujours le même message).
+			$compte = $modele->trouverParEmail($email);
+
+			if ($compte === null) {
+				// Message identique quel que soit le cas (pas d'énumération de comptes).
+				flash('info', 'Si cette adresse e-mail est enregistrée, un lien de réinitialisation vous a été envoyé.');
+				$this->app->redirect('/mot-de-passe-oublie');
+				exit;
+			}
+
+			// Génération du jeton et envoi de l'e-mail.
+			try {
+				$jeton = $modele->genererTokenReinitialisation($email);
+
+				// Configuration PHPMailer via variables d'environnement.
+				$mail = new PHPMailer(true);
+
+				$mail->isSMTP();
+				$mail->Host = getenv('SMTP_HOST') ?: 'smtp.example.com';
+				$mail->SMTPAuth = true;
+				$mail->Username = getenv('SMTP_USERNAME') ?: 'user@example.com';
+				$mail->Password = getenv('SMTP_PASSWORD') ?: 'votre_mot_de_passe';
+				$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+				$mail->Port = (int) (getenv('SMTP_PORT') ?: 587);
+
+				$mail->setFrom(getenv('SMTP_FROM') ?: 'no-reply@clinique.test', 'Clinique Vétérinaire');
+				$mail->addAddress($compte['email']);
+				$mail->isHTML(false);
+				$mail->Subject = 'Réinitialisation de votre mot de passe';
+				$mail->Body = "Bonjour " . e($compte['nom_complet']) . ",\n\n";
+				$mail->Body .= "Vous avez demandé la réinitialisation de votre mot de passe.\n";
+				$mail->Body .= "Cliquez sur le lien suivant pour définir un nouveau mot de passe (validité : 1 heure) :\n";
+				$mail->Body .= "http://" . $_SERVER['HTTP_HOST'] . "/reset-mot-de-passe/" . $jeton . "\n\n";
+				$mail->Body .= "Cordialement,\nL'équipe de la Clinique Vétérinaire\n";
+
+				$mail->send();
+
+				flash('info', 'Si cette adresse e-mail est enregistrée, un lien de réinitialisation vous a été envoyé.');
+			} catch (Exception $e) {
+				error_log('Erreur envoi e-mail : ' . $e->getMessage());
+				flash('error', 'Une erreur est survenue lors de l\'envoi de l\'e-mail. Veuillez réessayer plus tard.');
+			}
+
+			$this->app->redirect('/mot-de-passe-oublie');
+			exit;
+		}
+
+		$this->rendre('auth/mot-de-passe-oublie');
+	}
+
 	public function resetMotDePasse(string $jeton): void
 	{
 		if (est_connecte()) {
