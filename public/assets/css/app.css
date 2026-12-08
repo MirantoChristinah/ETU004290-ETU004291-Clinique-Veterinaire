@@ -2442,3 +2442,344 @@ tbody tr:hover {
 		flex-direction: column;
 	}
 }
+
+/* ---------- Administration des utilisateurs ---------- */
+
+.admin-users-content {
+	padding-top: 0.8rem;
+}
+
+.admin-role-cards {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.65rem;
+	margin-bottom: 0.8rem;
+}
+
+.admin-role-card,
+.admin-users-panel,
+.admin-activity-panel {
+	min-width: 0;
+	border: 1px solid #d5dce8;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.admin-role-card {
+	padding: 0.75rem;
+}
+
+.admin-role-card-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.4rem;
+}
+
+.admin-role-card h2 {
+	margin: 0;
+	color: #20364c;
+	font-size: 0.78rem;
+}
+
+.admin-role-card-heading > span {
+	flex: 0 0 auto;
+	padding: 0.12rem 0.4rem;
+	border-radius: 999px;
+	background: #e7f1ff;
+	color: #1264a3;
+	font-size: 0.58rem;
+	font-weight: 700;
+}
+
+.admin-role-card.role-gestionnaire .admin-role-card-heading > span {
+	background: #dcfce7;
+	color: #087443;
+}
+
+.admin-role-card.role-administrateur .admin-role-card-heading > span {
+	background: #e7f1ff;
+	color: #1264a3;
+}
+
+.admin-role-card p {
+	margin: 0.35rem 0 0;
+	color: #67788e;
+	font-size: 0.65rem;
+}
+
+.admin-users-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.25fr) minmax(15rem, 0.9fr);
+	align-items: start;
+	gap: 0.7rem;
+}
+
+.admin-users-panel,
+.admin-activity-panel {
+	overflow: hidden;
+}
+
+.admin-panel-heading {
+	min-height: 2.7rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.7rem;
+	padding: 0.6rem 0.75rem;
+}
+
+.admin-panel-heading h2 {
+	margin: 0;
+	color: #20364c;
+	font-size: 0.84rem;
+}
+
+.admin-panel-heading p {
+	margin: 0.1rem 0 0;
+	color: #718096;
+	font-size: 0.62rem;
+}
+
+.admin-panel-heading > a {
+	flex: 0 0 auto;
+	color: #005b83;
+	font-size: 0.67rem;
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.admin-users-table-wrap {
+	border: 0;
+	border-top: 1px solid #e0e5ed;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.admin-users-table {
+	min-width: 33rem;
+}
+
+.admin-users-table th,
+.admin-users-table td {
+	padding: 0.45rem 0.55rem;
+	font-size: 0.65rem;
+}
+
+.admin-users-table th {
+	background: #f0f4fb;
+	font-size: 0.59rem;
+}
+
+.admin-users-table th:last-child {
+	width: 4.5rem;
+}
+
+.admin-account-cell {
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.admin-account-avatar {
+	width: 1.8rem;
+	height: 1.8rem;
+	flex: 0 0 auto;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: #e4f2f7;
+	color: #00636b;
+	font-size: 0.6rem;
+	font-weight: 750;
+}
+
+.admin-account-cell strong,
+.admin-account-cell small {
+	display: block;
+	max-width: 14rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.admin-account-cell strong {
+	color: #20364c;
+	font-size: 0.66rem;
+}
+
+.admin-account-cell small {
+	margin-top: 0.08rem;
+	color: #718096;
+	font-size: 0.59rem;
+}
+
+.admin-role-badge,
+.admin-status {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.14rem 0.42rem;
+	border-radius: 999px;
+	background: #e7f1ff;
+	color: #1264a3;
+	font-size: 0.57rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.admin-role-badge.role-gestionnaire {
+	background: #dcfce7;
+	color: #087443;
+}
+
+.admin-role-badge.role-personnalise {
+	background: #edf1f7;
+	color: #52657a;
+}
+
+.admin-status {
+	position: relative;
+	gap: 0.25rem;
+	background: #dcfce7;
+	color: #087443;
+}
+
+.admin-status::before {
+	width: 0.32rem;
+	height: 0.32rem;
+	border-radius: 50%;
+	background: currentColor;
+	content: "";
+}
+
+.admin-status.is-inactive {
+	background: #fff1cd;
+	color: #915506;
+}
+
+.admin-account-actions {
+	white-space: nowrap;
+}
+
+.admin-account-actions form {
+	display: inline;
+	margin: 0;
+}
+
+.admin-icon-action {
+	width: 1.65rem;
+	height: 1.65rem;
+	display: inline-grid;
+	place-items: center;
+	border: 1px solid transparent;
+	border-radius: 5px;
+	background: transparent;
+	color: #496078;
+	font: inherit;
+	font-size: 0.82rem;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.admin-icon-action:hover {
+	border-color: #d5dce8;
+	background: #f2f6fb;
+	color: #005b83;
+}
+
+.admin-activity-panel {
+	padding-bottom: 0.5rem;
+}
+
+.admin-activity-panel .admin-panel-heading {
+	border-bottom: 1px solid #e0e5ed;
+}
+
+.admin-activity-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.admin-activity-list li {
+	min-height: 3.2rem;
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	padding: 0.55rem 0.7rem;
+	border-bottom: 1px solid #e7ebf1;
+}
+
+.admin-activity-dot {
+	width: 0.38rem;
+	height: 0.38rem;
+	flex: 0 0 auto;
+	margin-top: 0.27rem;
+	border-radius: 50%;
+	background: #0a83b9;
+}
+
+.admin-activity-dot.is-success {
+	background: #2fbd70;
+}
+
+.admin-activity-dot.is-warning {
+	background: #d77a20;
+}
+
+.admin-activity-list li > div {
+	min-width: 0;
+}
+
+.admin-activity-list p {
+	margin: 0;
+	color: #34495e;
+	font-size: 0.65rem;
+}
+
+.admin-activity-list small {
+	display: block;
+	margin-top: 0.12rem;
+	color: #77869a;
+	font-size: 0.58rem;
+}
+
+.admin-activity-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin: 0.55rem 0.7rem 0;
+	color: #005b83;
+	font-size: 0.65rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.admin-activity-empty,
+.admin-empty-state {
+	padding: 0.75rem;
+	margin: 0;
+	color: #718096;
+	font-size: 0.7rem;
+}
+
+.admin-empty-state p {
+	margin: 0 0 0.5rem;
+}
+
+@media (max-width: 900px) {
+	.admin-role-cards {
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	}
+
+	.admin-users-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 680px) {
+	.admin-role-cards {
+		grid-template-columns: 1fr;
+	}
+}

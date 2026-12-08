@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers\admin;
 
 use app\controllers\BaseController;
+use app\models\JournalModel;
 use app\models\RoleModel;
 use app\models\UtilisateurModel;
 use PDOException;
@@ -14,10 +15,15 @@ class CompteController extends BaseController
 {
 	public function index(): void
 	{
-		$modele = new UtilisateurModel($this->app->db());
+		$db = $this->app->db();
+		$modele = new UtilisateurModel($db);
+		$roleModele = new RoleModel($db);
+		$journalModele = new JournalModel($db);
 
 		$this->rendre('admin/comptes/index', [
 			'comptes' => $modele->listerAvecRole(),
+			'roles' => $roleModele->tousAvecNombreUtilisateurs(),
+			'journaux' => $journalModele->lister(4),
 		]);
 	}
 

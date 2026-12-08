@@ -29,9 +29,9 @@ $workspaceInitials = strtoupper(implode('', array_slice($workspaceInitials[1] ??
 		<?php if ($workspaceAdminRole): ?>
 			<div class="profile-nav-section">
 				<p class="profile-nav-heading">Administration</p>
-				<a class="profile-nav-link" href="/admin/comptes"><span aria-hidden="true">♙</span> Utilisateurs</a>
-				<a class="profile-nav-link" href="/admin/roles"><span aria-hidden="true">⚙</span> Gestion des rôles</a>
-				<a class="profile-nav-link" href="/admin/journal"><span aria-hidden="true">▧</span> Journal d’activité</a>
+				<a class="profile-nav-link<?= $sectionActive === 'admin-users' ? ' is-active' : '' ?>" href="/admin/comptes"<?= $sectionActive === 'admin-users' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">♙</span> Utilisateurs</a>
+				<a class="profile-nav-link<?= $sectionActive === 'admin-roles' ? ' is-active' : '' ?>" href="/admin/roles"<?= $sectionActive === 'admin-roles' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">⚙</span> Gestion des rôles</a>
+				<a class="profile-nav-link<?= $sectionActive === 'admin-journal' ? ' is-active' : '' ?>" href="/admin/journal"<?= $sectionActive === 'admin-journal' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">▧</span> Journal d’activité</a>
 			</div>
 		<?php endif; ?>
 
