@@ -8,7 +8,54 @@ $utilisateur = utilisateur_connecte();
 $role = $utilisateur['role'] ?? null;
 $titrePage = $titre ?? 'VetCare';
 $pageAuth = $pageAuth ?? false;
-$pageWorkspace = $pageWorkspace ?? false;
+$pageWorkspaceCustom = $pageWorkspace ?? false;
+$workspaceAuto = $utilisateur !== null && !$pageAuth && !$pageWorkspaceCustom;
+$pageWorkspace = $pageWorkspaceCustom || $workspaceAuto;
+$workspacePath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$sectionActive = $sectionActive ?? 'dashboard';
+
+if (str_starts_with($workspacePath, '/clients')) {
+	$sectionActive = 'clients';
+} elseif (str_starts_with($workspacePath, '/animaux')) {
+	$sectionActive = 'animals';
+} elseif (str_starts_with($workspacePath, '/commandes')) {
+	$sectionActive = 'orders';
+} elseif (str_starts_with($workspacePath, '/produits') || str_starts_with($workspacePath, '/produit/')) {
+	$sectionActive = 'products';
+} elseif (str_starts_with($workspacePath, '/categories')) {
+	$sectionActive = 'categories';
+} elseif (str_starts_with($workspacePath, '/admin/comptes')) {
+	$sectionActive = 'admin-users';
+} elseif (str_starts_with($workspacePath, '/admin/roles')) {
+	$sectionActive = 'admin-roles';
+} elseif (str_starts_with($workspacePath, '/admin/journal')) {
+	$sectionActive = 'admin-journal';
+} elseif (str_starts_with($workspacePath, '/historique')) {
+	$sectionActive = 'history';
+} elseif (str_starts_with($workspacePath, '/corbeille')) {
+	$sectionActive = 'trash';
+} elseif (str_starts_with($workspacePath, '/profil')) {
+	$sectionActive = 'profile';
+} elseif (in_array($workspacePath, ['/accueil', '/dashboard'], true)) {
+	$sectionActive = 'dashboard';
+}
+
+$workspaceTopAction = null;
+if ($workspacePath === '/clients') {
+	$workspaceTopAction = ['href' => '/clients/new', 'label' => 'Ajouter un client'];
+} elseif ($workspacePath === '/animaux') {
+	$workspaceTopAction = ['href' => '/animaux/new', 'label' => 'Ajouter un animal'];
+} elseif ($workspacePath === '/commandes') {
+	$workspaceTopAction = ['href' => '/commandes/new', 'label' => 'Nouvelle commande'];
+} elseif ($workspacePath === '/produits' && in_array($role, ['gestionnaire', 'administrateur'], true)) {
+	$workspaceTopAction = ['href' => '/produits/nouveau', 'label' => 'Nouveau produit / service'];
+} elseif ($workspacePath === '/categories' && in_array($role, ['gestionnaire', 'administrateur'], true)) {
+	$workspaceTopAction = ['href' => '/categories/nouvelle', 'label' => 'Nouvelle catégorie'];
+} elseif ($workspacePath === '/admin/comptes' && $role === 'administrateur') {
+	$workspaceTopAction = ['href' => '/admin/comptes/nouveau', 'label' => 'Ajouter un compte'];
+} elseif ($workspacePath === '/admin/roles' && $role === 'administrateur') {
+	$workspaceTopAction = ['href' => '/admin/roles/nouveau', 'label' => 'Nouveau rôle'];
+}
 $messages = lire_flash();
 $typesAutorises = ['success', 'error', 'info'];
 $nonceCsp = (string) Flight::get('csp_nonce');
@@ -25,6 +72,26 @@ $nonceCsp = (string) Flight::get('csp_nonce');
 <body class="<?= $pageAuth ? 'auth-body' : ($pageWorkspace ? 'workspace-body' : '') ?>">
 <a class="skip-link" href="#contenu">Aller au contenu principal</a>
 
+<?php if ($workspaceAuto): ?>
+<div class="auto-workspace-shell">
+	<?php
+	$workspaceUser = $utilisateur;
+	require __DIR__ . '/workspace-sidebar.php';
+	?>
+	<div class="auto-workspace-area">
+		<header class="dashboard-topbar">
+			<div>
+				<h1><?= e($titrePage) ?></h1>
+				<p>Espace de gestion VetCare</p>
+			</div>
+			<?php if ($workspaceTopAction !== null): ?>
+				<div class="dashboard-actions">
+					<a class="btn btn-primary btn-small" href="<?= e($workspaceTopAction['href']) ?>"><span aria-hidden="true">＋</span> <?= e($workspaceTopAction['label']) ?></a>
+				</div>
+			<?php endif; ?>
+		</header>
+<?php endif; ?>
+
 <?php if (!$pageAuth && !$pageWorkspace): ?>
 <header class="site-header">
 	<div class="container header-inner">
@@ -37,7 +104,7 @@ $nonceCsp = (string) Flight::get('csp_nonce');
 </header>
 <?php endif; ?>
 
-<main id="contenu" class="<?= $pageAuth ? 'auth-main' : ($pageWorkspace ? 'workspace-main' : 'container main-content') ?>">
+<main id="contenu" class="<?= $pageAuth ? 'auth-main' : ($workspaceAuto ? 'auto-workspace-main' : ($pageWorkspace ? 'workspace-main' : 'container main-content')) ?>">
 	<?php foreach ($messages as $message): ?>
 		<?php
 		$type = in_array(($message['type'] ?? ''), $typesAutorises, true)

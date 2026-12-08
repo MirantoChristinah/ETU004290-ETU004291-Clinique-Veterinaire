@@ -5,85 +5,51 @@ require __DIR__ . '/../../layouts/header.php';
 $rolesSysteme = ['utilisateur', 'gestionnaire', 'administrateur'];
 ?>
 
-<div class="page-heading">
-	<div>
-		<p class="eyebrow">Administration</p>
-		<h1>Gestion des rôles</h1>
-		<p class="muted">
-			Les rôles système définissent les droits de l’application.
-			Ils ne peuvent être ni renommés ni supprimés.
-		</p>
-	</div>
-	<a class="btn btn-primary" href="/admin/roles/nouveau">Nouveau rôle</a>
-</div>
-
 <?php if ($roles === []): ?>
 	<div class="empty-state">
 		<p>Aucun rôle n’est enregistré.</p>
+		<a class="btn btn-primary btn-small" href="/admin/roles/nouveau">Créer le premier rôle</a>
 	</div>
 <?php else: ?>
-	<div class="table-wrapper">
-		<table>
-			<thead>
-				<tr>
-					<th scope="col">Nom</th>
-					<th scope="col">Description</th>
-					<th scope="col">Comptes</th>
-					<th scope="col">Créé le</th>
-					<th scope="col">Actions</th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ($roles as $role): ?>
-					<?php
-					$systeme = in_array((string) $role['nom'], $rolesSysteme, true);
-					$nbUtilisateurs = (int) $role['nb_utilisateurs'];
-					?>
-					<tr>
-						<td>
-							<strong><?= e($role['nom']) ?></strong>
-							<?php if ($systeme): ?>
-								<span class="badge">système</span>
-							<?php endif; ?>
-						</td>
-						<td>
-							<?php if (($role['descri'] ?? '') !== ''): ?>
-								<?= e($role['descri']) ?>
-							<?php else: ?>
-								<span class="muted">—</span>
-							<?php endif; ?>
-						</td>
-						<td><?= $nbUtilisateurs ?></td>
-						<td><?= e(formater_date((string) $role['date_creation'])) ?></td>
-						<td class="table-actions">
-							<a class="btn btn-secondary btn-small" href="/admin/roles/<?= (int) $role['id'] ?>/modifier">
-								Modifier
-							</a>
-
-							<?php if ($systeme): ?>
-								<span class="muted small">Protégé</span>
-							<?php elseif ($nbUtilisateurs > 0): ?>
-								<span class="muted small">Attribué</span>
-							<?php else: ?>
-								<form
-									method="post"
-									action="/admin/roles/<?= (int) $role['id'] ?>/supprimer"
-									class="inline-form"
-									data-confirm="Supprimer définitivement ce rôle ?"
-								>
-									<?= csrf_field() ?>
-									<button type="submit" class="btn btn-danger btn-small">Supprimer</button>
-								</form>
-							<?php endif; ?>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
+	<div class="admin-role-management-grid">
+		<?php foreach ($roles as $role): ?>
+			<?php
+			$systeme = in_array((string) $role['nom'], $rolesSysteme, true);
+			$nbUtilisateurs = (int) $role['nb_utilisateurs'];
+			?>
+			<article class="admin-managed-role">
+				<header class="admin-managed-role-heading">
+					<div>
+						<p><?= $systeme ? 'Rôle système' : 'Rôle personnalisé' ?></p>
+						<h2><?= e(libelle_role((string) $role['nom'])) ?></h2>
+					</div>
+					<span class="admin-role-card-count"><?= $nbUtilisateurs ?> <?= $nbUtilisateurs === 1 ? 'compte' : 'comptes' ?></span>
+				</header>
+				<p class="admin-managed-role-description">
+					<?= ($role['descri'] ?? '') !== '' ? e($role['descri']) : 'Aucune description renseignée.' ?>
+				</p>
+				<footer class="admin-managed-role-footer">
+					<span>Créé le <?= e(formater_date((string) $role['date_creation'])) ?></span>
+					<div>
+						<a class="admin-icon-action" href="/admin/roles/<?= (int) $role['id'] ?>/modifier" aria-label="Modifier le rôle <?= e($role['nom']) ?>" title="Modifier"><span aria-hidden="true">✎</span></a>
+						<?php if ($systeme): ?>
+							<span class="admin-managed-role-protected">Protégé</span>
+						<?php elseif ($nbUtilisateurs > 0): ?>
+							<span class="admin-managed-role-protected">Attribué</span>
+						<?php else: ?>
+							<form method="post" action="/admin/roles/<?= (int) $role['id'] ?>/supprimer" data-confirm="Supprimer définitivement ce rôle ?">
+								<?= csrf_field() ?>
+								<button type="submit" class="admin-icon-action is-danger" aria-label="Supprimer le rôle <?= e($role['nom']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
+							</form>
+						<?php endif; ?>
+					</div>
+				</footer>
+			</article>
+		<?php endforeach; ?>
 	</div>
 <?php endif; ?>
 
-<p class="notice">
+<p class="notice admin-role-notice">
 	Un rôle personnalisé peut être attribué à un compte, mais seuls les rôles
 	système <strong>utilisateur</strong>, <strong>gestionnaire</strong> et
 	<strong>administrateur</strong> sont reconnus par les règles de droits.
