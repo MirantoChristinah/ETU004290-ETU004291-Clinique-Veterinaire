@@ -326,7 +326,7 @@ class AuthController extends BaseController
 			exit;
 		}
 
-		$this->rendre('auth/mot-de-passe-oublie');
+		$this->rendre('auth/mot-de-passe-oublie', ['erreurs' => []]);
 	}
 
 	public function resetMotDePasse(string $jeton): void
