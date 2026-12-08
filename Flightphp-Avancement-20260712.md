@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | `Terminé` | ... |
-| 2 | Environnement installé | `Terminé` | … |
-| 3 | Premier « Hello » avec Flight | `Terminé` | … |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 1 | Organisation du binôme | `Terminé` | 08/12/2026 |
+| 2 | Environnement installé | `Terminé` | 08/12/2026 |
+| 3 | Premier « Hello » avec Flight | `Terminé` | 08/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | `Terminé` | 08/12/2026 |
+| 5 | Modèle de données et base SQLite | `Terminé` | 08/12/2026 |
+| 6 | Première entité de bout en bout (clients) | `Terminé` | 08/12/2026 |
+| 7 | Authentification et rôles | `Terminé` | 08/12/2026 |
+| 8 | Maquettes et retours visuels | À faire |  |
+| 9 | Jalon de fin de séance | `Terminé` | 08/12/2026 |
 
 ---
 
@@ -42,9 +42,9 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** ETU 2 creer repository et ETU 1 prepare le environnement
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** aucun
 
 ---
 
@@ -55,7 +55,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** aucun
 
 ---
 
@@ -156,7 +156,7 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
+- [x] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
 - [x] Connexion PDO fonctionnelle
 
