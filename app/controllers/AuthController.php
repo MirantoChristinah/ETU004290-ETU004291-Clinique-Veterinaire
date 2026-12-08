@@ -9,7 +9,6 @@ use app\models\UtilisateurModel;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use PDOException;
-require __DIR__ . '/../../vendor/autoload.php';
 
 class AuthController extends BaseController
 {
@@ -420,3 +419,4 @@ class AuthController extends BaseController
 			'jeton_id' => $validation['jeton_id'],
 		]);
 	}
+}

@@ -1,11 +1,9 @@
 <?php
 
-
 use app\controllers\ApiExampleController;
+use app\controllers\ClinicController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
-use app\controllers\AuthController;
-use app\controllers\ClinicController;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\SessionAuthMiddleware;
 use flight\Engine;
@@ -63,16 +61,14 @@ foreach (['accueil', 'auth', 'catalogue', 'profil', 'admin', 'journal'] as $modu
 	require __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . $module . '.php';
 }
 
-// Routes publiques (connexion)
-$router->group('', function (Router $router) use ($app) {
-	$router->get('/login', fn() => (new AuthController($app))->loginForm());
-	$router->post('/login', fn() => (new AuthController($app))->login());
-	$router->post('/logout', fn() => (new AuthController($app))->logout());
-}, [SecurityHeadersMiddleware::class]);
+// Compatibilité : ancienne URL mal orthographiée.
+$router->get('/dasboard', function () use ($app): void {
+	$app->redirect('/dashboard');
+});
 
-// Routes protégées (accès réservé aux utilisateurs connectés)
-$router->group('', function (Router $router) use ($app) {
-	$router->get('/dasboard', fn() => (new ClinicController($app))->dashboard());
+// Routes protégées (accès réservé aux utilisateurs connectés).
+$router->group('', function (Router $router) use ($app): void {
+	$router->get('/dashboard', fn() => (new ClinicController($app))->dashboard());
 
 	$router->get('/clients', fn() => (new ClinicController($app))->clients());
 	$router->get('/clients/new', fn() => (new ClinicController($app))->clientForm());

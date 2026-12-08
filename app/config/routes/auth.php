@@ -23,3 +23,4 @@ $router->post('/mot-de-passe-oublie', [AuthController::class, 'oubliMotDePasse']
 
 // Réinitialisation du mot de passe (jeton dans l'URL)
 $router->get('/reset-mot-de-passe/@jeton', [AuthController::class, 'resetMotDePasse']);
+$router->post('/reset-mot-de-passe/@jeton', [AuthController::class, 'resetMotDePasse']);

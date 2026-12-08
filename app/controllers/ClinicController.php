@@ -370,6 +370,10 @@ class ClinicController
 
 	private function flash(string $type, string $message): void
 	{
+		if (function_exists('flash')) {
+			flash($type, $message);
+			return;
+		}
 		$_SESSION['flash'] = ['type' => $type, 'message' => $message];
 	}
 
