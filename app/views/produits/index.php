@@ -1,6 +1,9 @@
 <?php
-$titre = 'Produits et services';
+$titre = 'Produits & Services';
+$pageWorkspace = true;
 require __DIR__ . '/../layouts/header.php';
+$workspaceUser = $utilisateur ?? [];
+$sectionActive = 'products';
 
 $parametresBase = [
 	'q' => $filtres['recherche'],
@@ -25,6 +28,21 @@ $lienPage = function (int $numero) use ($parametresBase): string {
 	return '/produits?' . http_build_query($parametres);
 };
 
+$lienCategorie = function (?int $categorieId) use ($filtres, $tri, $ordre): string {
+	$parametres = [
+		'q' => $filtres['recherche'],
+		'type' => $filtres['type'],
+		'tri' => $tri,
+		'ordre' => $ordre,
+	];
+
+	if ($categorieId !== null) {
+		$parametres['categorie'] = $categorieId;
+	}
+
+	return '/produits?' . http_build_query($parametres);
+};
+
 $aDesFiltres = $filtres['recherche'] !== ''
 	|| $filtres['categorie_id'] !== null
 	|| $filtres['type'] !== '';
@@ -41,68 +59,75 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 };
 ?>
 
-<div class="page-heading">
-	<div>
-		<p class="eyebrow">Catalogue</p>
-		<h1>Produits et services</h1>
-		<p class="muted">
-			Recherchez, filtrez et gérez le catalogue. Les produits sont supprimés
-			logiquement ; les services n’ont pas de stock.
-		</p>
-	</div>
-	<a class="btn btn-primary" href="/produits/nouveau">Nouveau produit ou service</a>
-</div>
+<div class="dashboard-shell">
+	<?php require __DIR__ . '/../layouts/workspace-sidebar.php'; ?>
 
-<section class="panel">
-	<form method="get" action="/produits" class="filters" role="search">
-		<div class="field">
-			<label for="q">Recherche</label>
-			<input
-				type="search"
-				id="q"
-				name="q"
-				value="<?= e($filtres['recherche']) ?>"
-				placeholder="Nom ou description"
-			>
-		</div>
+	<div class="dashboard-workspace">
+		<header class="dashboard-topbar">
+			<div>
+				<h1>Produits &amp; Services</h1>
+				<p>Catalogue des produits vétérinaires, vaccins, médicaments et soins.</p>
+			</div>
+			<div class="dashboard-actions">
+				<a class="btn btn-secondary btn-small" href="/categories">Gérer les catégories</a>
+				<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true">＋</span> Nouveau produit / service</a>
+			</div>
+		</header>
 
-		<div class="field">
-			<label for="categorie">Catégorie</label>
-			<select id="categorie" name="categorie">
-				<option value="">Toutes les catégories</option>
-				<option value="0" <?= $filtres['categorie_id'] === 0 ? 'selected' : '' ?>>
-					Sans catégorie
-				</option>
+		<div class="dashboard-content catalogue-content">
+			<nav class="product-category-tabs" aria-label="Filtrer par catégorie">
+				<a class="product-category-tab<?= $filtres['categorie_id'] === null ? ' is-active' : '' ?>" href="<?= e($lienCategorie(null)) ?>"<?= $filtres['categorie_id'] === null ? ' aria-current="page"' : '' ?>>Toutes les catégories</a>
+				<a class="product-category-tab<?= $filtres['categorie_id'] === 0 ? ' is-active' : '' ?>" href="<?= e($lienCategorie(0)) ?>"<?= $filtres['categorie_id'] === 0 ? ' aria-current="page"' : '' ?>>Sans catégorie</a>
 				<?php foreach ($categories as $categorie): ?>
-					<option
-						value="<?= (int) $categorie['id'] ?>"
-						<?= $filtres['categorie_id'] === (int) $categorie['id'] ? 'selected' : '' ?>
-					>
-						<?= e($categorie['nom']) ?> (<?= (int) $categorie['nb_produits'] ?>)
-					</option>
+					<a class="product-category-tab<?= $filtres['categorie_id'] === (int) $categorie['id'] ? ' is-active' : '' ?>" href="<?= e($lienCategorie((int) $categorie['id'])) ?>"<?= $filtres['categorie_id'] === (int) $categorie['id'] ? ' aria-current="page"' : '' ?>>
+						<?= e($categorie['nom']) ?> <span><?= (int) $categorie['nb_produits'] ?></span>
+					</a>
 				<?php endforeach; ?>
-			</select>
-		</div>
+			</nav>
 
-		<div class="field">
-			<label for="type">Type</label>
-			<select id="type" name="type">
-				<option value="">Tous les types</option>
-				<option value="produit" <?= $filtres['type'] === 'produit' ? 'selected' : '' ?>>Produits</option>
-				<option value="service" <?= $filtres['type'] === 'service' ? 'selected' : '' ?>>Services</option>
-			</select>
-		</div>
+			<section class="product-catalogue" aria-label="Catalogue des produits et services">
+				<form method="get" action="/produits" class="product-filter-bar" role="search">
+					<label class="product-search">
+						<span class="visually-hidden">Rechercher un produit ou service</span>
+						<span aria-hidden="true">⌕</span>
+						<input type="search" name="q" value="<?= e($filtres['recherche']) ?>" placeholder="Rechercher un produit ou soin…">
+					</label>
+					<input type="hidden" name="categorie" value="<?= $filtres['categorie_id'] === null ? '' : (int) $filtres['categorie_id'] ?>">
+					<div class="product-filter-controls">
+						<label>
+							<span class="visually-hidden">Type</span>
+							<select name="type" aria-label="Filtrer par type">
+								<option value="">Type : tous</option>
+								<option value="produit" <?= $filtres['type'] === 'produit' ? 'selected' : '' ?>>Produits</option>
+								<option value="service" <?= $filtres['type'] === 'service' ? 'selected' : '' ?>>Services</option>
+							</select>
+						</label>
+						<label>
+							<span class="visually-hidden">Trier par</span>
+							<select name="tri" aria-label="Trier par">
+								<option value="nom" <?= $tri === 'nom' ? 'selected' : '' ?>>Tri : Nom</option>
+								<option value="categorie" <?= $tri === 'categorie' ? 'selected' : '' ?>>Catégorie</option>
+								<option value="type" <?= $tri === 'type' ? 'selected' : '' ?>>Type</option>
+								<option value="prix" <?= $tri === 'prix' ? 'selected' : '' ?>>Prix</option>
+								<option value="stock" <?= $tri === 'stock' ? 'selected' : '' ?>>Stock</option>
+								<option value="statut" <?= $tri === 'statut' ? 'selected' : '' ?>>Statut</option>
+								<option value="date_creation" <?= $tri === 'date_creation' ? 'selected' : '' ?>>Date de création</option>
+								<option value="date_modification" <?= $tri === 'date_modification' ? 'selected' : '' ?>>Dernière modification</option>
+							</select>
+						</label>
+						<label>
+							<span class="visually-hidden">Ordre de tri</span>
+							<select name="ordre" aria-label="Ordre de tri">
+								<option value="asc" <?= $ordre === 'asc' ? 'selected' : '' ?>>A à Z / croissant</option>
+								<option value="desc" <?= $ordre === 'desc' ? 'selected' : '' ?>>Z à A / décroissant</option>
+							</select>
+						</label>
+						<button type="submit" class="product-filter-submit">Appliquer</button>
+						<a class="product-filter-reset" href="/produits">Réinitialiser</a>
+					</div>
+				</form>
 
-		<input type="hidden" name="tri" value="<?= e($tri) ?>">
-		<input type="hidden" name="ordre" value="<?= e($ordre) ?>">
-
-		<div class="filter-actions">
-			<button type="submit" class="btn btn-primary">Filtrer</button>
-			<a class="btn btn-secondary" href="/produits">Réinitialiser</a>
-		</div>
-	</form>
-
-	<p class="table-summary">
+	<p class="product-results">
 		<span>
 			<?php if ($total === 0): ?>
 				Aucun résultat
@@ -125,8 +150,8 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 			<?php endif; ?>
 		</div>
 	<?php else: ?>
-		<div class="table-wrapper">
-			<table>
+		<div class="table-wrapper product-table-wrapper">
+			<table class="product-table">
 				<thead>
 					<tr>
 						<th scope="col" aria-sort="<?= $tri === 'nom' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
@@ -134,34 +159,24 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 								Nom <span aria-hidden="true"><?= $indicateurTri('nom') ?></span>
 							</a>
 						</th>
-						<th scope="col" aria-sort="<?= $tri === 'type' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
-							<a class="sort-link" href="<?= e($lienTri('type')) ?>">
-								Type <span aria-hidden="true"><?= $indicateurTri('type') ?></span>
-							</a>
-						</th>
 						<th scope="col" aria-sort="<?= $tri === 'categorie' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
 							<a class="sort-link" href="<?= e($lienTri('categorie')) ?>">
 								Catégorie <span aria-hidden="true"><?= $indicateurTri('categorie') ?></span>
 							</a>
 						</th>
+						<th scope="col" aria-sort="<?= $tri === 'type' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
+							<a class="sort-link" href="<?= e($lienTri('type')) ?>">
+								Type <span aria-hidden="true"><?= $indicateurTri('type') ?></span>
+							</a>
+						</th>
 						<th scope="col" aria-sort="<?= $tri === 'prix' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
 							<a class="sort-link" href="<?= e($lienTri('prix')) ?>">
-								Prix <span aria-hidden="true"><?= $indicateurTri('prix') ?></span>
+								Prix unitaire <span aria-hidden="true"><?= $indicateurTri('prix') ?></span>
 							</a>
 						</th>
 						<th scope="col" aria-sort="<?= $tri === 'stock' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
 							<a class="sort-link" href="<?= e($lienTri('stock')) ?>">
 								Stock <span aria-hidden="true"><?= $indicateurTri('stock') ?></span>
-							</a>
-						</th>
-						<th scope="col" aria-sort="<?= $tri === 'statut' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
-							<a class="sort-link" href="<?= e($lienTri('statut')) ?>">
-								Statut <span aria-hidden="true"><?= $indicateurTri('statut') ?></span>
-							</a>
-						</th>
-						<th scope="col" aria-sort="<?= $tri === 'date_creation' ? ($ordre === 'asc' ? 'ascending' : 'descending') : 'none' ?>">
-							<a class="sort-link" href="<?= e($lienTri('date_creation')) ?>">
-								Créé le <span aria-hidden="true"><?= $indicateurTri('date_creation') ?></span>
 							</a>
 						</th>
 						<th scope="col">Actions</th>
@@ -171,14 +186,13 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 					<?php foreach ($produits as $produit): ?>
 						<tr>
 							<td>
-								<a href="/produits/<?= (int) $produit['id'] ?>">
-									<strong><?= e($produit['nom']) ?></strong>
-								</a>
-							</td>
-							<td>
-								<span class="badge <?= $produit['type'] === 'produit' ? 'badge-success' : '' ?>">
-									<?= e(libelle_type_produit((string) $produit['type'])) ?>
-								</span>
+								<a class="product-name" href="/produits/<?= (int) $produit['id'] ?>"><strong><?= e($produit['nom']) ?></strong></a>
+								<p class="product-description">
+									<?= e($produit['description'] ?: 'Aucune description') ?>
+									<span class="product-state <?= (int) $produit['est_actif'] === 1 ? 'is-active' : 'is-inactive' ?>">
+										<?= (int) $produit['est_actif'] === 1 ? 'Actif' : 'Inactif' ?>
+									</span>
+								</p>
 							</td>
 							<td>
 								<?php if ($produit['categorie_id'] !== null): ?>
@@ -189,27 +203,18 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 									<span class="muted">Sans catégorie</span>
 								<?php endif; ?>
 							</td>
-							<td><?= e(formater_ariary($produit['prix_unitaire'])) ?></td>
+							<td><span class="product-type <?= $produit['type'] === 'service' ? 'is-service' : '' ?>"><?= e(libelle_type_produit((string) $produit['type'])) ?></span></td>
+							<td class="product-price"><?= e(formater_ariary($produit['prix_unitaire'])) ?></td>
 							<td>
-								<?= $produit['type'] === 'service'
-									? '—'
-									: e((string) $produit['quantite_stock']) ?>
-							</td>
-							<td>
-								<?php if ((int) $produit['est_actif'] === 1): ?>
-									<span class="badge badge-success">Actif</span>
+								<?php if ($produit['type'] === 'service'): ?>
+									<span class="product-stock product-stock-service">Sans stock</span>
 								<?php else: ?>
-									<span class="badge badge-muted">Inactif</span>
+									<span class="product-stock <?= (int) $produit['quantite_stock'] === 0 ? 'is-empty' : '' ?>"><?= (int) $produit['quantite_stock'] === 0 ? 'Rupture' : (int) $produit['quantite_stock'] . ' en stock' ?></span>
 								<?php endif; ?>
 							</td>
-							<td><?= e(formater_date((string) $produit['date_creation'])) ?></td>
 							<td class="table-actions">
-								<a class="btn btn-secondary btn-small" href="/produits/<?= (int) $produit['id'] ?>">
-									Détail
-								</a>
-								<a class="btn btn-secondary btn-small" href="/produits/<?= (int) $produit['id'] ?>/modifier">
-									Modifier
-								</a>
+								<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>" aria-label="Voir <?= e($produit['nom']) ?>" title="Voir le détail"><span aria-hidden="true">↗</span></a>
+								<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>/modifier" aria-label="Modifier <?= e($produit['nom']) ?>" title="Modifier"><span aria-hidden="true">✎</span></a>
 								<form
 									method="post"
 									action="/produits/<?= (int) $produit['id'] ?>/supprimer"
@@ -217,7 +222,7 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 									data-confirm="Placer « <?= e($produit['nom']) ?> » dans la corbeille ?"
 								>
 									<?= csrf_field() ?>
-									<button type="submit" class="btn btn-danger btn-small">Supprimer</button>
+									<button type="submit" class="product-action is-danger" aria-label="Supprimer <?= e($produit['nom']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
 								</form>
 							</td>
 						</tr>
@@ -269,6 +274,9 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 			</nav>
 		<?php endif; ?>
 	<?php endif; ?>
-</section>
+			</section>
+		</div>
+	</div>
+</div>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

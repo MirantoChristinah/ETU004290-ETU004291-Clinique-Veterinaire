@@ -20,7 +20,7 @@ $workspaceInitials = strtoupper(implode('', array_slice($workspaceInitials[1] ??
 			<a class="profile-nav-link<?= $sectionActive === 'dashboard' ? ' is-active' : '' ?>" href="/accueil"<?= $sectionActive === 'dashboard' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">▦</span> Tableau de bord</a>
 			<span class="profile-nav-link is-disabled" aria-disabled="true"><span aria-hidden="true">♙</span> Clients <small>À venir</small></span>
 			<?php if ($workspaceManagedRole): ?>
-				<a class="profile-nav-link" href="/produits"><span aria-hidden="true">◇</span> Produits &amp; services</a>
+				<a class="profile-nav-link<?= $sectionActive === 'products' ? ' is-active' : '' ?>" href="/produits"<?= $sectionActive === 'products' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">◇</span> Produits &amp; services</a>
 				<a class="profile-nav-link" href="/categories"><span aria-hidden="true">▤</span> Catégories</a>
 			<?php endif; ?>
 			<span class="profile-nav-link is-disabled" aria-disabled="true"><span aria-hidden="true">▣</span> Commandes <small>À venir</small></span>

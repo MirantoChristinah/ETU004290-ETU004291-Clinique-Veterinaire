@@ -3,7 +3,10 @@ $titre = 'Mon profil';
 $pageWorkspace = true;
 require __DIR__ . '/../layouts/header.php';
 
+$erreurs = $erreurs ?? [];
+
 $nomComplet = trim((string) $compte['nom_complet']);
+$initiales = mb_substr($nomComplet, 0, 1) . '.' . mb_substr($nomComplet, strpos($nomComplet, ' ') + 1, 1) . '.';
 $roleGestion = in_array($role, ['gestionnaire', 'administrateur'], true);
 $roleAdmin = $role === 'administrateur';
 ?>
