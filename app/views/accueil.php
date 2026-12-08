@@ -45,7 +45,7 @@ $produits = $produits ?? [];
 						</a>
 					</h3>
 					<p><?= e($produit['description'] ?? 'Aucune description.') ?></p>
-					<p class="muted">Prix : <?= e((string) ($produit['prix'] ?? 0)) ?></p>
+					<p class="muted">Prix : <?= e(formater_ariary($produit['prix'] ?? null)) ?></p>
 				</article>
 			<?php endforeach; ?>
 		</div>
@@ -75,18 +75,24 @@ $produits = $produits ?? [];
 
 		<?php if ($role === 'administrateur'): ?>
 			<div class="actions">
-				<a class="btn btn-primary" href="/admin/comptes">Gérer les comptes</a>
+				<a class="btn btn-primary" href="/produits">Gérer les produits</a>
+				<a class="btn btn-primary" href="/categories">Gérer les catégories</a>
+				<a class="btn btn-secondary" href="/admin/comptes">Gérer les comptes</a>
 				<a class="btn btn-secondary" href="/admin/roles">Gérer les rôles</a>
 				<a class="btn btn-secondary" href="/admin/journal">Consulter le journal</a>
 			</div>
 			<p class="muted">
-				Les modules clients, animaux, produits, commandes et tableau de bord
-				seront ajoutés dans les prochaines étapes du projet.
+				Les modules clients, animaux, commandes et tableau de bord seront
+				ajoutés dans les prochaines étapes du projet.
 			</p>
 		<?php elseif ($role === 'gestionnaire'): ?>
+			<div class="actions">
+				<a class="btn btn-primary" href="/produits">Gérer les produits et services</a>
+				<a class="btn btn-secondary" href="/categories">Gérer les catégories</a>
+			</div>
 			<p class="muted">
-				Les modules de gestion (clients, animaux, produits, commandes,
-				tableau de bord et corbeille) seront ajoutés dans les prochaines étapes.
+				Les modules clients, animaux, commandes et tableau de bord seront
+				ajoutés dans les prochaines étapes.
 			</p>
 		<?php else: ?>
 			<p class="muted">

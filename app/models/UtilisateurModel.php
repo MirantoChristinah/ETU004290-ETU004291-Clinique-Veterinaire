@@ -164,6 +164,25 @@ class UtilisateurModel
 		]);
 	}
 
+	/**
+	 * Met à jour les informations personnelles depuis la page profil.
+	 */
+	public function mettreAJourProfil(int $id, string $nomComplet, string $email): void
+	{
+		$requete = $this->db->prepare(
+			'UPDATE utilisateurs
+			 SET nom_complet = :nom_complet,
+			     email = :email,
+			     date_modification = datetime(\'now\')
+			 WHERE id = :id'
+		);
+		$requete->execute([
+			':nom_complet' => $nomComplet,
+			':email' => $email,
+			':id' => $id,
+		]);
+	}
+
 	public function mettreAJourMotDePasse(int $id, string $motDePasseHache): void
 	{
 		$requete = $this->db->prepare(

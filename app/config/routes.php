@@ -58,6 +58,6 @@ $router->group('', function (Router $router) use ($app): void {
 }, [SecurityHeadersMiddleware::class]);
 
 // Routes de l'application, chargées par module.
-foreach (['accueil', 'auth', 'admin', 'journal'] as $module) {
+foreach (['accueil', 'auth', 'catalogue', 'profil', 'admin', 'journal'] as $module) {
 	require __DIR__ . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . $module . '.php';
 }
