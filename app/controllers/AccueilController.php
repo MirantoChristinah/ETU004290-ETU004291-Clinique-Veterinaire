@@ -11,17 +11,8 @@ class AccueilController extends BaseController
 {
 	public function index(): void
 	{
-		$utilisateur = utilisateur_connecte();
-
-		if ($utilisateur !== null) {
-			$tableau = new DashboardModel($this->app->db());
-
-			$this->rendre('dashboard', [
-				'statistiques' => $tableau->statistiques(),
-				'activite' => $tableau->activiteDesSeptDerniersJours(),
-				'commandesRecentes' => $tableau->commandesRecentes(),
-				'produitsParCategorie' => $tableau->produitsParCategorie(),
-			]);
+		if (utilisateur_connecte() !== null) {
+			$this->app->redirect('/dashboard');
 			return;
 		}
 
@@ -31,6 +22,18 @@ class AccueilController extends BaseController
 
 		$this->rendre('accueil', [
 			'produits' => $produits,
+		]);
+	}
+
+	public function dashboard(): void
+	{
+		$tableau = new DashboardModel($this->app->db());
+
+		$this->rendre('dashboard/dashboard', [
+			'statistiques' => $tableau->statistiques(),
+			'activite' => $tableau->activiteDesSeptDerniersJours(),
+			'commandesRecentes' => $tableau->commandesRecentes(),
+			'produitsParCategorie' => $tableau->produitsParCategorie(),
 		]);
 	}
 }

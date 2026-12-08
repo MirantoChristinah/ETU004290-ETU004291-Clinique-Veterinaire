@@ -1,9 +1,8 @@
 <?php
 $titre = 'Tableau de bord';
 $pageWorkspace = true;
-require __DIR__ . '/layouts/header.php';
+require __DIR__ . '/../layouts/header.php';
 
-$role = role_actuel();
 $workspaceUser = utilisateur_connecte() ?? [];
 $sectionActive = 'dashboard';
 $maxActivite = max(array_column($activite, 'total') ?: [0]);
@@ -16,7 +15,7 @@ $libellesStatut = [
 ?>
 
 <div class="dashboard-shell">
-	<?php require __DIR__ . '/layouts/workspace-sidebar.php'; ?>
+	<?php require __DIR__ . '/../layouts/workspace-sidebar.php'; ?>
 
 	<div class="dashboard-workspace">
 		<header class="dashboard-topbar">
@@ -25,12 +24,8 @@ $libellesStatut = [
 				<p><?= e(formater_date(date('Y-m-d'))) ?> · Synthèse des clients, soins et commandes</p>
 			</div>
 			<div class="dashboard-actions">
-				<?php if (in_array($role, ['gestionnaire', 'administrateur'], true)): ?>
-					<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true">＋</span> Nouveau produit</a>
-				<?php endif; ?>
-				<?php if ($role === 'administrateur'): ?>
-					<a class="btn btn-secondary btn-small" href="/admin/comptes/nouveau"><span aria-hidden="true">♙</span> Ajouter un compte</a>
-				<?php endif; ?>
+				<a class="btn btn-secondary btn-small" href="/clients/new"><span aria-hidden="true">＋</span> Ajouter un client</a>
+				<a class="btn btn-primary btn-small" href="/commandes/new"><span aria-hidden="true">＋</span> Nouvelle commande</a>
 			</div>
 		</header>
 
@@ -139,4 +134,4 @@ $libellesStatut = [
 	</div>
 </div>
 
-<?php require __DIR__ . '/layouts/footer.php'; ?>
+<?php require __DIR__ . '/../layouts/footer.php'; ?>
