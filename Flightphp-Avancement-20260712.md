@@ -12,7 +12,7 @@
 | Membre 2 (nom, prénom) | MirantoChristinah |
 | ETU 2 (numéro étudiant du membre 2) | ETU004290 |
 | Contexte choisi (gargote, papeterie, autre) | clinique veterinaire |
-| Nom du projet |  VetCare  |
+| Nom du projet |  clinique veto  |
 | Adresse du dépôt Git | https://github.com/MirantoChristinah/ETU004290-ETU004291-Clinique-Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -51,9 +51,9 @@
 ## Étape 2 : Environnement
 
 - [x] PHP installé (version : PHP 8.4.27)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [X] Composer installé (version : Composer 2.2.6)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -61,42 +61,101 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+le requete est enoyer par une du cote client(navigateur) associer a une route , puis cette route  coorespondant va dans le dossier ou fichier qui le correspond et apres va lire et executer les codes qui sont a l interieur(apple des fonction , affichage,..) et va le renvoyer vers le navigateur ;
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| Besoin | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+|---|---|---|---|---|---|
+| Authentification | S'inscrire | Oui | Non | Non | Non |
+| Authentification | Se connecter | Oui | Non | Non | Non |
+| Authentification | Se déconnecter | Non | Oui | Oui | Oui |
+| Authentification | Réinitialiser le mot de passe (niveau 3) | Oui | Oui | Oui | Oui |
+| Autorisation | Attribuer / modifier les rôles et droits | Non | Non | Non | Oui |
+| Autorisation | Gérer les comptes (créer, désactiver) | Non | Non | Non | Oui |
+| Autorisation | Accéder aux pages réservées à son rôle | Non | Oui | Oui | Oui |
+| Navigation | Voir le menu (selon son rôle) | Oui | Oui | Oui | Oui |
+| Navigation | Accéder à une adresse par écran autorisé | Non | Oui | Oui | Oui |
+| Navigation | Voir la page introuvable (adresse inexistante) | Oui | Oui | Oui | Oui |
+| Liste | Lister les clients | Non | Oui | Oui | Oui |
+| Liste | Lister les produits | Non | Oui | Oui | Oui |
+| Liste | Lister les commandes | Non | Oui | Oui | Oui |
+| Liste | Pagination, tri, recherche, filtres | Non | Oui | Oui | Oui |
+| Détail | Voir la fiche d'un client | Non | Oui | Oui | Oui |
+| Détail | Voir la fiche d'un produit | Non | Oui | Oui | Oui |
+| Détail | Voir la fiche d'une commande (avec lignes) | Non | Oui | Oui | Oui |
+| Formulaire | Créer / modifier un client | Non | Oui | Oui | Non |
+| Formulaire | Créer / modifier une commande | Non | Oui | Oui | Non |
+| Formulaire | Créer / modifier un produit ou une catégorie | Non | Non | Oui | Non |
+| Suppression | Supprimer un client (avec confirmation) | Non | Non | Oui | Non |
+| Suppression | Supprimer une commande (avec confirmation) | Non | Non | Oui | Non |
+| Suppression | Supprimer un produit (avec confirmation) | Non | Non | Oui | Non |
+| Suppression | Supprimer un compte utilisateur (avec confirmation) | Non | Non | Non | Oui |
+| Tableau de bord | Consulter les indicateurs et le graphique | Non | Non | Oui | Oui |
+| Profil et paramètres | Modifier son profil | Non | Oui | Oui | Oui |
+| Profil et paramètres | Modifier son mot de passe | Non | Oui | Oui | Oui |
+| Retour utilisateur | Voir messages de succès / erreur, chargement, état vide | Oui | Oui | Oui | Oui |
+
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment stocker un mot de passe en sécurité ? | Hacher le mot de passe avec Argon2id, bcrypt ou PBKDF2. Ne jamais le stocker en clair. Choix : Argon2id. | [OWASP – Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet) |
+| Session ou jeton : quelle différence ? | La session stocke les informations côté serveur. Le JWT contient ses propres informations. Choix : session par cookie. | [OWASP – Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet) ; [Encore – JWT vs Session](https://encore.dev/articles/jwt-vs-session-authentication) |
+| Authentification et autorisation : quelle différence ? | L'authentification vérifie l'identité. L'autorisation vérifie les droits de l'utilisateur. | [OWASP – Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet) ; [OWASP – Authorization Patterns](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Patterns_Cheat_Sheet.html) |
+| Où vérifier les droits ? | Côté serveur, à chaque requête. Cacher un bouton ne suffit pas. | [OWASP – Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet) ; [OWASP – Authorization Patterns](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Patterns_Cheat_Sheet.html) |
+| Que désigne une route ? | Une route associe une URL à une page ou à un traitement. La définition dépend du framework utilisé. | Aucune source fiable trouvée (à compléter avec la doc du framework) |
+| Comment traiter une adresse inexistante ? | Afficher une erreur 404 avec un lien vers l'accueil. | [MDN – 404 Not Found](https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status/404) |
+| Pagination côté client ou côté serveur ? | Côté serveur : charger uniquement les éléments de la page demandée. Utiliser LIMIT/OFFSET ou un curseur. | [Past Localhost – Queries at scale](https://www.pastlocalhost.com/data/queries/04-queries-at-scale/) ; [Gold Lapel – Keyset](https://goldlapel.com/grounds/query-optimization/keyset-pagination) |
+| Comment trier et filtrer sans tout charger ? | Utiliser WHERE pour filtrer et ORDER BY pour trier. Ajouter LIMIT pour limiter les résultats. | [Past Localhost – Queries at scale](https://www.pastlocalhost.com/data/queries/04-queries-at-scale/) ; [Gold Lapel – Keyset](https://goldlapel.com/grounds/query-optimization/keyset-pagination) |
+| En quoi consiste le problème N+1 ? | Une requête charge la liste, puis une requête par élément. Solution : utiliser une jointure ou un chargement groupé. | [CodeByDoing – Keyset & N+1](https://codebydoing.com/en/roadmap/sql/keyset-pagination-and-n-plus-one) |
+| Comment réagir à un identifiant inexistant ? | Renvoyer une erreur 404 et afficher « élément introuvable ». | [MDN – 404 Not Found](https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status/404) |
+| Où valider les données ? | Côté serveur obligatoirement. Côté client pour faciliter la saisie. Vérifier le format et les valeurs. | [OWASP – Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet) |
+| Comment éviter le double envoi ? | Désactiver le bouton après le premier clic. Vérifier aussi côté serveur que l'envoi n'est pas répété. | Point non résolu |
+| Suppression logique ou définitive ? | Logique : les données peuvent être récupérées. Définitive : les données sont supprimées. Choix : logique pour les clients et produits. | [AppMaster – Soft vs hard delete](https://appmaster.io/blog/soft-delete-vs-hard-delete) ; [Lycoris](https://lycoristechnologies.com/blog/soft-delete-vs-hard-delete) |
+| Que devient une donnée liée ? | RESTRICT bloque la suppression. CASCADE supprime les enfants. SET NULL détache les données. Choix : RESTRICT pour garder les commandes. | [AppMaster – Soft vs hard delete](https://appmaster.io/blog/soft-delete-vs-hard-delete) ; [Lycoris](https://lycoristechnologies.com/blog/soft-delete-vs-hard-delete/) |
+| Quels indicateurs pour ce métier ? | Consultations du jour et du mois, chiffre d'affaires, nouveaux propriétaires et produits en stock bas. | Point non résolu |
+| Quel graphique pour quelle donnée ? | Utiliser une courbe ou des barres pour montrer l'évolution du chiffre d'affaires. | Point non résolu |
+| Quelles modifications demandent une vérification supplémentaire ? | Pour changer le mot de passe ou l'e-mail, demander à nouveau le mot de passe actuel. | [OWASP – Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) |
+| Quels états prévoir pour chaque écran ? | Prévoir le chargement, l'écran vide, le succès, l'erreur et l'accès refusé. | [NN/g – Button states](https://www.nngroup.com/articles/button-states-communicate-interaction/) |
+| Comment présenter une erreur sans détail technique ? | Afficher un message simple : « Une erreur est survenue, réessayez ». Garder les détails dans les journaux du serveur. | [OWASP – Error Handling](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html) |
+| Que désigne un persona ? | Un personnage fictif qui représente un utilisateur cible du produit. | [Wolfox – Glossaire UX/UI](https://www.wolfox.studio/glossaire) |
+| Que désigne un parcours utilisateur ? | Le chemin suivi par un utilisateur pour utiliser un produit ou un service. | [Wolfox – Glossaire UX/UI](https://www.wolfox.studio/glossaire) |
+| Comment organiser un menu ? | Regrouper les éléments par thème : clients, produits, commandes et compte. Adapter le menu au rôle. | Point non résolu |
+| Que montre un tri par cartes ? | Il montre comment les utilisateurs regroupent les informations. Il aide à organiser les menus. | [La Fabrique du Net – Glossaire UX](https://www.lafabriquedunet.fr/agences/tendances/glossaire-ux-design-64-termes-essentiels) |
+| Que contient une charte graphique ? | Le logo, les couleurs, les polices et les règles d'utilisation. | Point non résolu |
+| Grille, espacement, hiérarchie typographique : quelles pratiques ? | Utiliser des espacements réguliers de 8dp. Organiser les textes par niveaux : titres et paragraphes. | [Material Design – Spacing](https://m3.material.io/styles/spacing) ; [Material – Typography](https://m2.material.io/design/typography/understanding-typography.html) |
+| Quel contraste minimal recommandé ? | 4,5:1 pour le texte normal et 3:1 pour le grand texte (WCAG 2.2 AA). | [W3C – WCAG 2.2](https://www.w3.org/TR/WCAG22/) |
+| Quelle taille pour une zone tactile ? | Au minimum 24 × 24 pixels CSS selon WCAG 2.2 AA, avec quelques exceptions. | [W3C – WCAG 2.2](https://www.w3.org/TR/WCAG22/) |
+| Que désigne un design system ? | Un ensemble de règles et de composants : couleurs, textes, boutons et cartes. | [Wolfox – Glossaire UX/UI](https://www.wolfox.studio/glossaire) |
+| Quels états dessiner pour un composant ? | Bouton : actif, désactivé, survol, focus et pressé. Champ : vide, rempli, focus et erreur. | [NN/g – Button states](https://www.nngroup.com/articles/button-states-communicate-interaction/) |
+| Quels outils de maquette existent ? | Figma, Penpot et Balsamiq permettent de créer des maquettes. | Point non résolu |
+| Comment tester avec peu d'utilisateurs ? | Tester avec 5 utilisateurs pour détecter les principaux problèmes. Refaire plusieurs petits tests. | [NN/g – How many test users](https://www.nngroup.com/articles/how-many-test-users/) |
+
 
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
 - [ ] Connexion PDO fonctionnelle
