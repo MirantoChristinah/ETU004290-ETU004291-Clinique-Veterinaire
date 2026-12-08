@@ -25,6 +25,7 @@
         "ext-json": "*",
         "flightphp/core": "^3.0",
         "flightphp/runway": "^0.2 || ^1.1",
+        "phpmailer/phpmailer": "^6.0",
         "tracy/tracy": "^2.9"
     },
     "config": {
@@ -32,7 +33,10 @@
         "sort-packages": true
     },
     "scripts": {
-        "start": "php -S localhost:8000 -t public",
+        "start": "php -S localhost:8000 -t public public/router.php",
+		"db:init": "php bin/init-db.php",
+		"db:reset": "php bin/init-db.php --reset",
+		"admin:create": "php bin/creer-admin.php",
 		"post-create-project-cmd": [ 
 			"@php -r \"copy('app/config/config_sample.php', 'app/config/config.php');\"",
 			"@php -r \"mkdir('app/models/');\"",

@@ -1,0 +1,79 @@
+<?php
+$titre = 'Connexion';
+$pageAuth = true;
+require __DIR__ . '/../layouts/header.php';
+?>
+
+<div class="auth-shell">
+	<section class="auth-branding" aria-label="Présentation de VetCare">
+		<a class="auth-logo" href="/accueil"><span aria-hidden="true">🐾</span> VetCare <small>Clinique vétérinaire</small></a>
+		<div class="auth-brand-copy">
+			<p class="auth-eyebrow">Votre clinique, en un seul espace</p>
+			<h1>Gestion claire des soins, clients et commandes.</h1>
+			<p>Accédez aux dossiers propriétaires et animaux, au catalogue de produits vétérinaires et au suivi des factures selon votre rôle.</p>
+			<div class="auth-benefits" aria-label="Espaces disponibles">
+				<div><strong>Utilisateur</strong><span>Saisie des commandes</span></div>
+				<div><strong>Gestionnaire</strong><span>Suivi &amp; catalogue</span></div>
+				<div><strong>Administrateur</strong><span>Comptes &amp; droits</span></div>
+			</div>
+		</div>
+		<p class="auth-brand-note">Sessions sécurisées · Journal des actions actif</p>
+	</section>
+
+	<section class="auth-content" aria-labelledby="auth-title">
+		<div class="panel auth-card">
+			<nav class="auth-tabs" aria-label="Accès au compte">
+				<a href="/connexion" aria-current="page">Connexion</a>
+				<a href="/inscription">Inscription</a>
+			</nav>
+			<h2 id="auth-title">Se connecter à VetCare</h2>
+			<p class="auth-subtitle">Entrez vos identifiants professionnels.</p>
+
+		<form method="post" action="/connexion" novalidate>
+			<?= csrf_field() ?>
+
+			<div class="field">
+				<label for="email">Adresse e-mail</label>
+				<input
+					type="email"
+					id="email"
+					name="email"
+					autocomplete="email"
+					maxlength="190"
+					required
+				>
+			</div>
+
+			<div class="field">
+				<div class="auth-label-row">
+					<label for="mot_de_passe">Mot de passe</label>
+					<a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
+				</div>
+				<input
+					type="password"
+					id="mot_de_passe"
+					name="mot_de_passe"
+					autocomplete="current-password"
+					required
+				>
+			</div>
+
+			<button type="submit" class="btn btn-primary btn-block">Ouvrir ma session</button>
+		</form>
+
+		<div class="auth-credentials">
+			<h4>Identifiants de test</h4>
+			<ul>
+				<li><strong>Admin :</strong> admin@vetcare.test</li>
+				<li><strong>Gestionnaire :</strong> gestion@vetcare.test</li>
+				<li><strong>Utilisateur :</strong> utilisateur@vetcare.test</li>
+			</ul>
+			<p>Mot de passe : <strong>Admin1234!</strong> (pour tous les comptes de test)</p>
+		</div>
+
+		<p class="auth-security-note">Vos informations restent protégées et confidentielles.</p>
+	</section>
+	</div>
+</div>
+
+<?php require __DIR__ . '/../layouts/footer.php'; ?>

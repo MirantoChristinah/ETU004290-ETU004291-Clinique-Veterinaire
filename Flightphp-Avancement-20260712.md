@@ -7,12 +7,12 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | fandresenaloic4-web |
+| Membre 1 (nom, prénom) | fandresenaloic4-web , andriamaherisonloic |
 | ETU 1 (numéro étudiant du membre 1) | ETU004291 |
 | Membre 2 (nom, prénom) | MirantoChristinah |
 | ETU 2 (numéro étudiant du membre 2) | ETU004290 |
 | Contexte choisi (gargote, papeterie, autre) | clinique veterinaire |
-| Nom du projet |  clinique veto  |
+| Nom du projet |  vetCare  |
 | Adresse du dépôt Git | https://github.com/MirantoChristinah/ETU004290-ETU004291-Clinique-Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | `Terminé` | ... |
-| 2 | Environnement installé | `Terminé` | … |
-| 3 | Premier « Hello » avec Flight | `Terminé` | … |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 1 | Organisation du binôme | `Terminé` | 08/12/2026 |
+| 2 | Environnement installé | `Terminé` | 08/12/2026 |
+| 3 | Premier « Hello » avec Flight | `Terminé` | 08/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | `Terminé` | 08/12/2026 |
+| 5 | Modèle de données et base SQLite | `Terminé` | 08/12/2026 |
+| 6 | Première entité de bout en bout (clients) | `Terminé` | 08/12/2026 |
+| 7 | Authentification et rôles | `Terminé` | 08/12/2026 |
+| 8 | Maquettes et retours visuels | À faire |  |
+| 9 | Jalon de fin de séance | `Terminé` | 08/12/2026 |
 
 ---
 
@@ -42,9 +42,9 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** ETU 2 creer repository et ETU 1 prepare le environnement
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** aucun
 
 ---
 
@@ -55,7 +55,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** aucun
 
 ---
 
@@ -154,6 +154,11 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
@@ -172,13 +177,13 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 08/12/2026 | ETU 1 et ETU 2 |
+| Pagination | [x] | 08/12/2026 | ETU 1 et ETU 2|
+| Détail | [x] | 08/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU 1 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU 1 et ETU 2 |
+| Modification | [x] | 08/12/2026|ETU 2|
+| Suppression avec confirmation | [x] | 08/12/2026| ETU 2|
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -190,10 +195,10 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
+| Inscription | [x] | 08/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 1 |
+| Déconnexion | [x] | 08/12/2026 | ETU 1 |
+| Protection des pages selon le rôle | [X] | 08/12/2026 | ETU 1 |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
@@ -209,16 +214,19 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 - [ ] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
+* `couleur` Une base lumineuse bleu glacé très pâle avec des cartes blanc pur pour réduire la fatigue visuelle. Le bleu clinique profond porte la navigation active et les actions principales, le vert clair menthe signale les validations, les statuts payés ou actifs et les actions secondaires positives, et l'ambre/rouge restent réservés aux alertes de stock, annulations et suppressions. Tous les couples texte/fond respectent un contraste minimum de 4,5:1.
+* `police` Red Hat Display pour les titres et les chiffres clés
+* `compossant` Quatre briques réutilisables unifient toute l'interface : boutons (principal bleu, secondaire vert clair, bouton icône et bouton avec icône), cartes (indicateurs KPI, actions et accès rapides), tableaux (standard et interactif avec recherche, tri, filtres et pagination) et badges (compteurs numériques et pilules de statut)
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 

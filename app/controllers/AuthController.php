@@ -1,0 +1,399 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\models\UtilisateurModel;
+use PDOException;
+use Throwable;
+
+class AuthController extends BaseController
+{
+	public function afficherInscription(): void
+	{
+		$this->redirigerSiConnecte();
+
+		$this->rendre('auth/inscription');
+	}
+
+	public function inscrire(): void
+	{
+		$this->redirigerSiConnecte();
+
+		verifier_csrf('/inscription');
+
+		$nomComplet = champ_post('nom_complet');
+		$email = champ_post('email');
+		$motDePasse = champ_post_brut('mot_de_passe');
+		$confirmation = champ_post_brut('confirmation');
+
+		$erreurs = [];
+
+		if (longueur_valide($nomComplet, 2, 120) === false) {
+			$erreurs['nom_complet'] = 'Le nom complet doit contenir entre 2 et 120 caractères.';
+		}
+
+		if (email_valide($email) === false || longueur_valide($email, 3, 190) === false) {
+			$erreurs['email'] = 'Veuillez saisir une adresse e-mail valide.';
+		}
+
+		$erreurMotDePasse = erreur_mot_de_passe($motDePasse);
+		if ($erreurMotDePasse !== null) {
+			$erreurs['mot_de_passe'] = $erreurMotDePasse;
+		} elseif (confirmation_valide($motDePasse, $confirmation) === false) {
+			$erreurs['confirmation'] = 'Les deux mots de passe ne correspondent pas.';
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		if (!isset($erreurs['email']) && $modele->emailExiste($email)) {
+			$erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
+		}
+
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
+		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
+			rediriger_avec_erreurs('/inscription', $erreurs, [
+				'nom_complet' => $nomComplet,
+				'email' => $email,
+			]);
+		}
+
+		$roleModele = new RoleModel($this->app->db());
+		$role = $roleModele->trouverParNom('utilisateur');
+
+		if ($role === null) {
+			error_log('Rôle « utilisateur » absent de la table roles.');
+			if ($isAjax) {
+				http_response_code(500);
+				echo json_encode(['error' => 'Une erreur est survenue. Veuillez réessayer plus tard.']);
+				exit;
+			}
+			flash('error', 'Une erreur est survenue. Veuillez réessayer plus tard.');
+			$this->app->redirect('/inscription');
+			exit;
+		}
+
+		try {
+			$id = $modele->creer(
+				$nomComplet,
+				$email,
+				password_hash($motDePasse, PASSWORD_DEFAULT),
+				(int) $role['id'],
+				1
+			);
+		} catch (PDOException $exception) {
+			error_log('Inscription impossible : ' . $exception->getMessage());
+			if ($isAjax) {
+				http_response_code(500);
+				echo json_encode(['error' => 'Cette adresse e-mail est déjà utilisée ou une erreur est survenue.']);
+				exit;
+			}
+			flash('error', 'Cette adresse e-mail est déjà utilisée ou une erreur est survenue.');
+			$this->app->redirect('/inscription');
+			exit;
+		}
+
+		if ($isAjax) {
+			echo json_encode(['success' => true, 'message' => 'Votre compte a été créé. Vous pouvez maintenant vous connecter.']);
+		} else {
+			journaliser('inscription', 'utilisateurs', $id, 'Inscription via le formulaire public.');
+			flash('success', 'Votre compte a été créé. Vous pouvez maintenant vous connecter.');
+			$this->app->redirect('/connexion');
+		}
+		exit;
+	}
+
+	public function afficherConnexion(): void
+	{
+		$this->redirigerSiConnecte();
+
+		$this->rendre('auth/connexion');
+	}
+
+	public function connecter(): void
+	{
+		$this->redirigerSiConnecte();
+
+		verifier_csrf('/connexion');
+
+		$email = champ_post('email');
+		$motDePasse = champ_post_brut('mot_de_passe');
+
+		if ($email === '' || $motDePasse === '') {
+			$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['error' => 'Veuillez renseigner votre adresse e-mail et votre mot de passe.']);
+				exit;
+			}
+			flash('error', 'Veuillez renseigner votre adresse e-mail et votre mot de passe.');
+			$this->app->redirect('/connexion');
+			exit;
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+		$compte = $modele->trouverParEmail($email);
+
+		// Message volontairement identique dans les deux cas (pas d'énumération de comptes).
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+		$passwordOk = $compte !== null && password_verify($motDePasse, (string) $compte['mot_de_passe_hache']);
+
+		if ($compte === null || $passwordOk === false) {
+			if ($isAjax) {
+				http_response_code(401);
+				echo json_encode(['error' => 'E-mail ou mot de passe incorrect.']);
+				exit;
+			}
+			flash('error', 'E-mail ou mot de passe incorrect.');
+			$this->app->redirect('/connexion');
+			exit;
+		}
+
+		// Compte inactif
+		if ($compte['est_actif'] !== 1) {
+			if ($isAjax) {
+				http_response_code(403);
+				echo json_encode(['error' => 'Votre compte est inactif. Veuillez contacter un administrateur.']);
+				exit;
+			}
+			flash('error', 'Votre compte est inactif. Veuillez contacter un administrateur.');
+			$this->app->redirect('/connexion');
+			exit;
+		}
+
+		// Régénérer l'ID de session
+		session_regenerate_id(true);
+
+		// Connecter l'utilisateur
+		$_SESSION['utilisateur'] = [
+			'id' => $compte['id'],
+			'email' => $compte['email'],
+			'role' => $compte['role'],
+		];
+
+		// Journaliser la connexion
+		journaliser('connexion', 'utilisateurs', $compte['id'], 'Connexion réussie.');
+
+		$destination = $this->destinationApresConnexion((string) $compte['role']);
+
+		if ($isAjax) {
+			echo json_encode(['success' => true, 'redirect' => $destination, 'message' => 'Connexion réussie.']);
+		} else {
+			$this->app->redirect($destination);
+		}
+		exit;
+	}
+
+	public function deconnecter(): void
+	{
+		if (!est_connecte()) {
+			$this->app->redirect('/connexion');
+			exit;
+		}
+
+		// Journaliser la déconnexion
+		journaliser('déconnexion', 'utilisateurs', (int) $_SESSION['utilisateur']['id'], 'Déconnexion.');
+
+		// Détruire la session
+		$_SESSION = [];
+		session_destroy();
+
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+		if ($isAjax) {
+			echo json_encode(['success' => true, 'message' => 'Déconnexion réussie.']);
+		} else {
+			$this->app->redirect('/connexion');
+		}
+		exit;
+	}
+
+	public function oublierMotDePasse(): void
+	{
+		$this->rendre('auth/mot-de-passe-oublie', ['erreurs' => erreurs_formulaire()]);
+	}
+
+	public function oubliMotDePasse(): void
+	{
+		verifier_csrf('/mot-de-passe-oublie');
+
+		$email = champ_post('email');
+		$erreurs = [];
+
+		if (email_valide($email) === false) {
+			$erreurs['email'] = 'Veuillez saisir une adresse e-mail valide.';
+		}
+
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
+		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
+			rediriger_avec_erreurs('/mot-de-passe-oublie', $erreurs, ['email' => $email]);
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+		$utilisateur = $modele->trouverParEmail($email);
+
+		// Message identique que le compte existe ou non (pas d'énumération).
+		$message = 'Si cette adresse e-mail est enregistrée, un lien de réinitialisation vous a été envoyé.';
+
+		if ($utilisateur !== null) {
+			try {
+				$jeton = $modele->genererTokenReinitialisation($email);
+				// Aucun serveur SMTP n'est configuré en développement :
+				// le lien est journalisé pour permettre les tests.
+				error_log('Lien de réinitialisation pour ' . $email . ' : /reset-mot-de-passe/' . $jeton);
+			} catch (Throwable $exception) {
+				error_log('Génération du lien de réinitialisation impossible : ' . $exception->getMessage());
+			}
+		}
+
+		if ($isAjax) {
+			echo json_encode(['success' => true, 'message' => $message]);
+		} else {
+			flash('info', $message);
+			$this->app->redirect('/mot-de-passe-oublie');
+		}
+		exit;
+	}
+
+	public function resetMotDePasse(string $jeton): void
+	{
+		if ($this->validerJetonReset($jeton) === null) {
+			$this->introuvable();
+		}
+
+		$this->rendre('auth/reset-mot-de-passe', [
+			'jeton' => $jeton,
+			'erreurs' => erreurs_formulaire(),
+		]);
+	}
+
+	public function appliquerResetMotDePasse(string $jeton): void
+	{
+		verifier_csrf('/reset-mot-de-passe/' . $jeton);
+
+		$nouveauMotDePasse = champ_post_brut('nouveau_mot_de_passe');
+		$confirmation = champ_post_brut('confirmation');
+
+		$erreurs = [];
+
+		$erreurMotDePasse = erreur_mot_de_passe($nouveauMotDePasse);
+		if ($erreurMotDePasse !== null) {
+			$erreurs['nouveau_mot_de_passe'] = $erreurMotDePasse;
+		} elseif (confirmation_valide($nouveauMotDePasse, $confirmation) === false) {
+			$erreurs['confirmation'] = 'La confirmation ne correspond pas au nouveau mot de passe.';
+		}
+
+		$validation = $this->validerJetonReset($jeton);
+		if ($validation === null) {
+			$erreurs['token'] = 'Lien de réinitialisation invalide ou expiré.';
+		}
+
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
+		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
+			rediriger_avec_erreurs('/reset-mot-de-passe/' . $jeton, $erreurs);
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		try {
+			$modele->mettreAJourMotDePasse(
+				$validation['utilisateur_id'],
+				password_hash($nouveauMotDePasse, PASSWORD_DEFAULT)
+			);
+			$modele->marquerTokenUtilise($validation['jeton_id']);
+		} catch (PDOException $exception) {
+			error_log('Réinitialisation du mot de passe impossible : ' . $exception->getMessage());
+			if ($isAjax) {
+				http_response_code(500);
+				echo json_encode(['error' => 'Impossible de réinitialiser le mot de passe. Veuillez réessayer.']);
+				exit;
+			}
+			flash('error', 'Impossible de réinitialiser le mot de passe. Veuillez réessayer.');
+			$this->app->redirect('/reset-mot-de-passe/' . $jeton);
+			exit;
+		}
+
+		journaliser(
+			'modification',
+			'utilisateurs',
+			$validation['utilisateur_id'],
+			'Réinitialisation du mot de passe.'
+		);
+
+		if ($isAjax) {
+			echo json_encode([
+				'success' => true,
+				'message' => 'Votre mot de passe a été mis à jour. Vous pouvez vous connecter.',
+				'redirect' => '/connexion',
+			]);
+		} else {
+			flash('success', 'Votre mot de passe a été mis à jour. Vous pouvez vous connecter.');
+			$this->app->redirect('/connexion');
+		}
+		exit;
+	}
+
+	/**
+	 * Vérifie un jeton de réinitialisation reçu dans l'URL (hexadécimal).
+	 *
+	 * @return array{utilisateur_id: int, email: string, jeton_id: int}|null
+	 */
+	private function validerJetonReset(string $jeton): ?array
+	{
+		if ($jeton === '' || strlen($jeton) % 2 !== 0 || !ctype_xdigit($jeton)) {
+			return null;
+		}
+
+		$brut = hex2bin($jeton);
+		if ($brut === false) {
+			return null;
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		return $modele->verifierTokenReinitialisation(hash('sha256', $brut));
+	}
+
+	/**
+	 * Destination après connexion selon le rôle.
+	 * Le tableau de bord est réservé aux gestionnaires et administrateurs.
+	 */
+	private function destinationApresConnexion(string $role): string
+	{
+		return in_array($role, ['gestionnaire', 'administrateur'], true)
+			? '/dashboard'
+			: '/clients';
+	}
+
+	/**
+	 * Empêche un utilisateur déjà connecté d'accéder aux pages visiteurs
+	 * (connexion / inscription) et le renvoie vers son espace.
+	 */
+	private function redirigerSiConnecte(): void
+	{
+		$utilisateur = utilisateur_connecte();
+
+		if ($utilisateur !== null) {
+			$this->app->redirect($this->destinationApresConnexion((string) $utilisateur['role']));
+			exit;
+		}
+	}
+}

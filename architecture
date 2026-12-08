@@ -1,0 +1,25 @@
+clinique-veterinaire/
+├── public/                  # seul dossier accessible par le navigateur
+│   ├── index.php            # point d'entrée
+│   ├── .htaccess
+│   └── assets/              # css, js, images
+├── app/
+│   ├── config/
+│   │   ├── config.php
+│   │   ├── services.php     # connexion PDO
+│   │   └── routes.php
+│   ├── controllers/         # Auth, Client, Animal, Produit, Categorie,
+│   │                        # Commande, Dashboard, Profil, Utilisateur
+│   ├── models/              # requêtes SQL, un fichier par entité
+│   ├── middlewares/         # AuthMiddleware, RoleMiddleware
+│   ├── helpers/             # csrf, validation, messages flash
+│   └── views/
+│       ├── layouts/         # gabarit et menu
+│       ├── errors/          # 403, 404
+│       └── auth/ clients/ animaux/ produits/ commandes/ dashboard/ profil/
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql             # données de démonstration
+│   └── clinique.db          # à mettre dans .gitignore
+├── composer.json
+└── README.md
