@@ -420,4 +420,3 @@ class AuthController extends BaseController
 			'jeton_id' => $validation['jeton_id'],
 		]);
 	}
-}

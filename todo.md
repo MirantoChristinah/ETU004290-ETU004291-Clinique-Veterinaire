@@ -18,7 +18,7 @@
 
 - [x] **fandresenaloic4** : Inscription, connexion, déconnexion, rôles
 - [x] **fandresenaloic4** : Menu et page introuvable (404)
-- [ ] **MirantoChristinah** : Clients : liste, détail, formulaire, suppression
+- [ ] **MirantoChristinah** : Clients : liste, détail, formulaire, 
 
 ## 3. Complet (niveau 2)
 
@@ -27,21 +27,32 @@
 - [ ] **MirantoChristinah** : Animaux
 - [ ] **MirantoChristinah** : Commandes et lignes de commande
 - [ ] **MirantoChristinah** : Tableau de bord
+- [ ] **fandresenaloic4** : Inscription, connexion, déconnexion, rôles
+- [ ] **fandresenaloic4** : Menu et page introuvable (404)
+- [x] **MirantoChristinah** : Clients : liste, détail, formulaire, 
+
+## 3. Complet (niveau 2)
+
+- [ ] **fandresenaloic4** : Catégories, produits et services
+- [ ] **fandresenaloic4** : Profil et mot de passe
+- [x] **MirantoChristinah** : Animaux
+- [x] **MirantoChristinah** : Commandes et lignes de commande
+- [x] **MirantoChristinah** : Tableau de bord
 - [ ] **fandresenaloic4** : Recherche, tri, filtres, pagination des produits
-- [ ] **MirantoChristinah** : Recherche, tri, filtres, pagination des clients et des commandes
+- [x] **MirantoChristinah** : Recherche, tri, filtres, pagination des clients et des commandes
 
 ## 4. Avancé (niveau 3)
 
 - [ ] **fandresenaloic4** : Mot de passe oublié par e-mail
 - [ ] **fandresenaloic4** : Journal des actions
-- [ ] **MirantoChristinah** : Historique
-- [ ] **MirantoChristinah** : Corbeille
+- [x] **MirantoChristinah** : Historique
+- [x] **MirantoChristinah** : Corbeille
 
 ## Note de recherche
 
 - [ ] **fandresenaloic4** : Pistes : authentification, autorisation, navigation, profil, retour utilisateur
 - [ ] **fandresenaloic4** : Design : les 4 premières pistes
-- [ ] **MirantoChristinah** : Pistes : liste, détail, formulaire, suppression, tableau de bord
+- [x] **MirantoChristinah** : Pistes : liste, détail, formulaire, suppression, tableau de bord
 - [ ] **MirantoChristinah** : Design : les 4 dernières pistes
 
 ## 5. Finalisation
