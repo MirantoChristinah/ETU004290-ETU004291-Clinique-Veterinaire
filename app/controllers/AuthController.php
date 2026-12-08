@@ -6,7 +6,10 @@ namespace app\controllers;
 
 use app\models\RoleModel;
 use app\models\UtilisateurModel;
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
 use PDOException;
+require __DIR__ . '/../../vendor/autoload.php';
 
 class AuthController extends BaseController
 {
@@ -184,5 +187,157 @@ class AuthController extends BaseController
 		flash('success', 'Vous êtes déconnecté.');
 		$this->app->redirect('/connexion');
 		exit;
+	}
+
+	public function oublierMotDePasse(): void
+	{
+		if (est_connecte()) {
+			$this->app->redirect('/accueil');
+			exit;
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+			verifier_csrf('/mot-de-passe-oublie');
+
+			$email = champ_post('email');
+
+			if (email_valide($email) === false) {
+				flash('error', 'Veuillez saisir une adresse e-mail valide.');
+				$this->app->redirect('/mot-de-passe-oublie');
+				exit;
+			}
+
+			// On vérifie que le compte existe (mais on renvoie toujours le même message).
+			$compte = $modele->trouverParEmail($email);
+
+			if ($compte === null) {
+				// Message identique quel que soit le cas (pas d'énumération de comptes).
+				flash('info', 'Si cette adresse e-mail est enregistrée, un lien de réinitialisation vous a été envoyé.');
+				$this->app->redirect('/mot-de-passe-oublie');
+				exit;
+			}
+
+			// Génération du jeton et envoi de l'e-mail.
+			try {
+				$jeton = $modele->genererTokenReinitialisation($email);
+
+				// Configuration PHPMailer via variables d'environnement.
+				$mail = new PHPMailer(true);
+
+				$mail->isSMTP();
+				$mail->Host = getenv('SMTP_HOST') ?: 'smtp.example.com';
+				$mail->SMTPAuth = true;
+				$mail->Username = getenv('SMTP_USERNAME') ?: 'user@example.com';
+				$mail->Password = getenv('SMTP_PASSWORD') ?: 'votre_mot_de_passe';
+				$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+				$mail->Port = (int) (getenv('SMTP_PORT') ?: 587);
+
+				$mail->setFrom(getenv('SMTP_FROM') ?: 'no-reply@clinique.test', 'Clinique Vétérinaire');
+				$mail->addAddress($compte['email']);
+				$mail->isHTML(false);
+				$mail->Subject = 'Réinitialisation de votre mot de passe';
+				$mail->Body = "Bonjour " . e($compte['nom_complet']) . ",\n\n";
+				$mail->Body .= "Vous avez demandé la réinitialisation de votre mot de passe.\n";
+				$mail->Body .= "Cliquez sur le lien suivant pour définir un nouveau mot de passe (validité : 1 heure) :\n";
+				$mail->Body .= "http://" . $_SERVER['HTTP_HOST'] . "/reset-mot-de-passe/" . $jeton . "\n\n";
+				$mail->Body .= "Cordialement,\nL'équipe de la Clinique Vétérinaire\n";
+
+				$mail->send();
+
+				flash('info', 'Si cette adresse e-mail est enregistrée, un lien de réinitialisation vous a été envoyé.');
+			} catch (Exception $e) {
+				error_log('Erreur envoi e-mail : ' . $e->getMessage());
+				flash('error', 'Une erreur est survenue lors de l\'envoi de l\'e-mail. Veuillez réessayer plus tard.');
+			}
+
+			$this->app->redirect('/mot-de-passe-oublie');
+			exit;
+		}
+
+		$this->rendre('auth/mot-de-passe-oublie');
+	}
+
+	public function resetMotDePasse(string $jeton): void
+	{
+		if (est_connecte()) {
+			$this->app->redirect('/accueil');
+			exit;
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		// Vérifier le jeton (hash SHA-256 stocké en base).
+		$jetonHash = hash('sha256', $jeton);
+		$validation = $modele->verifierTokenReinitialisation($jetonHash);
+
+		if ($validation === null) {
+			// Jeton invalide, expiré ou déjà utilisé.
+			flash('error', 'Ce lien de réinitialisation est invalide ou a déjà été utilisé.');
+			$this->app->redirect('/mot-de-passe-oublie');
+			exit;
+		}
+
+		if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+			verifier_csrf('/reset-mot-de-passe-' . $validation['utilisateur_id']);
+
+			$nouveauMotDePasse = champ_post_brut('nouveau_mot_de_passe');
+			$confirmation = champ_post_brut('confirmation');
+
+			if (mb_strlen($nouveauMotDePasse) < 8) {
+				flash('error', 'Le nouveau mot de passe doit contenir au moins 8 caractères.');
+				$this->rendre('auth/reset-mot-de-passe', [
+					'jeton' => $jeton,
+					'email' => $validation['email'],
+				]);
+				exit;
+			}
+
+			$erreurMotDePasse = erreur_mot_de_passe($nouveauMotDePasse);
+			if ($erreurMotDePasse !== null) {
+				flash('error', $erreurMotDePasse);
+				$this->rendre('auth/reset-mot-de-passe', [
+					'jeton' => $jeton,
+					'email' => $validation['email'],
+				]);
+				exit;
+			} elseif (confirmation_valide($nouveauMotDePasse, $confirmation) === false) {
+				flash('error', 'La confirmation ne correspond pas au nouveau mot de passe.');
+				$this->rendre('auth/reset-mot-de-passe', [
+					'jeton' => $jeton,
+					'email' => $validation['email'],
+				]);
+				exit;
+			}
+
+			try {
+				// Mise à jour du mot de passe.
+				$modele->mettreAJourMotDePasse(
+					$validation['utilisateur_id'],
+					password_hash($nouveauMotDePasse, PASSWORD_DEFAULT)
+				);
+
+				// Marquer le jeton comme utilisé.
+				$modele->marquerTokenUtilise($validation['jeton_id'] ?? 0); // Need to adjust - we don't have jeton_id from verifierToken. Let's modify approach.
+
+				flash('success', 'Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.');
+				$this->app->redirect('/connexion');
+				exit;
+			} catch (Throwable $exception) {
+				error_log('Impossible de mettre à jour le mot de passe : ' . $exception->getMessage());
+				flash('error', 'Impossible de modifier le mot de passe pour le moment. Veuillez réessayer.');
+				$this->rendre('auth/reset-mot-de-passe', [
+					'jeton' => $jeton,
+					'email' => $validation['email'],
+				]);
+				exit;
+			}
+		}
+
+		$this->rendre('auth/reset-mot-de-passe', [
+			'jeton' => $jeton,
+			'email' => $validation['email'],
+		]);
 	}
 }

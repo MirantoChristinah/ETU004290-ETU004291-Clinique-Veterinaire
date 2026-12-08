@@ -13,11 +13,18 @@
 			<li><a href="/connexion">Connexion</a></li>
 			<li><a class="btn btn-primary btn-small" href="/inscription">Inscription</a></li>
 		<?php else: ?>
+			<?php if (in_array($role, ['gestionnaire', 'administrateur'], true)): ?>
+				<li><a href="/produits">Produits</a></li>
+				<li><a href="/categories">Catégories</a></li>
+			<?php endif; ?>
+
 			<?php if ($role === 'administrateur'): ?>
 				<li><a href="/admin/comptes">Comptes</a></li>
 				<li><a href="/admin/roles">Rôles</a></li>
 				<li><a href="/admin/journal">Journal</a></li>
 			<?php endif; ?>
+
+			<li><a href="/profil">Profil</a></li>
 
 			<li class="menu-user">
 				<span class="badge badge-role" title="Rôle">

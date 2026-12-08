@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\models\UtilisateurModel;
+use PDOException;
+
+class ProfilController extends BaseController
+{
+	public function index(): void
+	{
+		$compte = $this->compteCourant();
+		$anciennes = anciennes_donnees();
+
+		$this->rendre('profil/index', [
+			'compte' => $compte,
+			'erreurs' => erreurs_formulaire(),
+			'valeurs' => [
+				'nom_complet' => ancienne_valeur($anciennes, 'nom_complet', (string) $compte['nom_complet']),
+				'email' => ancienne_valeur($anciennes, 'email', (string) $compte['email']),
+			],
+		]);
+	}
+
+	public function mettreAJour(): void
+	{
+		$compte = $this->compteCourant();
+		$identifiant = (int) $compte['id'];
+
+		verifier_csrf('/profil');
+
+		$nomComplet = champ_post('nom_complet');
+		$email = champ_post('email');
+		$motDePasseActuel = champ_post_brut('mot_de_passe_actuel_profil');
+
+		$modele = new UtilisateurModel($this->app->db());
+		$erreurs = [];
+
+		if (longueur_valide($nomComplet, 2, 120) === false) {
+			$erreurs['nom_complet'] = 'Le nom complet doit contenir entre 2 et 120 caractères.';
+		}
+
+		if (email_valide($email) === false) {
+			$erreurs['email'] = 'Veuillez saisir une adresse e-mail valide.';
+		} elseif ($modele->emailExiste($email, $identifiant)) {
+			$erreurs['email'] = 'Cette adresse e-mail est déjà utilisée par un autre compte.';
+		}
+
+		$emailChange = strcasecmp($email, (string) $compte['email']) !== 0;
+
+		if ($emailChange) {
+			if ($motDePasseActuel === '') {
+				$erreurs['mot_de_passe_actuel_profil'] = 'Le mot de passe actuel est obligatoire pour changer l’adresse e-mail.';
+			} elseif (password_verify($motDePasseActuel, (string) $compte['mot_de_passe_hache']) === false) {
+				$erreurs['mot_de_passe_actuel_profil'] = 'Le mot de passe actuel est incorrect.';
+			}
+		}
+
+		if ($erreurs !== []) {
+			rediriger_avec_erreurs('/profil', $erreurs, [
+				'nom_complet' => $nomComplet,
+				'email' => $email,
+			]);
+		}
+
+		try {
+			$modele->mettreAJourProfil($identifiant, $nomComplet, $email);
+		} catch (PDOException $exception) {
+			error_log('Mise à jour du profil impossible : ' . $exception->getMessage());
+			flash('error', 'Impossible de mettre à jour le profil. L’adresse e-mail est peut-être déjà utilisée.');
+			$this->app->redirect('/profil');
+			exit;
+		}
+
+		journaliser(
+			'modification',
+			'utilisateurs',
+			$identifiant,
+			'Mise à jour du profil (' . $email . ').'
+		);
+
+		$this->rafraichirSession($modele, $identifiant);
+
+		flash('success', 'Vos informations ont été mises à jour.');
+		$this->app->redirect('/profil');
+		exit;
+	}
+
+	public function changerMotDePasse(): void
+	{
+		$compte = $this->compteCourant();
+		$identifiant = (int) $compte['id'];
+
+		verifier_csrf('/profil');
+
+		$motDePasseActuel = champ_post_brut('mot_de_passe_actuel');
+		$nouveauMotDePasse = champ_post_brut('nouveau_mot_de_passe');
+		$confirmation = champ_post_brut('confirmation');
+
+		$erreurs = [];
+
+		if ($motDePasseActuel === '') {
+			$erreurs['mot_de_passe_actuel'] = 'Le mot de passe actuel est obligatoire.';
+		} elseif (password_verify($motDePasseActuel, (string) $compte['mot_de_passe_hache']) === false) {
+			$erreurs['mot_de_passe_actuel'] = 'Le mot de passe actuel est incorrect.';
+		}
+
+		$erreurMotDePasse = erreur_mot_de_passe($nouveauMotDePasse);
+		if ($erreurMotDePasse !== null) {
+			$erreurs['nouveau_mot_de_passe'] = $erreurMotDePasse;
+		} elseif (confirmation_valide($nouveauMotDePasse, $confirmation) === false) {
+			$erreurs['confirmation'] = 'La confirmation ne correspond pas au nouveau mot de passe.';
+		}
+
+		if ($erreurs !== []) {
+			rediriger_avec_erreurs('/profil', $erreurs);
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		try {
+			$modele->mettreAJourMotDePasse(
+				$identifiant,
+				password_hash($nouveauMotDePasse, PASSWORD_DEFAULT)
+			);
+		} catch (PDOException $exception) {
+			error_log('Changement de mot de passe impossible : ' . $exception->getMessage());
+			flash('error', 'Impossible de changer le mot de passe pour le moment.');
+			$this->app->redirect('/profil');
+			exit;
+		}
+
+		journaliser(
+			'modification',
+			'utilisateurs',
+			$identifiant,
+			'Changement du mot de passe.'
+		);
+
+		session_regenerate_id(true);
+		$this->rafraichirSession($modele, $identifiant);
+
+		flash('success', 'Votre mot de passe a été modifié.');
+		$this->app->redirect('/profil');
+		exit;
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private function compteCourant(): array
+	{
+		$utilisateur = utilisateur_connecte();
+		$identifiant = $utilisateur === null ? 0 : (int) $utilisateur['id'];
+
+		if ($identifiant <= 0) {
+			vider_session_utilisateur();
+			flash('error', 'Veuillez vous reconnecter.');
+			$this->app->redirect('/connexion');
+			exit;
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+		$compte = $modele->trouverParId($identifiant);
+
+		if ($compte === null || (int) $compte['est_actif'] !== 1) {
+			vider_session_utilisateur();
+			flash('error', 'Votre compte n’est plus actif. Veuillez contacter un administrateur.');
+			$this->app->redirect('/connexion');
+			exit;
+		}
+
+		return $compte;
+	}
+
+	private function rafraichirSession(UtilisateurModel $modele, int $identifiant): void
+	{
+		$compte = $modele->trouverParId($identifiant);
+
+		if ($compte !== null) {
+			$_SESSION['utilisateur'] = session_utilisateur_depuis_ligne($compte);
+		}
+	}
+}

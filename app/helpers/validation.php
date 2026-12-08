@@ -23,6 +23,16 @@ function champ_post_brut(string $cle, string $defaut = ''): string
 }
 
 /**
+ * Récupère un champ GET texte, sans espaces superflus.
+ */
+function champ_get(string $cle, string $defaut = ''): string
+{
+	$valeur = $_GET[$cle] ?? null;
+
+	return is_string($valeur) ? trim($valeur) : $defaut;
+}
+
+/**
  * Retourne 1 si la case est cochée, 0 sinon.
  */
 function champ_coche(string $cle): int

@@ -21,6 +21,10 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
         array (
             'Tracy\\' => 6,
         ),
+        'P' => 
+        array (
+            'PHPMailer\\PHPMailer\\' => 20,
+        ),
         'N' => 
         array (
             'Nette\\' => 6,
@@ -39,6 +43,10 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
         'Tracy\\' => 
         array (
             0 => __DIR__ . '/..' . '/tracy/tracy/src',
+        ),
+        'PHPMailer\\PHPMailer\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/phpmailer/phpmailer/src',
         ),
         'Nette\\' => 
         array (
