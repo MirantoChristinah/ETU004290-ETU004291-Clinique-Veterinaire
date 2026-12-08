@@ -28,7 +28,7 @@ require __DIR__ . '/../layouts/header.php';
 <input type="hidden" name="jeton_id" value="<?= (int) ($jeton_id ?? 0) ?>">
 
 <section class="panel">
-	<form method="post" action="/reset-mot-de-passe-<?= e($email) ?>" novalidate>
+	<form method="post" action="/reset-mot-de-passe/<?= $jeton ?>" novalidate>
 		<?= csrf_field() ?>
 
 		<div class="field">
