@@ -183,6 +183,85 @@ class UtilisateurModel
 		]);
 	}
 
+	/**
+	 * Génère un jeton de réinitialisation de mot de passe pour l'e-mail donné.
+	 * Le jeton (hash SHA-256) est stocké dans la table jetons_reinitialisation
+     * avec une expiration d'1 heure. La fonction renvoie le jeton en clair
+     * pour pouvoir l'inclure dans l'e-mail envoyé à l'utilisateur.
+	 *
+	 * @return string le jeton en clair (à inclure dans le lien de réinitialisation)
+	 */
+	public function genererTokenReinitialisation(string $email): string
+	{
+		$jeton = random_bytes(32);
+		$jetonHash = hash('sha256', $jeton);
+	 $expiration = date('Y-m-d H:i:s', strtotime('+1 hour'));
+
+		$requete = $this->db->prepare(
+			'INSERT INTO jetons_reinitialisation (utilisateur_id, jeton_hache, date_expiration)
+			 SELECT u.id, :jeton_hache, :date_expiration
+			 FROM utilisateurs u
+			 WHERE u.email = :email AND u.est_actif = 1'
+		);
+		$requete->execute([
+			':jeton_hache' => $jetonHash,
+			':date_expiration' => $expiration,
+			':email' => $email,
+		]);
+
+		return bin2hex($jeton);
+	}
+
+	/**
+	 * Vérifie la validité d'un jeton de réinitialisation.
+	 *
+	 * @return array{utilisateur_id: int, email: string, jeton_id: int}|null
+     *      Retourne null si le jeton est invalide, expiré ou déjà utilisé.
+	 */
+	public function verifierTokenReinitialisation(string $tokenHash, ?int $utilisateurId = null): ?array
+	{
+		$requete = $this->db->prepare(
+			'SELECT j.id AS jeton_id, j.utilisateur_id, u.email, j.date_expiration, j.date_utilisation
+			 FROM jetons_reinitialisation j
+			 INNER JOIN utilisateurs u ON u.id = j.utilisateur_id
+			 WHERE j.jeton_hache = :jeton_hache'
+		);
+		$requete->execute([':jeton_hache' => $tokenHash]);
+
+		$ligne = $requete->fetch();
+
+		if ($ligne === false) {
+			return null;
+		}
+
+		// Le jeton doit être unique (non utilisé) et non expiré.
+		if ($ligne['date_utilisation'] !== null || strtotime($ligne['date_expiration']) < time()) {
+			return null;
+		}
+
+		// Si un utilisateur_id précis a été fourni, vérifier la correspondance.
+		if ($utilisateurId !== null && (int) $ligne['utilisateur_id'] !== $utilisateurId) {
+			return null;
+		}
+
+		return [
+			'utilisateur_id' => (int) $ligne['utilisateur_id'],
+			'email' => (string) $ligne['email'],
+			'jeton_id' => (int) $ligne['jeton_id'],
+		];
+	}
+
+	/**
+	 * marque un jeton comme utilisé (on enregistre la date d'utilisation).
+	 */
+	public function marquerTokenUtilise(int $jetonId): void
+	{
+		$requete = $this->db->prepare(
+			'UPDATE jetons_reinitialisation SET date_utilisation = datetime(\'now\') WHERE id = :id'
+		);
+		$requete->execute([':id' => $jetonId]);
+	}
+
 	public function mettreAJourMotDePasse(int $id, string $motDePasseHache): void
 	{
 		$requete = $this->db->prepare(
