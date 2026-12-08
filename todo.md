@@ -16,14 +16,14 @@
 
 ## 2. Socle (niveau 1)
 
-- [ ] **fandresenaloic4** : Inscription, connexion, déconnexion, rôles
-- [ ] **fandresenaloic4** : Menu et page introuvable (404)
+- [x] **fandresenaloic4** : Inscription, connexion, déconnexion, rôles
+- [x] **fandresenaloic4** : Menu et page introuvable (404)
 - [ ] **MirantoChristinah** : Clients : liste, détail, formulaire, suppression
 
 ## 3. Complet (niveau 2)
 
-- [ ] **fandresenaloic4** : Catégories, produits et services
-- [ ] **fandresenaloic4** : Profil et mot de passe
+- [x] **fandresenaloic4** : Catégories, produits et services
+- [x] **fandresenaloic4** : Profil et mot de passe
 - [ ] **MirantoChristinah** : Animaux
 - [ ] **MirantoChristinah** : Commandes et lignes de commande
 - [ ] **MirantoChristinah** : Tableau de bord
