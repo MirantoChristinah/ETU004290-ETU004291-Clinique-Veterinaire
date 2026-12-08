@@ -1,58 +1,19 @@
 <?php
 $titre = 'Mon profil';
-$pageProfil = true;
+$pageWorkspace = true;
 require __DIR__ . '/../layouts/header.php';
 
 $nomComplet = trim((string) $compte['nom_complet']);
-preg_match_all('/(?:^|\s)(\p{L})/u', $nomComplet, $initialesTrouvees);
-$initiales = strtoupper(implode('', array_slice($initialesTrouvees[1] ?? [], 0, 2)));
 $roleGestion = in_array($role, ['gestionnaire', 'administrateur'], true);
 $roleAdmin = $role === 'administrateur';
 ?>
 
 <div class="profile-shell">
-	<aside class="profile-sidebar">
-		<a class="profile-brand" href="/accueil" aria-label="VetCare, accueil">
-			<span aria-hidden="true">🐾</span>
-			<span>VetCare<small>Clinique vétérinaire</small></span>
-		</a>
-
-		<nav class="profile-nav" aria-label="Navigation principale">
-			<div class="profile-nav-section">
-				<p class="profile-nav-heading">Gestion</p>
-				<a class="profile-nav-link" href="/accueil"><span aria-hidden="true">▦</span> Tableau de bord</a>
-				<?php if ($roleGestion): ?>
-					<a class="profile-nav-link" href="/produits"><span aria-hidden="true">◇</span> Produits &amp; services</a>
-					<a class="profile-nav-link" href="/categories"><span aria-hidden="true">▤</span> Catégories</a>
-				<?php endif; ?>
-			</div>
-
-			<?php if ($roleAdmin): ?>
-				<div class="profile-nav-section">
-					<p class="profile-nav-heading">Administration</p>
-					<a class="profile-nav-link" href="/admin/comptes"><span aria-hidden="true">♙</span> Utilisateurs</a>
-					<a class="profile-nav-link" href="/admin/roles"><span aria-hidden="true">⚙</span> Gestion des rôles</a>
-					<a class="profile-nav-link" href="/admin/journal"><span aria-hidden="true">▧</span> Journal d’activité</a>
-				</div>
-			<?php endif; ?>
-
-			<div class="profile-nav-section">
-				<p class="profile-nav-heading">Compte</p>
-				<a class="profile-nav-link is-active" href="/profil" aria-current="page"><span aria-hidden="true">⚙</span> Profil &amp; paramètres</a>
-			</div>
-		</nav>
-
-		<div class="profile-sidebar-account">
-			<div class="profile-user-mini">
-				<span class="profile-avatar profile-avatar-small" aria-hidden="true"><?= e($initiales !== '' ? $initiales : 'VC') ?></span>
-				<span class="profile-user-label"><strong><?= e($nomComplet) ?></strong><small><?= e(libelle_role((string) $compte['role_nom'])) ?></small></span>
-			</div>
-			<form method="post" action="/deconnexion">
-				<?= csrf_field() ?>
-				<button type="submit" class="profile-logout"><span aria-hidden="true">⇥</span> Déconnexion</button>
-			</form>
-		</div>
-	</aside>
+	<?php
+	$workspaceUser = $compte;
+	$sectionActive = 'profile';
+	require __DIR__ . '/../layouts/workspace-sidebar.php';
+	?>
 
 	<div class="profile-workspace">
 		<header class="profile-topbar">

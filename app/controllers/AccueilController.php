@@ -5,11 +5,26 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\ProduitModel;
+use app\models\DashboardModel;
 
 class AccueilController extends BaseController
 {
 	public function index(): void
 	{
+		$utilisateur = utilisateur_connecte();
+
+		if ($utilisateur !== null) {
+			$tableau = new DashboardModel($this->app->db());
+
+			$this->rendre('dashboard', [
+				'statistiques' => $tableau->statistiques(),
+				'activite' => $tableau->activiteDesSeptDerniersJours(),
+				'commandesRecentes' => $tableau->commandesRecentes(),
+				'produitsParCategorie' => $tableau->produitsParCategorie(),
+			]);
+			return;
+		}
+
 		// On conserve l'affichage des produits qui existait dans le squelette,
 		// désormais branché sur la table « produits » du schéma.
 		$produits = (new ProduitModel($this->app->db()))->getAll();

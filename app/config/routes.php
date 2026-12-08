@@ -15,9 +15,9 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// La racine redirige vers la page de connexion.
+// La racine ouvre l'accueil public ou le tableau de bord connecté.
 $router->get('/', function () use ($app): void {
-	$app->redirect('/connexion');
+	$app->redirect('/accueil');
 });
 
 $router->group('', function (Router $router) use ($app): void {
