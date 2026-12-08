@@ -177,8 +177,8 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 | Détail | [x] | 08/12/2026 | ETU 2 |
 | Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU 1 |
 | Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU 1 et ETU 2 |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Modification | [x] | 08/12/2026|ETU 2|
+| Suppression avec confirmation | [x] | 08/12/2026| ETU 2|
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
