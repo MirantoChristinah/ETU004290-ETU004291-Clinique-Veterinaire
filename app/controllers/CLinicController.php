@@ -1,0 +1,495 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\AnimalModel;
+use app\models\ClientModel;
+use app\models\CommandeModel;
+use app\models\CorbeilleModel;
+use app\models\DashboardModel;
+use app\models\HistoriqueModel;
+use app\utils\Csrf;
+use flight\Engine;
+use Flight;
+use PDOException;
+
+class ClinicController
+{
+	private Engine $app;
+	private ClientModel $clients;
+	private AnimalModel $animals;
+	private CommandeModel $orders;
+	private HistoriqueModel $history;
+	private CorbeilleModel $trash;
+	private DashboardModel $dashboard;
+
+	public function __construct(Engine $app)
+	{
+		$this->app = $app;
+		$db = Flight::db();
+		$this->clients = new ClientModel($db);
+		$this->animals = new AnimalModel($db);
+		$this->orders = new CommandeModel($db);
+		$this->history = new HistoriqueModel($db);
+		$this->trash = new CorbeilleModel($db);
+		$this->dashboard = new DashboardModel($db);
+	}
+
+	public function dashboard(): void
+	{
+		$this->render('dashboard', ['summary' => $this->dashboard->summary()]);
+	}
+
+	public function clients(): void
+	{
+		$page = $this->pageNumber();
+		$filters = [
+			'q' => trim((string) ($_GET['q'] ?? '')),
+			'sort' => (string) ($_GET['sort'] ?? 'nom'),
+			'direction' => (string) ($_GET['direction'] ?? 'asc'),
+		];
+		$result = $this->clients->listPage($filters['q'], $filters['sort'], $filters['direction'], $page);
+		$this->render('clients', ['result' => $result, 'page' => $page, 'filters' => $filters]);
+	}
+
+	public function clientDetail(string $id): void
+	{
+		$client = $this->clients->find($this->id($id));
+		if (!$client) {
+			$this->app->halt(404, 'Client introuvable.');
+		}
+		$this->render('client-detail', ['client' => $client]);
+	}
+
+	public function clientForm(?string $id = null): void
+	{
+		$client = $id === null ? ['prenom' => '', 'nom' => '', 'telephone' => '', 'email' => '', 'adresse' => ''] :
+			$this->clients->find($this->id($id));
+		if (!$client) {
+			$this->app->halt(404, 'Client introuvable.');
+		}
+		$this->render('client-form', ['client' => $client, 'errors' => []]);
+	}
+
+	public function saveClient(?string $id = null): void
+	{
+		$this->requireCsrf();
+		$data = $this->clientInput();
+		$recordId = $id === null ? null : $this->id($id);
+		if ($recordId !== null) {
+			$data['id'] = $recordId;
+		}
+		$errors = $this->validateClient($data);
+		if (!$errors && !$this->clients->emailAvailable($data['email'], $recordId)) {
+			$errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+		}
+		if ($errors) {
+			$this->render('client-form', ['client' => $data, 'errors' => $errors]);
+			return;
+		}
+
+		try {
+			$clientId = $this->clients->save($data, $recordId);
+		} catch (PDOException $error) {
+			if (strpos($error->getMessage(), 'clients.email') !== false) {
+				$this->render('client-form', ['client' => $data, 'errors' => ['email' => 'Cette adresse e-mail est déjà utilisée.']]);
+				return;
+			}
+			throw $error;
+		}
+		$this->log($id === null ? 'creation' : 'modification', 'client', $clientId);
+		$this->flash('success', $id === null ? 'Client créé.' : 'Client modifié.');
+		$this->app->redirect('/clients/' . $clientId);
+	}
+
+	public function deleteClient(string $id): void
+	{
+		$this->requireManager();
+		$this->requireCsrf();
+		$clientId = $this->id($id);
+		try {
+			if (!$this->clients->softDelete($clientId)) {
+				$this->app->halt(404, 'Client introuvable.');
+			}
+		} catch (\DomainException $error) {
+			$this->flash('error', $error->getMessage());
+			$this->app->redirect('/clients/' . $clientId);
+			return;
+		}
+		$this->log('mise_en_corbeille', 'client', $clientId);
+		$this->flash('success', 'Client déplacé dans la corbeille.');
+		$this->app->redirect('/clients');
+	}
+
+	public function animals(): void
+	{
+		$page = $this->pageNumber();
+		$search = trim((string) ($_GET['q'] ?? ''));
+		$result = $this->animals->listPage($search, $page);
+		$this->render('animals', ['result' => $result, 'page' => $page, 'filters' => ['q' => $search]]);
+	}
+
+	public function animalDetail(string $id): void
+	{
+		$animal = $this->animals->find($this->id($id));
+		if (!$animal) {
+			$this->app->halt(404, 'Animal introuvable.');
+		}
+		$this->render('animal-detail', ['animal' => $animal]);
+	}
+
+	public function animalForm(?string $id = null): void
+	{
+		$animal = $id === null ? [
+			'client_id' => '', 'nom' => '', 'espece' => '', 'race' => '',
+			'date_naissance' => '', 'sexe' => 'inconnu', 'poids_kg' => '', 'notes' => '',
+		] : $this->animals->find($this->id($id));
+		if (!$animal) {
+			$this->app->halt(404, 'Animal introuvable.');
+		}
+		$this->render('animal-form', [
+			'animal' => $animal,
+			'clients' => $this->animals->activeClients(),
+			'errors' => [],
+		]);
+	}
+
+	public function saveAnimal(?string $id = null): void
+	{
+		$this->requireCsrf();
+		$data = $this->animalInput();
+		$recordId = $id === null ? null : $this->id($id);
+		if ($recordId !== null) {
+			$data['id'] = $recordId;
+		}
+		$errors = $this->validateAnimal($data);
+		if ($errors) {
+			$this->render('animal-form', ['animal' => $data, 'clients' => $this->animals->activeClients(), 'errors' => $errors]);
+			return;
+		}
+		$animalId = $this->animals->save($data, $recordId);
+		$this->log($id === null ? 'creation' : 'modification', 'animal', $animalId);
+		$this->flash('success', $id === null ? 'Animal enregistré.' : 'Animal modifié.');
+		$this->app->redirect('/animaux/' . $animalId);
+	}
+
+	public function deleteAnimal(string $id): void
+	{
+		$this->requireManager();
+		$this->requireCsrf();
+		$animalId = $this->id($id);
+		if (!$this->animals->softDelete($animalId)) {
+			$this->app->halt(404, 'Animal introuvable.');
+		}
+		$this->log('mise_en_corbeille', 'animal', $animalId);
+		$this->flash('success', 'Animal déplacé dans la corbeille.');
+		$this->app->redirect('/animaux');
+	}
+
+	public function orders(): void
+	{
+		$page = $this->pageNumber();
+		$filters = [
+			'q' => trim((string) ($_GET['q'] ?? '')),
+			'status' => (string) ($_GET['status'] ?? ''),
+			'sort' => (string) ($_GET['sort'] ?? 'date_commande'),
+			'direction' => (string) ($_GET['direction'] ?? 'desc'),
+		];
+		$result = $this->orders->listPage(
+			$filters['q'], $filters['status'], $filters['sort'], $filters['direction'], $page
+		);
+		$this->render('orders', ['result' => $result, 'page' => $page, 'filters' => $filters]);
+	}
+
+	public function orderDetail(string $id): void
+	{
+		$order = $this->orders->find($this->id($id));
+		if (!$order) {
+			$this->app->halt(404, 'Commande introuvable.');
+		}
+		$this->render('order-detail', ['order' => $order]);
+	}
+
+	public function orderForm(): void
+	{
+		$this->render('order-form', [
+			'clients' => $this->orders->activeClients(),
+			'animals' => $this->orders->activeAnimals(),
+			'products' => $this->orders->activeProducts(),
+			'errors' => [],
+			'order' => ['client_id' => '', 'animal_id' => '', 'statut' => 'en_attente', 'notes' => '', 'lignes' => []],
+		]);
+	}
+
+	public function saveOrder(): void
+	{
+		$this->requireCsrf();
+		$data = [
+			'client_id' => trim((string) ($_POST['client_id'] ?? '')),
+			'animal_id' => trim((string) ($_POST['animal_id'] ?? '')),
+			'statut' => (string) ($_POST['statut'] ?? 'en_attente'),
+			'notes' => trim((string) ($_POST['notes'] ?? '')),
+			'lignes' => $this->orderLines(),
+		];
+		$errors = [];
+		if (!filter_var($data['client_id'], FILTER_VALIDATE_INT) || !$this->activeClientExists((int) $data['client_id'])) {
+			$errors['client_id'] = 'Sélectionnez un client actif.';
+		}
+		if ($data['animal_id'] !== '' && (
+			!filter_var($data['animal_id'], FILTER_VALIDATE_INT)
+			|| !filter_var($data['client_id'], FILTER_VALIDATE_INT)
+			|| !$this->orders->animalBelongsToClient((int) $data['animal_id'], (int) $data['client_id'])
+		)) {
+			$errors['animal_id'] = 'Choisissez un animal actif appartenant au client sélectionné.';
+		}
+		if (!in_array($data['statut'], ['en_attente', 'payee', 'annulee'], true)) {
+			$errors['statut'] = 'Statut de commande invalide.';
+		}
+		if (!$data['lignes']) {
+			$errors['lignes'] = 'Ajoutez au moins un article.';
+		}
+		foreach ($data['lignes'] as $line) {
+			if ($line['produit_id'] < 1 || $line['quantite'] < 1) {
+				$errors['lignes'] = 'Chaque article doit avoir un produit et une quantité positive.';
+			}
+		}
+		if ($errors) {
+			$this->render('order-form', [
+				'clients' => $this->orders->activeClients(), 'animals' => $this->orders->activeAnimals(),
+				'products' => $this->orders->activeProducts(), 'errors' => $errors, 'order' => $data,
+			]);
+			return;
+		}
+		try {
+			$orderId = $this->orders->create($data, (int) $this->user()['id']);
+		} catch (\DomainException $error) {
+			$this->render('order-form', [
+				'clients' => $this->orders->activeClients(), 'animals' => $this->orders->activeAnimals(),
+				'products' => $this->orders->activeProducts(), 'errors' => ['lignes' => $error->getMessage()],
+				'order' => $data,
+			]);
+			return;
+		}
+		$this->log('creation', 'commande', $orderId);
+		$this->flash('success', 'Commande créée.');
+		$this->app->redirect('/commandes/' . $orderId);
+	}
+
+	public function deleteOrder(string $id): void
+	{
+		$this->requireManager();
+		$this->requireCsrf();
+		$orderId = $this->id($id);
+		if (!$this->orders->softDelete($orderId)) {
+			$this->app->halt(404, 'Commande introuvable.');
+		}
+		$this->log('mise_en_corbeille', 'commande', $orderId);
+		$this->flash('success', 'Commande déplacée dans la corbeille.');
+		$this->app->redirect('/commandes');
+	}
+
+	public function history(): void
+	{
+		$page = $this->pageNumber();
+		$this->render('history', ['result' => $this->history->listPage($page), 'page' => $page]);
+	}
+
+	public function trash(): void
+	{
+		$page = $this->pageNumber();
+		$this->render('trash', ['result' => $this->trash->listPage($page), 'page' => $page]);
+	}
+
+	public function restoreTrash(string $type, string $id): void
+	{
+		$this->requireManager();
+		$this->requireCsrf();
+		$recordId = $this->id($id);
+		if (!$this->trash->restore($type, $recordId)) {
+			$this->app->halt(404, 'Élément introuvable dans la corbeille.');
+		}
+		$this->log('restauration', $type, $recordId);
+		$this->flash('success', 'Élément restauré.');
+		$this->app->redirect('/corbeille');
+	}
+
+	public function deleteTrashPermanently(string $type, string $id): void
+	{
+		$this->requireManager();
+		$this->requireCsrf();
+		$recordId = $this->id($id);
+		try {
+			if (!$this->trash->deletePermanently($type, $recordId)) {
+				$this->app->halt(404, 'Élément introuvable dans la corbeille.');
+			}
+		} catch (PDOException $error) {
+			$this->flash('error', 'Suppression impossible : des données liées doivent être conservées.');
+			$this->app->redirect('/corbeille');
+			return;
+		}
+		$this->log('suppression_definitive', $type, $recordId);
+		$this->flash('success', 'Élément supprimé définitivement.');
+		$this->app->redirect('/corbeille');
+	}
+
+	private function render(string $view, array $data = []): void
+	{
+		$flash = $_SESSION['flash'] ?? null;
+		unset($_SESSION['flash']);
+		$this->app->render('clinic', array_merge($data, [
+			'view' => $view,
+			'user' => $this->user(),
+			'csrf' => Csrf::token(),
+			'flash' => $flash,
+		]));
+	}
+
+	private function user(): array
+	{
+		return $this->app->get('current_user');
+	}
+
+	private function requireManager(): void
+	{
+		if (!in_array($this->user()['role'], ['gestionnaire', 'administrateur'], true)) {
+			$this->app->halt(403, 'Action réservée au gestionnaire ou à l’administrateur.');
+		}
+	}
+
+	private function requireCsrf(): void
+	{
+		if (!Csrf::isValid($_POST['csrf_token'] ?? null)) {
+			$this->app->halt(403, 'La session du formulaire a expiré. Rechargez la page.');
+		}
+	}
+
+	private function log(string $action, string $entity, int $entityId): void
+	{
+		$this->history->record((int) $this->user()['id'], $action, $entity, $entityId);
+	}
+
+	private function flash(string $type, string $message): void
+	{
+		$_SESSION['flash'] = ['type' => $type, 'message' => $message];
+	}
+
+	private function pageNumber(): int
+	{
+		return max(1, min(100000, (int) ($_GET['page'] ?? 1)));
+	}
+
+	private function id(string $id): int
+	{
+		$value = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if ($value === false) {
+			$this->app->halt(404, 'Élément introuvable.');
+		}
+		return (int) $value;
+	}
+
+	private function clientInput(): array
+	{
+		return [
+			'prenom' => trim((string) ($_POST['prenom'] ?? '')),
+			'nom' => trim((string) ($_POST['nom'] ?? '')),
+			'telephone' => trim((string) ($_POST['telephone'] ?? '')),
+			'email' => trim((string) ($_POST['email'] ?? '')),
+			'adresse' => trim((string) ($_POST['adresse'] ?? '')),
+		];
+	}
+
+	private function validateClient(array $data): array
+	{
+		$errors = [];
+		if ($data['prenom'] === '' || $this->textLength($data['prenom']) > 100) {
+			$errors['prenom'] = 'Le prénom est obligatoire (100 caractères maximum).';
+		}
+		if ($data['nom'] === '' || $this->textLength($data['nom']) > 100) {
+			$errors['nom'] = 'Le nom est obligatoire (100 caractères maximum).';
+		}
+		if ($data['email'] !== '' && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+			$errors['email'] = 'Saisissez une adresse e-mail valide.';
+		}
+		if ($this->textLength($data['telephone']) > 30 || $this->textLength($data['email']) > 254 || $this->textLength($data['adresse']) > 500) {
+			$errors['general'] = 'Un des champs dépasse la longueur autorisée.';
+		}
+		return $errors;
+	}
+
+	private function animalInput(): array
+	{
+		return [
+			'client_id' => trim((string) ($_POST['client_id'] ?? '')),
+			'nom' => trim((string) ($_POST['nom'] ?? '')),
+			'espece' => trim((string) ($_POST['espece'] ?? '')),
+			'race' => trim((string) ($_POST['race'] ?? '')),
+			'date_naissance' => trim((string) ($_POST['date_naissance'] ?? '')),
+			'sexe' => (string) ($_POST['sexe'] ?? 'inconnu'),
+			'poids_kg' => trim((string) ($_POST['poids_kg'] ?? '')),
+			'notes' => trim((string) ($_POST['notes'] ?? '')),
+		];
+	}
+
+	private function validateAnimal(array $data): array
+	{
+		$errors = [];
+		if (!filter_var($data['client_id'], FILTER_VALIDATE_INT) || !$this->activeClientExists((int) $data['client_id'])) {
+			$errors['client_id'] = 'Sélectionnez un client actif.';
+		}
+		if ($data['nom'] === '' || $this->textLength($data['nom']) > 100) {
+			$errors['nom'] = 'Le nom est obligatoire (100 caractères maximum).';
+		}
+		if ($data['espece'] === '' || $this->textLength($data['espece']) > 100) {
+			$errors['espece'] = 'L’espèce est obligatoire (100 caractères maximum).';
+		}
+		if (!in_array($data['sexe'], ['male', 'femelle', 'inconnu'], true)) {
+			$errors['sexe'] = 'Sélectionnez une valeur valide.';
+		}
+		if ($data['poids_kg'] !== '' && (!is_numeric($data['poids_kg']) || (float) $data['poids_kg'] <= 0)) {
+			$errors['poids_kg'] = 'Le poids doit être un nombre positif.';
+		}
+		if ($data['date_naissance'] !== '' && !$this->validDate($data['date_naissance'])) {
+			$errors['date_naissance'] = 'Saisissez une date valide.';
+		}
+		return $errors;
+	}
+
+	private function orderLines(): array
+	{
+		$productIds = $_POST['produit_id'] ?? [];
+		$quantities = $_POST['quantite'] ?? [];
+		if (!is_array($productIds) || !is_array($quantities)) {
+			return [];
+		}
+		$lines = [];
+		foreach ($productIds as $index => $productId) {
+			$quantity = $quantities[$index] ?? '';
+			if (trim((string) $productId) === '' && trim((string) $quantity) === '') {
+				continue;
+			}
+			$lines[] = [
+				'produit_id' => filter_var($productId, FILTER_VALIDATE_INT) ?: 0,
+				'quantite' => filter_var($quantity, FILTER_VALIDATE_INT) ?: 0,
+			];
+		}
+		return $lines;
+	}
+
+	private function activeClientExists(int $id): bool
+	{
+		$stmt = Flight::db()->prepare('SELECT 1 FROM clients WHERE id = :id AND date_suppression IS NULL');
+		$stmt->execute(['id' => $id]);
+		return (bool) $stmt->fetchColumn();
+	}
+
+	private function validDate(string $date): bool
+	{
+		$parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		return $parsed !== false && $parsed->format('Y-m-d') === $date && $date <= date('Y-m-d');
+	}
+
+	private function textLength(string $value): int
+	{
+		return function_exists('mb_strlen') ? mb_strlen($value) : strlen($value);
+	}
+}
