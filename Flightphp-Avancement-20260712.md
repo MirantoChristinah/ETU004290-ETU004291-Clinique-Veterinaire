@@ -12,7 +12,7 @@
 | Membre 2 (nom, prénom) | MirantoChristinah |
 | ETU 2 (numéro étudiant du membre 2) | ETU004290 |
 | Contexte choisi (gargote, papeterie, autre) | clinique veterinaire |
-| Nom du projet |  clinique veto  |
+| Nom du projet |  VetCare  |
 | Adresse du dépôt Git | https://github.com/MirantoChristinah/ETU004290-ETU004291-Clinique-Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
