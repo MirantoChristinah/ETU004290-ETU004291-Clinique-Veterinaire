@@ -7,12 +7,12 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | fandresenaloic4-web |
+| Membre 1 (nom, prénom) | fandresenaloic4-web , andriamaherisonloic |
 | ETU 1 (numéro étudiant du membre 1) | ETU004291 |
 | Membre 2 (nom, prénom) | MirantoChristinah |
 | ETU 2 (numéro étudiant du membre 2) | ETU004290 |
 | Contexte choisi (gargote, papeterie, autre) | clinique veterinaire |
-| Nom du projet |  clinique veto  |
+| Nom du projet |  vetCare  |
 | Adresse du dépôt Git | https://github.com/MirantoChristinah/ETU004290-ETU004291-Clinique-Veterinaire |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -154,11 +154,11 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
