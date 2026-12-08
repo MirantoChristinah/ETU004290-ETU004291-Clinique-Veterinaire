@@ -30,7 +30,8 @@ class SessionAuthMiddleware
 
 		$userId = filter_var($_SESSION['utilisateur_id'] ?? null, FILTER_VALIDATE_INT);
 		if (!$userId) {
-			$this->app->halt(401, 'Connexion requise.');
+			$this->redirectToLogin('Connexion requise.');
+			return;
 		}
 
 		$stmt = Flight::db()->prepare(
@@ -41,8 +42,16 @@ class SessionAuthMiddleware
 		$stmt->execute(['id' => $userId]);
 		$user = $stmt->fetch(\PDO::FETCH_ASSOC);
 		if (!$user) {
-			$this->app->halt(401, 'La session n’est plus valide. Veuillez vous reconnecter.');
+			unset($_SESSION['utilisateur_id']);
+			$this->redirectToLogin('La session n’est plus valide. Veuillez vous reconnecter.');
+			return;
 		}
 		$this->app->set('current_user', $user);
+	}
+
+	private function redirectToLogin(string $message): void
+	{
+		$_SESSION['flash'] = ['type' => 'error', 'message' => $message];
+		$this->app->redirect('/login');
 	}
 }

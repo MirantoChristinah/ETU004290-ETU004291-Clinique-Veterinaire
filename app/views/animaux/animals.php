@@ -9,4 +9,4 @@
 	<td><a href="/clients/<?= $e($animal['client_id']) ?>"><?= $e($animal['client_prenom'] . ' ' . $animal['client_nom']) ?></a></td>
 	<td><a href="/animaux/<?= $e($animal['id']) ?>">Fiche</a></td>
 </tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
-<?php require __DIR__ . '/pagination.php'; ?>
+<?php require __DIR__ . '/../pagination/pagination.php'; ?>

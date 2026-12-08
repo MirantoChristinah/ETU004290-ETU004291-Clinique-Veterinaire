@@ -1,5 +1,6 @@
 <?php
 
+use app\controllers\AuthController;
 use app\controllers\ClinicController;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\SessionAuthMiddleware;
@@ -10,6 +11,15 @@ use flight\net\Router;
  * @var Router $router
  * @var Engine $app
  */
+
+// Routes publiques (connexion)
+$router->group('', function (Router $router) use ($app) {
+	$router->get('/login', fn() => (new AuthController($app))->loginForm());
+	$router->post('/login', fn() => (new AuthController($app))->login());
+	$router->post('/logout', fn() => (new AuthController($app))->logout());
+}, [SecurityHeadersMiddleware::class]);
+
+// Routes protégées (accès réservé aux utilisateurs connectés)
 $router->group('', function (Router $router) use ($app) {
 	$router->get('/', fn() => (new ClinicController($app))->dashboard());
 

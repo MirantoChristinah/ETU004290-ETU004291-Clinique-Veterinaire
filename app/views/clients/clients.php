@@ -29,4 +29,4 @@
 		<?php endforeach; ?></tbody>
 	</table></div>
 <?php endif; ?>
-<?php require __DIR__ . '/pagination.php'; ?>
+<?php require __DIR__ . '/../pagination/pagination.php'; ?>

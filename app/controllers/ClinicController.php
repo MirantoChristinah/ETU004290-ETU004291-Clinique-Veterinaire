@@ -8,7 +8,7 @@ use app\models\CommandeModel;
 use app\models\CorbeilleModel;
 use app\models\DashboardModel;
 use app\models\HistoriqueModel;
-use app\utils\Csrf;
+use app\helpers\Csrf;
 use flight\Engine;
 use Flight;
 use PDOException;
@@ -336,7 +336,7 @@ class ClinicController
 	{
 		$flash = $_SESSION['flash'] ?? null;
 		unset($_SESSION['flash']);
-		$this->app->render('clinic', array_merge($data, [
+		$this->app->render('clinic/clinic', array_merge($data, [
 			'view' => $view,
 			'user' => $this->user(),
 			'csrf' => Csrf::token(),

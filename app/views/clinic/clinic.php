@@ -38,14 +38,41 @@ $pageTitle = [
 					<a href="/corbeille" <?= $view === 'trash' ? 'aria-current="page"' : '' ?>>Corbeille</a>
 				<?php endif; ?>
 			</nav>
-			<p class="signed-in">Connecté : <?= $e($user['nom_complet']) ?> (<?= $e($user['role']) ?>)</p>
+			<div class="signed-in">
+				<span>Connecté : <?= $e($user['nom_complet']) ?> (<?= $e($user['role']) ?>)</span>
+				<form method="post" action="/logout" style="display:inline; margin-left: .75rem;">
+					<input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>">
+					<button type="submit" class="button button-secondary" style="padding: .25rem .6rem; font-size: .9rem;">Déconnexion</button>
+				</form>
+			</div>
 		</div>
 	</header>
 	<main class="container">
 		<?php if ($flash): ?>
 			<div class="notice notice-<?= $e($flash['type']) ?>" role="status"><?= $e($flash['message']) ?></div>
 		<?php endif; ?>
-		<?php require __DIR__ . '/pages/' . $view . '.php'; ?>
+		<?php
+		$viewMap = [
+			'dashboard' => __DIR__ . '/../dashboard/dashboard.php',
+			'clients' => __DIR__ . '/../clients/clients.php',
+			'client-detail' => __DIR__ . '/../clients/client-detail.php',
+			'client-form' => __DIR__ . '/../clients/client-form.php',
+			'animals' => __DIR__ . '/../animaux/animals.php',
+			'animal-detail' => __DIR__ . '/../animaux/animal-detail.php',
+			'animal-form' => __DIR__ . '/../animaux/animal-form.php',
+			'orders' => __DIR__ . '/../commandes/orders.php',
+			'order-detail' => __DIR__ . '/../commandes/order-detail.php',
+			'order-form' => __DIR__ . '/../commandes/order-form.php',
+			'history' => __DIR__ . '/../history/history.php',
+			'trash' => __DIR__ . '/../trash/trash.php',
+		];
+		$viewFile = $viewMap[$view] ?? null;
+		if ($viewFile === null || !is_file($viewFile)) {
+			echo '<p class="notice notice-error" role="alert">Page introuvable.</p>';
+		} else {
+			require $viewFile;
+		}
+		?>
 	</main>
 	<footer class="container">Gestion vétérinaire · Les données sont enregistrées dans la base de la clinique.</footer>
 	<script nonce="<?= $e(Flight::get('csp_nonce')) ?>">

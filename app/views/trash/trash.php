@@ -9,4 +9,4 @@
 		<form method="post" action="/corbeille/<?= $e($entry['type']) ?>/<?= $e($entry['id']) ?>/supprimer" data-confirm="Supprimer définitivement cet élément ? Cette action est irréversible."><input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><button class="button button-danger" type="submit">Supprimer définitivement</button></form>
 	</td>
 </tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
-<?php require __DIR__ . '/pagination.php'; ?>
+<?php require __DIR__ . '/../pagination/pagination.php'; ?>

@@ -13,4 +13,4 @@
 	<td><?= $e($order['animal_nom'] ?: '—') ?></td><td><?= $e(str_replace('_', ' ', $order['statut'])) ?></td>
 	<td><?= $e(number_format((int) $order['montant_total'], 0, ',', ' ')) ?></td><td><a href="/commandes/<?= $e($order['id']) ?>">#<?= $e($order['id']) ?></a></td>
 </tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
-<?php require __DIR__ . '/pagination.php'; ?>
+<?php require __DIR__ . '/../pagination/pagination.php'; ?>

@@ -5,4 +5,4 @@
 	<td><?= $e($entry['date_creation']) ?></td><td><?= $e($entry['utilisateur'] ?: 'Compte supprimé') ?></td>
 	<td><?= $e(str_replace('_', ' ', $entry['action'])) ?></td><td><?= $e($entry['entite']) ?> #<?= $e($entry['entite_id'] ?? '—') ?></td><td><?= $e($entry['details'] ?: '—') ?></td>
 </tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
-<?php require __DIR__ . '/pagination.php'; ?>
+<?php require __DIR__ . '/../pagination/pagination.php'; ?>
