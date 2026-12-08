@@ -1,7 +1,3 @@
-<section class="page-heading">
-	<div><p class="eyebrow">Répertoire</p><h1>Clients</h1></div>
-	<a class="button" href="/clients/new">Ajouter un client</a>
-</section>
 <form class="filters" method="get" action="/clients">
 	<label for="client-search">Rechercher un nom, e-mail ou téléphone</label>
 	<div class="filter-row">

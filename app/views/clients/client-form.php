@@ -1,5 +1,4 @@
 <p class="breadcrumb"><a href="/clients">Clients</a> / Formulaire</p>
-<section class="page-heading"><div><p class="eyebrow">Données client</p><h1><?= !empty($client['id']) ? 'Modifier le client' : 'Nouveau client' ?></h1></div></section>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <form class="panel form-grid" method="post" action="<?= !empty($client['id']) ? '/clients/' . $e($client['id']) : '/clients' ?>">
 	<input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>">

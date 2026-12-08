@@ -4,20 +4,65 @@ $user = $user ?? (function_exists('utilisateur_connecte') ? (utilisateur_connect
 $role = (string) ($user['role'] ?? '');
 $isManager = in_array($role, ['gestionnaire', 'administrateur'], true);
 $isAdmin = $role === 'administrateur';
+$workspaceUser = $user;
+$sectionActive = 'dashboard';
+if (strpos((string) $view, 'client') === 0) {
+	$sectionActive = 'clients';
+} elseif (strpos((string) $view, 'animal') === 0) {
+	$sectionActive = 'animals';
+} elseif (strpos((string) $view, 'order') === 0) {
+	$sectionActive = 'orders';
+} elseif ($view === 'history' || $view === 'trash') {
+	$sectionActive = $view;
+}
 $pageTitle = [
-	'dashboard' => 'Tableau de bord',
 	'clients' => 'Clients',
-	'client-detail' => 'Fiche client',
-	'client-form' => 'Formulaire client',
 	'animals' => 'Animaux',
-	'animal-detail' => 'Fiche animal',
-	'animal-form' => 'Formulaire animal',
 	'orders' => 'Commandes',
-	'order-detail' => 'Détail commande',
-	'order-form' => 'Nouvelle commande',
 	'history' => 'Historique',
 	'trash' => 'Corbeille',
 ][$view] ?? 'Clinique vétérinaire';
+switch ($view) {
+	case 'client-detail':
+		$pageTitle = trim((string) ($client['prenom'] ?? '') . ' ' . (string) ($client['nom'] ?? ''));
+		break;
+	case 'client-form':
+		$pageTitle = !empty($client['id']) ? 'Modifier le client' : 'Ajouter un client';
+		break;
+	case 'animal-detail':
+		$pageTitle = (string) ($animal['nom'] ?? 'Fiche animal');
+		break;
+	case 'animal-form':
+		$pageTitle = !empty($animal['id']) ? 'Modifier l’animal' : 'Ajouter un animal';
+		break;
+	case 'order-detail':
+		$pageTitle = 'Commande #' . (string) ($order['id'] ?? '');
+		break;
+	case 'order-form':
+		$pageTitle = 'Nouvelle commande';
+		break;
+}
+$pageDescription = [
+	'clients' => 'Répertoire des propriétaires et de leurs animaux.',
+	'client-detail' => 'Coordonnées du propriétaire et animaux rattachés.',
+	'client-form' => 'Enregistrez les coordonnées du propriétaire.',
+	'animals' => 'Registre médical des animaux de la clinique.',
+	'animal-detail' => 'Informations et suivi de l’animal.',
+	'animal-form' => 'Rattachez un animal à son propriétaire.',
+	'orders' => 'Suivi des commandes, règlements et actes de soins.',
+	'order-detail' => 'Détail des articles et du règlement.',
+	'order-form' => 'Enregistrez une commande et ses lignes.',
+	'history' => 'Traçabilité des actions réalisées dans la clinique.',
+	'trash' => 'Restaurez ou supprimez définitivement les éléments archivés.',
+][$view] ?? 'Gestion de la clinique vétérinaire.';
+$topAction = null;
+if ($view === 'clients') {
+	$topAction = ['href' => '/clients/new', 'label' => 'Ajouter un client', 'style' => 'btn-secondary'];
+} elseif ($view === 'animals') {
+	$topAction = ['href' => '/animaux/new', 'label' => 'Ajouter un animal', 'style' => 'btn-secondary'];
+} elseif ($view === 'orders') {
+	$topAction = ['href' => '/commandes/new', 'label' => 'Nouvelle commande', 'style' => 'btn-primary'];
+}
 $messages = function_exists('lire_flash') ? lire_flash() : [];
 if (!empty($flash) && is_array($flash)) {
 	$messages[] = $flash;
@@ -32,64 +77,52 @@ $nonceCsp = class_exists(\Flight::class) ? (string) \Flight::get('csp_nonce') : 
 	<title><?= $e($pageTitle) ?> · VetCare</title>
 	<link rel="stylesheet" href="/assets/css/app.css">
 </head>
-<body class="clinic-body">
-	<header class="site-header clinic-header">
-		<div class="container header-inner clinic-header-inner">
-			<a class="logo brand" href="/accueil" aria-label="VetCare, accueil">
-				<span aria-hidden="true">🐾</span> VetCare
-			</a>
-			<nav aria-label="Navigation principale" class="clinic-nav">
-				<a href="/dashboard" <?= $view === 'dashboard' ? 'aria-current="page"' : '' ?>>Tableau de bord</a>
-				<a href="/clients" <?= strpos((string) $view, 'client') === 0 ? 'aria-current="page"' : '' ?>>Clients</a>
-				<a href="/animaux" <?= strpos((string) $view, 'animal') === 0 ? 'aria-current="page"' : '' ?>>Animaux</a>
-				<a href="/commandes" <?= strpos((string) $view, 'order') === 0 ? 'aria-current="page"' : '' ?>>Commandes</a>
-				<?php if ($isManager): ?>
-					<a href="/historique" <?= $view === 'history' ? 'aria-current="page"' : '' ?>>Historique</a>
-					<a href="/corbeille" <?= $view === 'trash' ? 'aria-current="page"' : '' ?>>Corbeille</a>
-				<?php endif; ?>
-			</nav>
-			<div class="signed-in clinic-user">
-				<span class="clinic-user-name">Connecté : <?= $e($user['nom_complet'] ?? '') ?> (<?= $e($role) ?>)</span>
-				<form method="post" action="/deconnexion" class="inline-form">
-					<?php if (function_exists('csrf_field')): ?>
-						<?= csrf_field() ?>
-					<?php else: ?>
-						<input type="hidden" name="csrf_token" value="<?= $e($csrf ?? '') ?>">
+<body class="workspace-body">
+	<main class="workspace-main">
+		<div class="dashboard-shell">
+			<?php require __DIR__ . '/../layouts/workspace-sidebar.php'; ?>
+			<div class="dashboard-workspace">
+				<header class="dashboard-topbar">
+					<div>
+						<h1><?= $e($pageTitle) ?></h1>
+						<p><?= $e($pageDescription) ?></p>
+					</div>
+					<?php if ($topAction !== null): ?>
+						<div class="dashboard-actions">
+							<a class="btn <?= $e($topAction['style']) ?> btn-small" href="<?= $e($topAction['href']) ?>"><span aria-hidden="true">＋</span> <?= $e($topAction['label']) ?></a>
+						</div>
 					<?php endif; ?>
-					<button type="submit" class="btn btn-secondary btn-small">Déconnexion</button>
-				</form>
+				</header>
+				<div class="dashboard-content clinic-content">
+					<?php foreach ($messages as $message): ?>
+						<?php $type = in_array(($message['type'] ?? ''), ['success', 'error', 'info'], true) ? $message['type'] : 'info'; ?>
+						<div class="notice notice-<?= $e($type) ?> alert alert-<?= $e($type) ?>" role="status"><?= $e($message['message'] ?? '') ?></div>
+					<?php endforeach; ?>
+					<?php
+					$viewMap = [
+						'clients' => __DIR__ . '/../clients/clients.php',
+						'client-detail' => __DIR__ . '/../clients/client-detail.php',
+						'client-form' => __DIR__ . '/../clients/client-form.php',
+						'animals' => __DIR__ . '/../animaux/animals.php',
+						'animal-detail' => __DIR__ . '/../animaux/animal-detail.php',
+						'animal-form' => __DIR__ . '/../animaux/animal-form.php',
+						'orders' => __DIR__ . '/../commandes/orders.php',
+						'order-detail' => __DIR__ . '/../commandes/order-detail.php',
+						'order-form' => __DIR__ . '/../commandes/order-form.php',
+						'history' => __DIR__ . '/../history/history.php',
+						'trash' => __DIR__ . '/../trash/trash.php',
+					];
+					$viewFile = $viewMap[$view] ?? null;
+					if ($viewFile === null || !is_file($viewFile)) {
+						echo '<p class="notice notice-error alert alert-error" role="alert">Page introuvable.</p>';
+					} else {
+						require $viewFile;
+					}
+					?>
+				</div>
 			</div>
 		</div>
-	</header>
-	<main class="container main-content clinic-main">
-		<?php foreach ($messages as $message): ?>
-			<?php $type = in_array(($message['type'] ?? ''), ['success', 'error', 'info'], true) ? $message['type'] : 'info'; ?>
-			<div class="notice notice-<?= $e($type) ?> alert alert-<?= $e($type) ?>" role="status"><?= $e($message['message'] ?? '') ?></div>
-		<?php endforeach; ?>
-		<?php
-		$viewMap = [
-			'dashboard' => __DIR__ . '/../dashboard/dashboard.php',
-			'clients' => __DIR__ . '/../clients/clients.php',
-			'client-detail' => __DIR__ . '/../clients/client-detail.php',
-			'client-form' => __DIR__ . '/../clients/client-form.php',
-			'animals' => __DIR__ . '/../animaux/animals.php',
-			'animal-detail' => __DIR__ . '/../animaux/animal-detail.php',
-			'animal-form' => __DIR__ . '/../animaux/animal-form.php',
-			'orders' => __DIR__ . '/../commandes/orders.php',
-			'order-detail' => __DIR__ . '/../commandes/order-detail.php',
-			'order-form' => __DIR__ . '/../commandes/order-form.php',
-			'history' => __DIR__ . '/../history/history.php',
-			'trash' => __DIR__ . '/../trash/trash.php',
-		];
-		$viewFile = $viewMap[$view] ?? null;
-		if ($viewFile === null || !is_file($viewFile)) {
-			echo '<p class="notice notice-error alert alert-error" role="alert">Page introuvable.</p>';
-		} else {
-			require $viewFile;
-		}
-		?>
 	</main>
-	<footer class="site-footer clinic-footer"><div class="container">VetCare · Gestion vétérinaire.</div></footer>
 	<script nonce="<?= $e($nonceCsp) ?>">
 		document.querySelectorAll('[data-confirm]').forEach((form) => {
 			form.addEventListener('submit', (event) => {

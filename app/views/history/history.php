@@ -1,4 +1,3 @@
-<section class="page-heading"><div><p class="eyebrow">Traçabilité</p><h1>Historique des actions</h1></div></section>
 <?php if (!$result['items']): ?><p class="empty-state panel">Aucune action enregistrée.</p><?php else: ?>
 <div class="table-wrap panel"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Élément</th><th>Détails</th></tr></thead><tbody>
 <?php foreach ($result['items'] as $entry): ?><tr>

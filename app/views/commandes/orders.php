@@ -1,4 +1,3 @@
-<section class="page-heading"><div><p class="eyebrow">Ventes et actes</p><h1>Commandes</h1></div><a class="button" href="/commandes/new">Nouvelle commande</a></section>
 <form class="filters" method="get" action="/commandes"><div class="form-grid filter-grid">
 	<div><label for="order-search">Rechercher client ou numéro</label><input id="order-search" name="q" type="search" value="<?= $e($filters['q']) ?>"></div>
 	<div><label for="status">Statut</label><select id="status" name="status"><option value="">Tous</option><?php foreach (['en_attente' => 'En attente', 'payee' => 'Payée', 'annulee' => 'Annulée'] as $value => $label): ?><option value="<?= $e($value) ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>><?= $e($label) ?></option><?php endforeach; ?></select></div>

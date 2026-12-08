@@ -1,6 +1,5 @@
 <p class="breadcrumb"><a href="/commandes">Commandes</a> / Détail</p>
-<section class="page-heading"><div><p class="eyebrow">Commande #<?= $e($order['id']) ?></p><h1><?= $e(str_replace('_', ' ', $order['statut'])) ?></h1></div>
-<?php if ($isManager): ?><form method="post" action="/commandes/<?= $e($order['id']) ?>/supprimer" data-confirm="Déplacer cette commande dans la corbeille ?"><input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><button class="button button-danger" type="submit">Supprimer</button></form><?php endif; ?></section>
+<?php if ($isManager): ?><div class="clinic-record-actions"><form method="post" action="/commandes/<?= $e($order['id']) ?>/supprimer" data-confirm="Déplacer cette commande dans la corbeille ?"><input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><button class="button button-danger" type="submit">Supprimer</button></form></div><?php endif; ?>
 <section class="panel definition-list"><dl><dt>Client</dt><dd><a href="/clients/<?= $e($order['client_id']) ?>"><?= $e($order['client_prenom'] . ' ' . $order['client_nom']) ?></a></dd>
 	<dt>Animal</dt><dd><?= $e($order['animal_nom'] ?: 'Non précisé') ?></dd><dt>Date</dt><dd><?= $e($order['date_commande']) ?></dd><dt>Notes</dt><dd><?= nl2br($e($order['notes'] ?: 'Aucune')) ?></dd></dl></section>
 <section class="panel"><h2>Articles</h2><div class="table-wrap"><table><thead><tr><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>

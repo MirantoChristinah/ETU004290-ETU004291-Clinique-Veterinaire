@@ -1,5 +1,4 @@
 <p class="breadcrumb"><a href="/animaux">Animaux</a> / Formulaire</p>
-<section class="page-heading"><div><p class="eyebrow">Données médicales</p><h1><?= !empty($animal['id']) ? 'Modifier l’animal' : 'Nouvel animal' ?></h1></div></section>
 <?php if (!$clients): ?><p class="notice notice-error">Créez d’abord un client avant d’enregistrer un animal.</p><?php endif; ?>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <form class="panel form-grid" method="post" action="<?= !empty($animal['id']) ? '/animaux/' . $e($animal['id']) : '/animaux' ?>">

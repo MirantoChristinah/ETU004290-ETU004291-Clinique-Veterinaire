@@ -6,7 +6,6 @@ use app\models\AnimalModel;
 use app\models\ClientModel;
 use app\models\CommandeModel;
 use app\models\CorbeilleModel;
-use app\models\DashboardModel;
 use app\models\HistoriqueModel;
 use app\helpers\Csrf;
 use flight\Engine;
@@ -21,7 +20,6 @@ class ClinicController
 	private CommandeModel $orders;
 	private HistoriqueModel $history;
 	private CorbeilleModel $trash;
-	private DashboardModel $dashboard;
 
 	public function __construct(Engine $app)
 	{
@@ -32,12 +30,6 @@ class ClinicController
 		$this->orders = new CommandeModel($db);
 		$this->history = new HistoriqueModel($db);
 		$this->trash = new CorbeilleModel($db);
-		$this->dashboard = new DashboardModel($db);
-	}
-
-	public function dashboard(): void
-	{
-		$this->render('dashboard', ['summary' => $this->dashboard->summary()]);
 	}
 
 	public function clients(): void
@@ -290,12 +282,14 @@ class ClinicController
 
 	public function history(): void
 	{
+		$this->requireManager();
 		$page = $this->pageNumber();
 		$this->render('history', ['result' => $this->history->listPage($page), 'page' => $page]);
 	}
 
 	public function trash(): void
 	{
+		$this->requireManager();
 		$page = $this->pageNumber();
 		$this->render('trash', ['result' => $this->trash->listPage($page), 'page' => $page]);
 	}

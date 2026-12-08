@@ -1,4 +1,3 @@
-<section class="page-heading"><div><p class="eyebrow">Registre vétérinaire</p><h1>Animaux</h1></div><a class="button" href="/animaux/new">Ajouter un animal</a></section>
 <form class="filters" method="get" action="/animaux"><label for="animal-search">Rechercher un animal ou son propriétaire</label>
 	<div class="filter-row"><input id="animal-search" name="q" type="search" value="<?= $e($filters['q']) ?>" placeholder="Nom, espèce, propriétaire">
 	<button class="button" type="submit">Rechercher</button><a class="button button-secondary" href="/animaux">Effacer</a></div></form>

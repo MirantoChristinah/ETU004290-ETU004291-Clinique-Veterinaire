@@ -1,4 +1,3 @@
-<section class="page-heading"><div><p class="eyebrow">Récupération des éléments</p><h1>Corbeille</h1></div></section>
 <p class="notice">Les éléments y restent jusqu’à restauration ou suppression définitive. Les suppressions définitives peuvent être bloquées si des données liées les référencent.</p>
 <?php if (!$result['items']): ?><p class="empty-state panel">La corbeille est vide.</p><?php else: ?>
 <div class="table-wrap panel"><table><thead><tr><th>Type</th><th>Élément</th><th>Supprimé le</th><th>Actions</th></tr></thead><tbody>

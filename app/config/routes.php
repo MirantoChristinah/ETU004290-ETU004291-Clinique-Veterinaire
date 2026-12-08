@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AccueilController;
 use app\controllers\ClinicController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
@@ -68,7 +69,7 @@ $router->get('/dasboard', function () use ($app): void {
 
 // Routes protégées (accès réservé aux utilisateurs connectés).
 $router->group('', function (Router $router) use ($app): void {
-	$router->get('/dashboard', fn() => (new ClinicController($app))->dashboard());
+	$router->get('/dashboard', [AccueilController::class, 'dashboard']);
 
 	$router->get('/clients', fn() => (new ClinicController($app))->clients());
 	$router->get('/clients/new', fn() => (new ClinicController($app))->clientForm());

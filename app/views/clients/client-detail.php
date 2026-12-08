@@ -1,14 +1,12 @@
 <p class="breadcrumb"><a href="/clients">Clients</a> / Fiche</p>
-<section class="page-heading">
-	<div><p class="eyebrow">Fiche client</p><h1><?= $e($client['prenom'] . ' ' . $client['nom']) ?></h1></div>
-	<div class="actions"><a class="button" href="/clients/<?= $e($client['id']) ?>/modifier">Modifier</a>
+<div class="actions clinic-record-actions">
+	<a class="button" href="/clients/<?= $e($client['id']) ?>/modifier">Modifier</a>
 		<?php if ($isManager): ?>
 		<form method="post" action="/clients/<?= $e($client['id']) ?>/supprimer" data-confirm="Déplacer ce client dans la corbeille ?">
 			<input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><button class="button button-danger" type="submit">Supprimer</button>
 		</form>
 		<?php endif; ?>
-	</div>
-</section>
+</div>
 <section class="panel definition-list">
 	<dl><dt>Téléphone</dt><dd><?= $e($client['telephone'] ?: 'Non renseigné') ?></dd>
 		<dt>E-mail</dt><dd><?= $e($client['email'] ?: 'Non renseigné') ?></dd>

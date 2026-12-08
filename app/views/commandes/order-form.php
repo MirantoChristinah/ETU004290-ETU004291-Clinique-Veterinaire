@@ -1,5 +1,4 @@
 <p class="breadcrumb"><a href="/commandes">Commandes</a> / Nouvelle commande</p>
-<section class="page-heading"><div><p class="eyebrow">Ventes et actes</p><h1>Nouvelle commande</h1></div></section>
 <?php if (!$clients): ?><p class="notice notice-error">Créez d’abord un client pour enregistrer une commande.</p><?php endif; ?>
 <?php if (!$products): ?><p class="notice notice-error">Aucun produit ou service actif n’est disponible dans le catalogue.</p><?php endif; ?>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>

@@ -15,7 +15,7 @@ class AuthController extends BaseController
 	public function afficherInscription(): void
 	{
 		if (est_connecte()) {
-			$this->app->redirect('/accueil');
+			$this->app->redirect('/dashboard');
 			exit;
 		}
 
@@ -28,7 +28,7 @@ class AuthController extends BaseController
 	public function inscrire(): void
 	{
 		if (est_connecte()) {
-			$this->app->redirect('/accueil');
+			$this->app->redirect('/dashboard');
 			exit;
 		}
 
@@ -103,7 +103,7 @@ class AuthController extends BaseController
 	public function afficherConnexion(): void
 	{
 		if (est_connecte()) {
-			$this->app->redirect('/accueil');
+			$this->app->redirect('/dashboard');
 			exit;
 		}
 
@@ -113,7 +113,7 @@ class AuthController extends BaseController
 	public function connecter(): void
 	{
 		if (est_connecte()) {
-			$this->app->redirect('/accueil');
+			$this->app->redirect('/dashboard');
 			exit;
 		}
 
@@ -163,7 +163,7 @@ class AuthController extends BaseController
 
 		journaliser('connexion', 'utilisateurs', (int) $compte['id']);
 		flash('success', 'Bienvenue ' . $compte['nom_complet'] . ' !');
-		$this->app->redirect('/accueil');
+		$this->app->redirect('/dashboard');
 		exit;
 	}
 
@@ -191,7 +191,7 @@ class AuthController extends BaseController
 	public function oublierMotDePasse(): void
 	{
 		if (est_connecte()) {
-			$this->app->redirect('/accueil');
+			$this->app->redirect('/dashboard');
 			exit;
 		}
 
@@ -261,7 +261,7 @@ class AuthController extends BaseController
 	public function oubliMotDePasse(): void
 	{
 		if (est_connecte()) {
-			$this->app->redirect('/accueil');
+			$this->app->redirect('/dashboard');
 			exit;
 		}
 
@@ -331,7 +331,7 @@ class AuthController extends BaseController
 	public function resetMotDePasse(string $jeton): void
 	{
 		if (est_connecte()) {
-			$this->app->redirect('/accueil');
+			$this->app->redirect('/dashboard');
 			exit;
 		}
 
