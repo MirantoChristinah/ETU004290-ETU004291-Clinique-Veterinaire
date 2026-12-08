@@ -1,18 +1,36 @@
 <?php
 $titre = 'Inscription';
+$pageAuth = true;
 require __DIR__ . '/../layouts/header.php';
 
 $anciennes = $anciennes ?? [];
 $erreurs = $erreurs ?? [];
 ?>
 
-<div class="auth-layout">
-	<section class="panel auth-card">
-		<h1>Créer un compte</h1>
-		<p class="muted">
-			Le compte créé depuis ce formulaire possède automatiquement le rôle
-			<strong>utilisateur</strong>.
-		</p>
+<div class="auth-shell">
+	<section class="auth-branding" aria-label="Présentation de VetCare">
+		<a class="auth-logo" href="/accueil"><span aria-hidden="true">🐾</span> VetCare <small>Clinique vétérinaire</small></a>
+		<div class="auth-brand-copy">
+			<p class="auth-eyebrow">Rejoignez votre clinique</p>
+			<h1>Un espace simple pour mieux prendre soin.</h1>
+			<p>Retrouvez les informations essentielles de la clinique dans un espace sécurisé, pensé pour faciliter le suivi au quotidien.</p>
+			<div class="auth-benefits" aria-label="Fonctionnalités">
+				<div><strong>Suivi</strong><span>Clients &amp; animaux</span></div>
+				<div><strong>Catalogue</strong><span>Produits vétérinaires</span></div>
+				<div><strong>Gestion</strong><span>Commandes &amp; factures</span></div>
+			</div>
+		</div>
+		<p class="auth-brand-note">Compte créé avec le rôle utilisateur</p>
+	</section>
+
+	<section class="auth-content" aria-labelledby="auth-title">
+		<div class="panel auth-card auth-card-signup">
+			<nav class="auth-tabs" aria-label="Accès au compte">
+				<a href="/connexion">Connexion</a>
+				<a href="/inscription" aria-current="page">Inscription</a>
+			</nav>
+			<h2 id="auth-title">Créer votre compte</h2>
+			<p class="auth-subtitle">Quelques informations pour commencer.</p>
 
 		<?php if ($erreurs !== []): ?>
 			<div class="alert alert-error" role="alert">
@@ -98,10 +116,9 @@ $erreurs = $erreurs ?? [];
 			<button type="submit" class="btn btn-primary btn-block">Créer mon compte</button>
 		</form>
 
-		<p class="form-footer">
-			Déjà inscrit ? <a href="/connexion">Se connecter</a>
-		</p>
+		<p class="auth-security-note">Déjà inscrit ? <a href="/connexion">Se connecter</a></p>
 	</section>
+	</div>
 </div>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>
