@@ -51,14 +51,14 @@ class AuthController
 		}
 
 		$stmt = Flight::db()->prepare(
-			'SELECT u.id, u.nom_complet, u.email, u.mot_de_passe_hash, u.est_actif, r.nom AS role
+			'SELECT u.id, u.nom_complet, u.email, u.mot_de_passe_hache, u.est_actif, r.nom AS role
 			FROM utilisateurs u JOIN roles r ON r.id = u.role_id
 			WHERE u.email = :email LIMIT 1'
 		);
 		$stmt->execute(['email' => $email]);
 		$user = $stmt->fetch(\PDO::FETCH_ASSOC);
 
-		if (!$user || (int) $user['est_actif'] !== 1 || !password_verify($password, $user['mot_de_passe_hash'])) {
+		if (!$user || (int) $user['est_actif'] !== 1 || !password_verify($password, $user['mot_de_passe_hache'])) {
 			$this->renderLogin($email, 'Identifiants invalides ou compte inactif.');
 			return;
 		}
@@ -109,14 +109,14 @@ class AuthController
 			return;
 		}
 		$stmt = Flight::db()->prepare(
-			'INSERT INTO utilisateurs (role_id, nom_complet, email, mot_de_passe_hash, est_actif)
-			VALUES (:role_id, :nom_complet, :email, :mot_de_passe_hash, 1)'
+			'INSERT INTO utilisateurs (role_id, nom_complet, email, mot_de_passe_hache, est_actif)
+			VALUES (:role_id, :nom_complet, :email, :mot_de_passe_hache, 1)'
 		);
 		$stmt->execute([
 			'role_id' => $roleId,
 			'nom_complet' => 'Administrateur',
 			'email' => 'admin@clinique.local',
-			'mot_de_passe_hash' => password_hash('admin1234', PASSWORD_DEFAULT),
+			'mot_de_passe_hache' => password_hash('admin1234', PASSWORD_DEFAULT),
 		]);
 	}
 
