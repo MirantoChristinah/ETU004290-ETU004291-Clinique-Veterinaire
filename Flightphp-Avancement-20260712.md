@@ -172,11 +172,11 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Liste | [x] | 08/12/2026 | ETU 1 et ETU 2 |
+| Pagination | [x] | 08/12/2026 | ETU 1 et ETU 2|
+| Détail | [x] | 08/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU 1 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU 1 et ETU 2 |
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
@@ -190,10 +190,10 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
+| Inscription | [x] | 08/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 1 |
+| Déconnexion | [x] | 08/12/2026 | ETU 1 |
+| Protection des pages selon le rôle | [X] | 08/12/2026 | ETU 1 |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
@@ -209,16 +209,19 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 - [ ] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
+* `couleur` Une base lumineuse bleu glacé très pâle avec des cartes blanc pur pour réduire la fatigue visuelle. Le bleu clinique profond porte la navigation active et les actions principales, le vert clair menthe signale les validations, les statuts payés ou actifs et les actions secondaires positives, et l'ambre/rouge restent réservés aux alertes de stock, annulations et suppressions. Tous les couples texte/fond respectent un contraste minimum de 4,5:1.
+* `police` Red Hat Display pour les titres et les chiffres clés
+* `compossant` Quatre briques réutilisables unifient toute l'interface : boutons (principal bleu, secondaire vert clair, bouton icône et bouton avec icône), cartes (indicateurs KPI, actions et accès rapides), tableaux (standard et interactif avec recherche, tri, filtres et pagination) et badges (compteurs numériques et pilules de statut)
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 

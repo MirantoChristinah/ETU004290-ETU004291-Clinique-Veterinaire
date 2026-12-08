@@ -108,7 +108,6 @@ php bin/creer-admin.php --email=admin@clinique.test --nom="Admin Principal"
 composer start
 ```
 
-Ouvrir ensuite <http://localhost:8000> : la racine redirige vers `/connexion`.
 
 ### Initialiser ou réinitialiser la base
 
