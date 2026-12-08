@@ -1,2 +1,11 @@
 /vendor
 
+
+# Base SQLite générée localement
+/database/clinique.db
+
+# Journaux et cache locaux
+/app/log/*.log
+/app/log/*.html
+/app/cache/*
+!/app/cache/.gitkeep

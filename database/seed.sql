@@ -1,0 +1,6 @@
+-- Données de démonstration de la clinique vétérinaire.
+-- Ce fichier est exécuté par bin/init-db.php s'il n'est pas vide.
+--
+-- Il est laissé volontairement vide pour cette étape : les données
+-- de démonstration (clients, animaux, produits, commandes) seront
+-- ajoutées lorsque les modules correspondants seront développés.

@@ -1,63 +1,86 @@
 <?php
 
 /*
- * This is the file called bootstrap who's job is to make sure that all the
- * required services, plugins, connections, etc. are loaded and ready to go
- * for every request made to the application.
+ * Amorçage de l'application : autoload, configuration, session,
+ * helpers, services, routes et gestion des erreurs.
  */
+
 $ds = DIRECTORY_SEPARATOR;
-require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
-if(file_exists(__DIR__. $ds . 'config.php') === false) {
-	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
+
+require __DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php';
+
+if (file_exists(__DIR__ . $ds . 'config.php') === false) {
+	Flight::halt(
+		500,
+		'Fichier de configuration introuvable. Copiez app/config/config_sample.php vers app/config/config.php.'
+	);
 }
 
-// It is better practice to not use static methods for everything. It makes your
-// app much more difficult to unit test easily.
-// This is important as it connects any static calls to the same $app object
+// FlightPHP : instance unique de l'application
 $app = Flight::app();
 
-/*
- * Load the config file
- * P.S. When you require a php file and that file returns an array, the array
- * will be returned by the require statement where you can assign it to a var.
- */
-$config = require('config.php');
+// Configuration (retourne un tableau)
+$config = require __DIR__ . $ds . 'config.php';
 
-/*
- * Load the services file.
- * A "service" is basically something special that you want to use in your app.
- * For instance, need a database connection? You can set up a database service.
- * Need caching? You can setup a Redis service
- * Need to send email? You can setup a mailgun/sendgrid/whatever service to send emails.
- * Need to send SMS? You can setup a Twilio service.
- * 
- * All the services and how they are configured are setup in the services file.
- * In many cases, services are all attached to something called a "services container"
- * or more simply, a "container". The container manages if you should share the same
- * service, or if you should create a new instance of the service every time you need it.
- * That's a discussion for another day. Suffice to say, that Flight has a basic concept
- * of a services container by registering classes to the Engine class.
- */ 
-require('services.php');
+/**********************************************
+ *                  Session                   *
+ **********************************************/
+if (session_status() === PHP_SESSION_NONE) {
+	$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+		|| (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
 
-// Whip out the ol' router and we'll pass that to the routes file
+	session_name('vetcare_session');
+	session_set_cookie_params([
+		'lifetime' => 0,
+		'path' => '/',
+		'domain' => '',
+		'secure' => $https,
+		'httponly' => true,
+		'samesite' => 'Lax',
+	]);
+
+	ini_set('session.use_strict_mode', '1');
+	ini_set('session.use_only_cookies', '1');
+
+	session_start();
+}
+
+/**********************************************
+ *              Helpers partagés              *
+ **********************************************/
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'html.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'flash.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'csrf.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'validation.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'auth.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'journal.php';
+
+/**********************************************
+ *                  Services                  *
+ **********************************************/
+require __DIR__ . $ds . 'services.php';
+
+/**********************************************
+ *        En-têtes de sécurité (toutes pages) *
+ **********************************************/
+$app->before('start', function () use ($app): void {
+	(new app\middlewares\SecurityHeadersMiddleware($app))->before([]);
+});
+
+/**********************************************
+ *                  Routes                    *
+ **********************************************/
 $router = $app->router();
+require __DIR__ . $ds . 'routes.php';
 
-/*
- * Load the routes file. the $router variable above is passed into the routes.php
- * file below so that you can define routes in that file.
- * A route is really just a URL, but saying route makes you sound cooler.
- * When someone hits that URL, you point them to a function or method 
- * that will handle the request.
- */
-require('routes.php');
+/**********************************************
+ *              Page introuvable              *
+ **********************************************/
+$app->map('notFound', function () use ($app): void {
+	http_response_code(404);
+	$app->response()->status(404);
+	$app->render('errors/404');
+});
 
-// At this point, your app should have all the instructions it needs and it'll
-// "start" processing everything. This is where the magic happens.
+// Démarrage de l'application
 $app->start();
-/*
- .----..---.  .--.  .----.  .---.     .---. .-. .-.  .--.  .---.    .----. .-. .-..----. .----..-.  .-.
-{ {__ {_   _}/ {} \ | {}  }{_   _}   {_   _}| {_} | / {} \{_   _}   | {}  }| { } || {}  }| {}  }\ \/ / 
-.-._} } | | /  /\  \| .-. \  | |       | |  | { } |/  /\  \ | |     | .--' | {_} || .--' | .--'  }  {  
-`----'  `-' `-'  `-'`-' `-'  `-'       `-'  `-' `-'`-'  `-' `-'     `-'    `-----'`-'    `-'     `--'  
-*/
