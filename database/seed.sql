@@ -5,9 +5,9 @@ PRAGMA foreign_keys = ON;
 
 -- Utilisateurs (rôles déjà insérés par schema.sql : 1=utilisateur, 2=gestionnaire, 3=administrateur)
 INSERT INTO utilisateurs (id, nom_complet, email, mot_de_passe_hache, role_id, est_actif, date_creation, date_modification) VALUES
-	(1, 'Admin VetCare',      'admin@vetcare.test',       '$2y$10$EamfXc4dV6XGy46qv0Fl1uqN1kUcHbiXd86rYqNvDcwDw3wP7XRLW', 3, 1, datetime('now','-30 days'), datetime('now','-30 days')),
-	(2, 'Miora Gestionnaire', 'gestion@vetcare.test',     '$2y$10$EamfXc4dV6XGy46qv0Fl1uqN1kUcHbiXd86rYqNvDcwDw3wP7XRLW', 2, 1, datetime('now','-20 days'), datetime('now','-20 days')),
-	(3, 'Jean Utilisateur',   'utilisateur@vetcare.test', '$2y$10$EamfXc4dV6XGy46qv0Fl1uqN1kUcHbiXd86rYqNvDcwDw3wP7XRLW', 1, 1, datetime('now','-10 days'), datetime('now','-10 days'));
+	(1, 'Admin VetCare',      'admin@vetcare.test',       '$2y$12$wXQuygC9gQV931S/QVwffOXFGBkGu8jQ2b2BOuhv3vsQyJFIvWcbO', 3, 1, datetime('now','-30 days'), datetime('now','-30 days')),
+	(2, 'Miora Gestionnaire', 'gestion@vetcare.test',     '$2y$12$wXQuygC9gQV931S/QVwffOXFGBkGu8jQ2b2BOuhv3vsQyJFIvWcbO', 2, 1, datetime('now','-20 days'), datetime('now','-20 days')),
+	(3, 'Jean Utilisateur',   'utilisateur@vetcare.test', '$2y$12$wXQuygC9gQV931S/QVwffOXFGBkGu8jQ2b2BOuhv3vsQyJFIvWcbO', 1, 1, datetime('now','-10 days'), datetime('now','-10 days'));
 
 -- Catégories
 INSERT INTO categories (id, nom, description, date_creation) VALUES
@@ -90,13 +90,13 @@ INSERT INTO produits (categorie_id, nom, type, description, prix_unitaire, quant
   (3, 'Vaccin chien', 'produit', 'Vaccin de base pour chien', 420, 30, 1, datetime('now'), datetime('now'));
 
 -- 3. Utilisateurs de test
--- Mot de passe "MotDePasse123!" hashed via password_hash()
+-- Mot de passe "Admin1234!" hashed via password_hash()
 -- Admin
 INSERT INTO utilisateurs (nom_complet, email, mot_de_passe_hache, role_id, est_actif, date_creation, date_modification) VALUES
-  ('Administrateur Teste', 'admin@test.clinic', '$2y$10$N.zQ7x.Fl8yHongHdPpPauYZo3.QlRz6iHajq6wGQ3Bx8R8I.xuC2', 3, 1, datetime('now'), datetime('now'));
+  ('Administrateur Teste', 'admin@test.clinic', '$2y$12$wXQuygC9gQV931S/QVwffOXFGBkGu8jQ2b2BOuhv3vsQyJFIvWcbO', 3, 1, datetime('now'), datetime('now'));
 -- Utilisateur regular
 INSERT INTO utilisateurs (nom_complet, email, mot_de_passe_hache, role_id, est_actif, date_creation, date_modification) VALUES
-  ('Client Teste', 'user@test.clinic', '$2y$10$N.zQ7x.Fl8yHongHdPpPauYZo3.QlRz6iHajq6wGQ3Bx8R8I.xuC2', 1, 1, datetime('now'), datetime('now'));
+  ('Client Teste', 'user@test.clinic', '$2y$12$wXQuygC9gQV931S/QVwffOXFGBkGu8jQ2b2BOuhv3vsQyJFIvWcbO', 1, 1, datetime('now'), datetime('now'));
 
 -- 4. Quelques entrées de journal (optionnel, test du journaliser)
 -- Ces entrées simulent ce que les contrôleurs existants auraient journalisés

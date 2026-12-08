@@ -43,7 +43,7 @@ $erreurs = $erreurs ?? [];
 			</div>
 		<?php endif; ?>
 
-		<form method="post" action="/inscription" novalidate>
+		<form method="post" action="/inscription" novalidate data-ajax="true">
 			<?= csrf_field() ?>
 
 			<div class="field">

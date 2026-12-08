@@ -22,7 +22,7 @@ class UtilisateurModel
 	{
 		$requete = $this->db->prepare(
 			'SELECT u.id, u.nom_complet, u.email, u.mot_de_passe_hache, u.role_id,
-			        u.est_actif, u.date_creation, u.date_modification, r.nom AS role_nom
+			        u.est_actif, u.date_creation, u.date_modification, r.nom AS role
 			 FROM utilisateurs u
 			 INNER JOIN roles r ON r.id = u.role_id
 			 WHERE u.email = :email
@@ -42,7 +42,7 @@ class UtilisateurModel
 	{
 		$requete = $this->db->prepare(
 			'SELECT u.id, u.nom_complet, u.email, u.mot_de_passe_hache, u.role_id,
-			        u.est_actif, u.date_creation, u.date_modification, r.nom AS role_nom
+			        u.est_actif, u.date_creation, u.date_modification, r.nom AS role
 			 FROM utilisateurs u
 			 INNER JOIN roles r ON r.id = u.role_id
 			 WHERE u.id = :id
@@ -62,7 +62,7 @@ class UtilisateurModel
 	{
 		$requete = $this->db->prepare(
 			'SELECT u.id, u.nom_complet, u.email, u.role_id, u.est_actif,
-			        u.date_creation, u.date_modification, r.nom AS role_nom
+			        u.date_creation, u.date_modification, r.nom AS role
 			 FROM utilisateurs u
 			 INNER JOIN roles r ON r.id = u.role_id
 			 ORDER BY u.est_actif DESC, u.nom_complet COLLATE NOCASE ASC'
@@ -306,5 +306,17 @@ class UtilisateurModel
 		$requete->execute([':role_id' => $roleId]);
 
 		return (int) $requete->fetchColumn();
+	}
+
+	/**
+	 * Supprime définitivement un compte.
+	 *
+	 * La suppression peut échouer si le compte est référencé par des données
+	 * métier protégées (commandes) : l'appelant doit gérer l'exception.
+	 */
+	public function supprimer(int $id): void
+	{
+		$requete = $this->db->prepare('DELETE FROM utilisateurs WHERE id = :id');
+		$requete->execute([':id' => $id]);
 	}
 }

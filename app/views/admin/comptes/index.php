@@ -94,7 +94,7 @@ $descriptionsRoles = [
 													<span><strong><?= e($compte['nom_complet']) ?><?= $estMoi ? ' (vous)' : '' ?></strong><small><?= e($compte['email']) ?></small></span>
 												</div>
 											</td>
-											<td><span class="admin-role-badge role-<?= e(in_array((string) $compte['role_nom'], ['utilisateur', 'gestionnaire', 'administrateur'], true) ? $compte['role_nom'] : 'personnalise') ?>"><?= e(libelle_role((string) $compte['role_nom'])) ?></span></td>
+											<td><span class="admin-role-badge role-<?= e(in_array((string) $compte['role'], ['utilisateur', 'gestionnaire', 'administrateur'], true) ? $compte['role'] : 'personnalise') ?>"><?= e(libelle_role((string) $compte['role'])) ?></span></td>
 											<td>
 												<span class="admin-status <?= (int) $compte['est_actif'] === 1 ? 'is-active' : 'is-inactive' ?>">
 													<?= (int) $compte['est_actif'] === 1 ? 'Actif' : 'Inactif' ?>
@@ -106,6 +106,10 @@ $descriptionsRoles = [
 													<form method="post" action="/admin/comptes/<?= (int) $compte['id'] ?>/basculer" <?= (int) $compte['est_actif'] === 1 ? 'data-confirm="Désactiver ce compte ?"' : '' ?>>
 														<?= csrf_field() ?>
 														<button type="submit" class="admin-icon-action" aria-label="<?= (int) $compte['est_actif'] === 1 ? 'Désactiver' : 'Activer' ?> <?= e($compte['nom_complet']) ?>" title="<?= (int) $compte['est_actif'] === 1 ? 'Désactiver' : 'Activer' ?>"><span aria-hidden="true"><?= (int) $compte['est_actif'] === 1 ? '−' : '✓' ?></span></button>
+													</form>
+													<form method="post" action="/admin/comptes/<?= (int) $compte['id'] ?>/supprimer" data-confirm="Supprimer définitivement ce compte ? Cette action est irréversible.">
+														<?= csrf_field() ?>
+														<button type="submit" class="admin-icon-action" aria-label="Supprimer <?= e($compte['nom_complet']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
 													</form>
 												<?php endif; ?>
 											</td>

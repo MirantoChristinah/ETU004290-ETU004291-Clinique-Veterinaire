@@ -31,7 +31,7 @@ $action = $estEdition ? '/categories/' . (int) $categorie['id'] : '/categories';
 <?php endif; ?>
 
 <section class="panel">
-	<form method="post" action="<?= e($action) ?>" novalidate>
+	<form method="post" action="<?= e($action) ?>" novalidate data-ajax="true">
 		<?= csrf_field() ?>
 
 		<div class="field">

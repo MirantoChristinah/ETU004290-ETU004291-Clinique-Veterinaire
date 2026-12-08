@@ -55,6 +55,8 @@ class ClinicController
 
 	public function clientForm(?string $id = null): void
 	{
+		$this->requireBusinessEditor();
+
 		$client = $id === null ? ['prenom' => '', 'nom' => '', 'telephone' => '', 'email' => '', 'adresse' => ''] :
 			$this->clients->find($this->id($id));
 		if (!$client) {
@@ -65,6 +67,7 @@ class ClinicController
 
 	public function saveClient(?string $id = null): void
 	{
+		$this->requireBusinessEditor();
 		$this->requireCsrf();
 		$data = $this->clientInput();
 		$recordId = $id === null ? null : $this->id($id);
@@ -96,7 +99,7 @@ class ClinicController
 
 	public function deleteClient(string $id): void
 	{
-		$this->requireManager();
+		$this->requireGestionnaire();
 		$this->requireCsrf();
 		$clientId = $this->id($id);
 		try {
@@ -132,6 +135,8 @@ class ClinicController
 
 	public function animalForm(?string $id = null): void
 	{
+		$this->requireBusinessEditor();
+
 		$animal = $id === null ? [
 			'client_id' => '', 'nom' => '', 'espece' => '', 'race' => '',
 			'date_naissance' => '', 'sexe' => 'inconnu', 'poids_kg' => '', 'notes' => '',
@@ -148,6 +153,7 @@ class ClinicController
 
 	public function saveAnimal(?string $id = null): void
 	{
+		$this->requireBusinessEditor();
 		$this->requireCsrf();
 		$data = $this->animalInput();
 		$recordId = $id === null ? null : $this->id($id);
@@ -167,7 +173,7 @@ class ClinicController
 
 	public function deleteAnimal(string $id): void
 	{
-		$this->requireManager();
+		$this->requireGestionnaire();
 		$this->requireCsrf();
 		$animalId = $this->id($id);
 		if (!$this->animals->softDelete($animalId)) {
@@ -204,6 +210,8 @@ class ClinicController
 
 	public function orderForm(): void
 	{
+		$this->requireBusinessEditor();
+
 		$this->render('order-form', [
 			'clients' => $this->orders->activeClients(),
 			'animals' => $this->orders->activeAnimals(),
@@ -215,6 +223,7 @@ class ClinicController
 
 	public function saveOrder(): void
 	{
+		$this->requireBusinessEditor();
 		$this->requireCsrf();
 		$data = [
 			'client_id' => trim((string) ($_POST['client_id'] ?? '')),
@@ -269,7 +278,7 @@ class ClinicController
 
 	public function deleteOrder(string $id): void
 	{
-		$this->requireManager();
+		$this->requireGestionnaire();
 		$this->requireCsrf();
 		$orderId = $this->id($id);
 		if (!$this->orders->softDelete($orderId)) {
@@ -282,21 +291,21 @@ class ClinicController
 
 	public function history(): void
 	{
-		$this->requireManager();
+		$this->requireGestionnaire();
 		$page = $this->pageNumber();
 		$this->render('history', ['result' => $this->history->listPage($page), 'page' => $page]);
 	}
 
 	public function trash(): void
 	{
-		$this->requireManager();
+		$this->requireGestionnaire();
 		$page = $this->pageNumber();
 		$this->render('trash', ['result' => $this->trash->listPage($page), 'page' => $page]);
 	}
 
 	public function restoreTrash(string $type, string $id): void
 	{
-		$this->requireManager();
+		$this->requireGestionnaire();
 		$this->requireCsrf();
 		$recordId = $this->id($id);
 		if (!$this->trash->restore($type, $recordId)) {
@@ -309,7 +318,7 @@ class ClinicController
 
 	public function deleteTrashPermanently(string $type, string $id): void
 	{
-		$this->requireManager();
+		$this->requireGestionnaire();
 		$this->requireCsrf();
 		$recordId = $this->id($id);
 		try {
@@ -343,10 +352,29 @@ class ClinicController
 		return $this->app->get('current_user');
 	}
 
-	private function requireManager(): void
+	private function role(): string
 	{
-		if (!in_array($this->user()['role'], ['gestionnaire', 'administrateur'], true)) {
-			$this->app->halt(403, 'Action réservée au gestionnaire ou à l’administrateur.');
+		return (string) ($this->user()['role'] ?? '');
+	}
+
+	/**
+	 * Création / modification des fiches clients, animaux et commandes :
+	 * utilisateur et gestionnaire (l'administrateur n'a pas ce droit métier).
+	 */
+	private function requireBusinessEditor(): void
+	{
+		if (!in_array($this->role(), ['utilisateur', 'gestionnaire'], true)) {
+			$this->app->halt(403, 'Action réservée aux utilisateurs et aux gestionnaires.');
+		}
+	}
+
+	/**
+	 * Suppression des fiches métier : gestionnaire uniquement.
+	 */
+	private function requireGestionnaire(): void
+	{
+		if ($this->role() !== 'gestionnaire') {
+			$this->app->halt(403, 'Action réservée au gestionnaire.');
 		}
 	}
 

@@ -68,10 +68,12 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 				<h1>Produits &amp; Services</h1>
 				<p>Catalogue des produits vétérinaires, vaccins, médicaments et soins.</p>
 			</div>
-			<div class="dashboard-actions">
-				<a class="btn btn-secondary btn-small" href="/categories">Gérer les catégories</a>
-				<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true">＋</span> Nouveau produit / service</a>
-			</div>
+			<?php if ($role === 'gestionnaire'): ?>
+				<div class="dashboard-actions">
+					<a class="btn btn-secondary btn-small" href="/categories">Gérer les catégories</a>
+					<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true">＋</span> Nouveau produit / service</a>
+				</div>
+			<?php endif; ?>
 		</header>
 
 		<div class="dashboard-content catalogue-content">
@@ -146,7 +148,9 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 				<a class="btn btn-secondary" href="/produits">Effacer les filtres</a>
 			<?php else: ?>
 				<p>Aucun produit ou service n’est enregistré pour le moment.</p>
-				<a class="btn btn-primary" href="/produits/nouveau">Créer le premier produit ou service</a>
+				<?php if ($role === 'gestionnaire'): ?>
+					<a class="btn btn-primary" href="/produits/nouveau">Créer le premier produit ou service</a>
+				<?php endif; ?>
 			<?php endif; ?>
 		</div>
 	<?php else: ?>
@@ -214,16 +218,18 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 							</td>
 							<td class="table-actions">
 								<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>" aria-label="Voir <?= e($produit['nom']) ?>" title="Voir le détail"><span aria-hidden="true">↗</span></a>
-								<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>/modifier" aria-label="Modifier <?= e($produit['nom']) ?>" title="Modifier"><span aria-hidden="true">✎</span></a>
-								<form
-									method="post"
-									action="/produits/<?= (int) $produit['id'] ?>/supprimer"
-									class="inline-form"
-									data-confirm="Placer « <?= e($produit['nom']) ?> » dans la corbeille ?"
-								>
-									<?= csrf_field() ?>
-									<button type="submit" class="product-action is-danger" aria-label="Supprimer <?= e($produit['nom']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
-								</form>
+								<?php if ($role === 'gestionnaire'): ?>
+									<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>/modifier" aria-label="Modifier <?= e($produit['nom']) ?>" title="Modifier"><span aria-hidden="true">✎</span></a>
+									<form
+										method="post"
+										action="/produits/<?= (int) $produit['id'] ?>/supprimer"
+										class="inline-form"
+										data-confirm="Placer « <?= e($produit['nom']) ?> » dans la corbeille ?"
+									>
+										<?= csrf_field() ?>
+										<button type="submit" class="product-action is-danger" aria-label="Supprimer <?= e($produit['nom']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
+									</form>
+								<?php endif; ?>
 							</td>
 						</tr>
 					<?php endforeach; ?>

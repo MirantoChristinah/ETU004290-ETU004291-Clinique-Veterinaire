@@ -62,7 +62,14 @@ class CategorieController extends BaseController
 		$modele = new Categorie($this->app->db());
 		$erreurs = $this->valider($modele, $nom, $description, null);
 
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
 		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
 			rediriger_avec_erreurs('/categories/nouvelle', $erreurs, [
 				'nom' => $nom,
 				'description' => $description,
@@ -73,15 +80,29 @@ class CategorieController extends BaseController
 			$id = $modele->creer($nom, $description === '' ? null : $description);
 		} catch (PDOException $exception) {
 			error_log('Création de catégorie impossible : ' . $exception->getMessage());
+			if ($isAjax) {
+				http_response_code(500);
+				echo json_encode(['error' => 'Impossible de créer cette catégorie. Ce nom est peut-être déjà utilisé.']);
+				exit;
+			}
 			flash('error', 'Impossible de créer cette catégorie. Ce nom est peut-être déjà utilisé.');
 			$this->app->redirect('/categories/nouvelle');
 			exit;
 		}
 
-		journaliser('creation', 'categories', $id, 'Création de la catégorie ' . $nom . '.');
+		if ($isAjax) {
+			echo json_encode([
+				'success' => true,
+				'message' => 'La catégorie a été créée.',
+				'id' => $id,
+				'redirect' => '/categories/' . $id,
+			]);
+		} else {
+			journaliser('creation', 'categories', $id, 'Création de la catégorie ' . $nom . '.');
 
-		flash('success', 'La catégorie a été créée.');
-		$this->app->redirect('/categories');
+			flash('success', 'La catégorie a été créée.');
+			$this->app->redirect('/categories');
+		}
 		exit;
 	}
 
@@ -120,7 +141,14 @@ class CategorieController extends BaseController
 		$modele = new Categorie($this->app->db());
 		$erreurs = $this->valider($modele, $nom, $description, $identifiant);
 
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
 		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
 			rediriger_avec_erreurs('/categories/' . $identifiant . '/modifier', $erreurs, [
 				'nom' => $nom,
 				'description' => $description,
@@ -135,20 +163,33 @@ class CategorieController extends BaseController
 			);
 		} catch (PDOException $exception) {
 			error_log('Mise à jour de catégorie impossible : ' . $exception->getMessage());
+			if ($isAjax) {
+				http_response_code(500);
+				echo json_encode(['error' => 'Impossible de mettre à jour cette catégorie. Ce nom est peut-être déjà utilisé.']);
+				exit;
+			}
 			flash('error', 'Impossible de mettre à jour cette catégorie. Ce nom est peut-être déjà utilisé.');
 			$this->app->redirect('/categories/' . $identifiant . '/modifier');
 			exit;
 		}
 
-		journaliser(
-			'modification',
-			'categories',
-			$identifiant,
-			'Mise à jour de la catégorie ' . $nom . '.'
-		);
+		if ($isAjax) {
+			echo json_encode([
+				'success' => true,
+				'message' => 'La catégorie a été mise à jour.',
+				'redirect' => '/categories/' . $identifiant,
+			]);
+		} else {
+			journaliser(
+				'modification',
+				'categories',
+				$identifiant,
+				'Mise à jour de la catégorie ' . $nom . '.'
+			);
 
-		flash('success', 'La catégorie a été mise à jour.');
-		$this->app->redirect('/categories');
+			flash('success', 'La catégorie a été mise à jour.');
+			$this->app->redirect('/categories');
+		}
 		exit;
 	}
 

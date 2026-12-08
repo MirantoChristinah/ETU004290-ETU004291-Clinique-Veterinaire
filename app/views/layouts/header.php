@@ -41,15 +41,15 @@ if (str_starts_with($workspacePath, '/clients')) {
 }
 
 $workspaceTopAction = null;
-if ($workspacePath === '/clients') {
+if ($workspacePath === '/clients' && in_array($role, ['utilisateur', 'gestionnaire'], true)) {
 	$workspaceTopAction = ['href' => '/clients/new', 'label' => 'Ajouter un client'];
-} elseif ($workspacePath === '/animaux') {
+} elseif ($workspacePath === '/animaux' && in_array($role, ['utilisateur', 'gestionnaire'], true)) {
 	$workspaceTopAction = ['href' => '/animaux/new', 'label' => 'Ajouter un animal'];
-} elseif ($workspacePath === '/commandes') {
+} elseif ($workspacePath === '/commandes' && in_array($role, ['utilisateur', 'gestionnaire'], true)) {
 	$workspaceTopAction = ['href' => '/commandes/new', 'label' => 'Nouvelle commande'];
-} elseif ($workspacePath === '/produits' && in_array($role, ['gestionnaire', 'administrateur'], true)) {
+} elseif ($workspacePath === '/produits' && $role === 'gestionnaire') {
 	$workspaceTopAction = ['href' => '/produits/nouveau', 'label' => 'Nouveau produit / service'];
-} elseif ($workspacePath === '/categories' && in_array($role, ['gestionnaire', 'administrateur'], true)) {
+} elseif ($workspacePath === '/categories' && $role === 'gestionnaire') {
 	$workspaceTopAction = ['href' => '/categories/nouvelle', 'label' => 'Nouvelle catégorie'];
 } elseif ($workspacePath === '/admin/comptes' && $role === 'administrateur') {
 	$workspaceTopAction = ['href' => '/admin/comptes/nouveau', 'label' => 'Ajouter un compte'];

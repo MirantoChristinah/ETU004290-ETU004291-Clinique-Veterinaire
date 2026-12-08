@@ -61,6 +61,16 @@ require __DIR__ . '/../layouts/header.php';
 			<button type="submit" class="btn btn-primary btn-block">Ouvrir ma session</button>
 		</form>
 
+		<div class="auth-credentials">
+			<h4>Identifiants de test</h4>
+			<ul>
+				<li><strong>Admin :</strong> admin@vetcare.test</li>
+				<li><strong>Gestionnaire :</strong> gestion@vetcare.test</li>
+				<li><strong>Utilisateur :</strong> utilisateur@vetcare.test</li>
+			</ul>
+			<p>Mot de passe : <strong>Admin1234!</strong> (pour tous les comptes de test)</p>
+		</div>
+
 		<p class="auth-security-note">Vos informations restent protégées et confidentielles.</p>
 	</section>
 	</div>

@@ -18,9 +18,9 @@ $router->post('/deconnexion', [AuthController::class, 'deconnecter'], false)
 	->addMiddleware(AuthMiddleware::class);
 
 // Mot de passe oublié
-$router->get('/mot-de-passe-oublie', [AuthController::class, 'oubliMotDePasse']);
+$router->get('/mot-de-passe-oublie', [AuthController::class, 'oublierMotDePasse']);
 $router->post('/mot-de-passe-oublie', [AuthController::class, 'oubliMotDePasse']);
 
 // Réinitialisation du mot de passe (jeton dans l'URL)
 $router->get('/reset-mot-de-passe/@jeton', [AuthController::class, 'resetMotDePasse']);
-$router->post('/reset-mot-de-passe/@jeton', [AuthController::class, 'resetMotDePasse']);
+$router->post('/reset-mot-de-passe/@jeton', [AuthController::class, 'appliquerResetMotDePasse']);

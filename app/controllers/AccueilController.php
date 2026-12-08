@@ -11,8 +11,13 @@ class AccueilController extends BaseController
 {
 	public function index(): void
 	{
-		if (utilisateur_connecte() !== null) {
-			$this->app->redirect('/dashboard');
+		$utilisateur = utilisateur_connecte();
+
+		if ($utilisateur !== null) {
+			$role = (string) ($utilisateur['role'] ?? '');
+			$this->app->redirect(
+				in_array($role, ['gestionnaire', 'administrateur'], true) ? '/dashboard' : '/clients'
+			);
 			return;
 		}
 

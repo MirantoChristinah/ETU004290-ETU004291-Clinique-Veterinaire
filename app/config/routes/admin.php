@@ -26,6 +26,7 @@ $router->group('/admin', function (Router $router): void {
 	$router->get('/comptes/@id:[0-9]+/modifier', [CompteController::class, 'modifier']);
 	$router->post('/comptes/@id:[0-9]+', [CompteController::class, 'mettreAJour']);
 	$router->post('/comptes/@id:[0-9]+/basculer', [CompteController::class, 'basculerActivation']);
+	$router->post('/comptes/@id:[0-9]+/supprimer', [CompteController::class, 'supprimer']);
 
 	// Gestion des rôles
 	$router->get('/roles', [RoleController::class, 'index']);

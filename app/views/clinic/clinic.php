@@ -4,6 +4,11 @@ $user = $user ?? (function_exists('utilisateur_connecte') ? (utilisateur_connect
 $role = (string) ($user['role'] ?? '');
 $isManager = in_array($role, ['gestionnaire', 'administrateur'], true);
 $isAdmin = $role === 'administrateur';
+// Droits métier issus de la matrice :
+// - utilisateur + gestionnaire peuvent créer/modifier clients, animaux, commandes ;
+// - seul le gestionnaire peut supprimer ces fiches.
+$canEditBusiness = in_array($role, ['utilisateur', 'gestionnaire'], true);
+$canDeleteBusiness = $role === 'gestionnaire';
 $workspaceUser = $user;
 $sectionActive = 'dashboard';
 if (strpos((string) $view, 'client') === 0) {
@@ -56,11 +61,11 @@ $pageDescription = [
 	'trash' => 'Restaurez ou supprimez définitivement les éléments archivés.',
 ][$view] ?? 'Gestion de la clinique vétérinaire.';
 $topAction = null;
-if ($view === 'clients') {
+if ($view === 'clients' && $canEditBusiness) {
 	$topAction = ['href' => '/clients/new', 'label' => 'Ajouter un client', 'style' => 'btn-secondary'];
-} elseif ($view === 'animals') {
+} elseif ($view === 'animals' && $canEditBusiness) {
 	$topAction = ['href' => '/animaux/new', 'label' => 'Ajouter un animal', 'style' => 'btn-secondary'];
-} elseif ($view === 'orders') {
+} elseif ($view === 'orders' && $canEditBusiness) {
 	$topAction = ['href' => '/commandes/new', 'label' => 'Nouvelle commande', 'style' => 'btn-primary'];
 } elseif ($view === 'client-form') {
 	$topAction = ['href' => '/clients', 'label' => 'Retour aux clients', 'style' => 'btn-secondary', 'icon' => '←'];

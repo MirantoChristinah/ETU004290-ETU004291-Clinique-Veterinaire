@@ -32,18 +32,20 @@ require __DIR__ . '/../layouts/header.php';
 		</div>
 	</div>
 
-	<div class="actions">
-		<a class="btn btn-primary" href="/categories/<?= (int) $categorie['id'] ?>/modifier">Modifier</a>
-		<form
-			method="post"
-			action="/categories/<?= (int) $categorie['id'] ?>/supprimer"
-			class="inline-form"
-			data-confirm="Supprimer définitivement la catégorie « <?= e($categorie['nom']) ?> » ?<?= (int) $totalProduits > 0 ? ' Les ' . (int) $totalProduits . ' produit(s) associé(s) deviendront sans catégorie.' : '' ?>"
-		>
-			<?= csrf_field() ?>
-			<button type="submit" class="btn btn-danger">Supprimer définitivement</button>
-		</form>
-	</div>
+	<?php if ($role === 'gestionnaire'): ?>
+		<div class="actions">
+			<a class="btn btn-primary" href="/categories/<?= (int) $categorie['id'] ?>/modifier">Modifier</a>
+			<form
+				method="post"
+				action="/categories/<?= (int) $categorie['id'] ?>/supprimer"
+				class="inline-form"
+				data-confirm="Supprimer définitivement la catégorie « <?= e($categorie['nom']) ?> » ?<?= (int) $totalProduits > 0 ? ' Les ' . (int) $totalProduits . ' produit(s) associé(s) deviendront sans catégorie.' : '' ?>"
+			>
+				<?= csrf_field() ?>
+				<button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+			</form>
+		</div>
+	<?php endif; ?>
 </section>
 
 <section class="panel" aria-labelledby="titre-produits-categorie">
@@ -60,7 +62,9 @@ require __DIR__ . '/../layouts/header.php';
 	<?php if ($produits === []): ?>
 		<div class="empty-state">
 			<p>Aucun produit ou service n’est associé à cette catégorie.</p>
-			<a class="btn btn-primary" href="/produits/nouveau">Ajouter un produit ou service</a>
+			<?php if ($role === 'gestionnaire'): ?>
+				<a class="btn btn-primary" href="/produits/nouveau">Ajouter un produit ou service</a>
+			<?php endif; ?>
 		</div>
 	<?php else: ?>
 		<div class="table-wrapper">
@@ -103,7 +107,9 @@ require __DIR__ . '/../layouts/header.php';
 							</td>
 							<td class="table-actions">
 								<a class="btn btn-secondary btn-small" href="/produits/<?= (int) $produit['id'] ?>">Détail</a>
-								<a class="btn btn-secondary btn-small" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
+								<?php if ($role === 'gestionnaire'): ?>
+									<a class="btn btn-secondary btn-small" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
+								<?php endif; ?>
 							</td>
 						</tr>
 					<?php endforeach; ?>

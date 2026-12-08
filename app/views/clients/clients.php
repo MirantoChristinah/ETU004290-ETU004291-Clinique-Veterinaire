@@ -20,7 +20,7 @@
 			<tr>
 				<td><?= $e($client['nom']) ?></td><td><?= $e($client['prenom']) ?></td>
 				<td><?= $e($client['email'] ?: '—') ?></td><td><?= $e($client['date_creation']) ?></td>
-				<td class="actions"><a href="/clients/<?= $e($client['id']) ?>">Détail</a><a href="/clients/<?= $e($client['id']) ?>/modifier">Modifier</a></td>
+				<td class="actions"><a href="/clients/<?= $e($client['id']) ?>">Détail</a><?php if ($canEditBusiness): ?><a href="/clients/<?= $e($client['id']) ?>/modifier">Modifier</a><?php endif; ?></td>
 			</tr>
 		<?php endforeach; ?></tbody>
 	</table></div>

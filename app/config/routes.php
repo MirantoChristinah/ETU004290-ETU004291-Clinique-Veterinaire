@@ -15,9 +15,10 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// La racine ouvre l'accueil public ou le tableau de bord connecté.
+// La racine renvoie toujours vers la page de connexion.
+// Une fois connecté, /connexion redirige vers l'espace correspondant au rôle.
 $router->get('/', function () use ($app): void {
-	$app->redirect('/accueil');
+	$app->redirect('/connexion');
 });
 
 $router->group('', function (Router $router) use ($app): void {
@@ -67,10 +68,18 @@ $router->get('/dasboard', function () use ($app): void {
 	$app->redirect('/dashboard');
 });
 
+// Tableau de bord : indicateurs et graphique réservés aux gestionnaires et
+// administrateurs (un utilisateur standard n'y a pas accès).
+$router->group('', function (Router $router): void {
+	$router->get('/dashboard', [AccueilController::class, 'dashboard']);
+}, [
+	SecurityHeadersMiddleware::class,
+	AuthMiddleware::class,
+	new RoleMiddleware($app, ['gestionnaire', 'administrateur']),
+]);
+
 // Routes protégées (accès réservé aux utilisateurs connectés).
 $router->group('', function (Router $router) use ($app): void {
-	$router->get('/dashboard', [AccueilController::class, 'dashboard']);
-
 	$router->get('/clients', fn() => (new ClinicController($app))->clients());
 	$router->get('/clients/new', fn() => (new ClinicController($app))->clientForm());
 	$router->post('/clients', fn() => (new ClinicController($app))->saveClient());

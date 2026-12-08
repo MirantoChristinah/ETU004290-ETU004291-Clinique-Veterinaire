@@ -59,7 +59,7 @@ class ApiExampleController
 				'id' => (int) $compte['id'],
 				'nom_complet' => $compte['nom_complet'],
 				'email' => $compte['email'],
-				'role' => $compte['role_nom'],
+				'role' => $compte['role'],
 				'est_actif' => (int) $compte['est_actif'],
 			];
 		}, $comptes);
@@ -84,7 +84,7 @@ class ApiExampleController
 			'id' => (int) $compte['id'],
 			'nom_complet' => $compte['nom_complet'],
 			'email' => $compte['email'],
-			'role' => $compte['role_nom'],
+			'role' => $compte['role'],
 			'est_actif' => (int) $compte['est_actif'],
 		]);
 	}

@@ -191,7 +191,7 @@ class CompteController extends BaseController
 			}
 		}
 
-		$etaitAdminActif = $compte['role_nom'] === 'administrateur'
+		$etaitAdminActif = $compte['role'] === 'administrateur'
 			&& (int) $compte['est_actif'] === 1;
 		$seraAdminActif = $roleNouveau !== null
 			&& $roleNouveau['nom'] === 'administrateur'
@@ -271,7 +271,7 @@ class CompteController extends BaseController
 
 		if (
 			$estActif === 1
-			&& $compte['role_nom'] === 'administrateur'
+			&& $compte['role'] === 'administrateur'
 		) {
 			$modeleVerification = new UtilisateurModel($this->app->db());
 
@@ -308,6 +308,54 @@ class CompteController extends BaseController
 		);
 
 		flash('success', $nouvelEtat === 1 ? 'Le compte a été activé.' : 'Le compte a été désactivé.');
+		$this->app->redirect('/admin/comptes');
+		exit;
+	}
+
+	public function supprimer(string $id): void
+	{
+		$compte = $this->chargerCompte($id);
+		$identifiant = (int) $compte['id'];
+
+		verifier_csrf('/admin/comptes');
+
+		$moi = utilisateur_connecte();
+
+		if ($moi !== null && $identifiant === (int) $moi['id']) {
+			flash('error', 'Vous ne pouvez pas supprimer votre propre compte.');
+			$this->app->redirect('/admin/comptes');
+			exit;
+		}
+
+		if ((int) $compte['est_actif'] === 1 && $compte['role'] === 'administrateur') {
+			$modeleVerification = new UtilisateurModel($this->app->db());
+
+			if ($modeleVerification->compterAdministrateursActifs($identifiant) === 0) {
+				flash('error', 'Impossible : il doit rester au moins un administrateur actif.');
+				$this->app->redirect('/admin/comptes');
+				exit;
+			}
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+
+		try {
+			$modele->supprimer($identifiant);
+		} catch (PDOException $exception) {
+			error_log('Suppression de compte impossible : ' . $exception->getMessage());
+			flash('error', 'Impossible de supprimer ce compte : des données liées doivent être conservées. Désactivez-le plutôt.');
+			$this->app->redirect('/admin/comptes');
+			exit;
+		}
+
+		journaliser(
+			'suppression',
+			'utilisateurs',
+			$identifiant,
+			'Suppression définitive du compte ' . $compte['email'] . '.'
+		);
+
+		flash('success', 'Le compte a été supprimé.');
 		$this->app->redirect('/admin/comptes');
 		exit;
 	}

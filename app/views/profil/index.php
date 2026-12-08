@@ -50,7 +50,7 @@ $roleAdmin = $role === 'administrateur';
 				<span class="profile-avatar" aria-hidden="true"><?= e($initiales !== '' ? $initiales : 'VC') ?></span>
 				<div class="profile-summary-name">
 					<h2><?= e($nomComplet) ?></h2>
-					<p><?= e((string) $compte['email']) ?> <span class="badge badge-success"><?= e(libelle_role((string) $compte['role_nom'])) ?></span></p>
+					<p><?= e((string) $compte['email']) ?> <span class="badge badge-success"><?= e(libelle_role((string) $compte['role'])) ?></span></p>
 				</div>
 				<p class="profile-since">Compte actif depuis le <?= e(formater_date((string) $compte['date_creation'])) ?></p>
 			</section>
@@ -62,7 +62,7 @@ $roleAdmin = $role === 'administrateur';
 						<p>Modifiez votre nom complet et votre adresse e-mail.</p>
 					</div>
 
-					<form method="post" action="/profil" novalidate>
+					<form method="post" action="/profil" novalidate data-ajax="true">
 						<?= csrf_field() ?>
 						<div class="field">
 							<label for="nom_complet">Nom complet</label>

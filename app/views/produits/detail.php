@@ -66,19 +66,23 @@ require __DIR__ . '/../layouts/header.php';
 	</div>
 
 	<div class="actions">
-		<a class="btn btn-primary" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
+		<?php if ($role === 'gestionnaire'): ?>
+			<a class="btn btn-primary" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
+		<?php endif; ?>
 		<?php if ((int) $produit['est_actif'] === 1): ?>
 			<a class="btn btn-secondary" href="/produit/<?= (int) $produit['id'] ?>">Voir la fiche publique</a>
 		<?php endif; ?>
-		<form
-			method="post"
-			action="/produits/<?= (int) $produit['id'] ?>/supprimer"
-			class="inline-form"
-			data-confirm="Placer « <?= e($produit['nom']) ?> » dans la corbeille ?"
-		>
-			<?= csrf_field() ?>
-			<button type="submit" class="btn btn-danger">Supprimer</button>
-		</form>
+		<?php if ($role === 'gestionnaire'): ?>
+			<form
+				method="post"
+				action="/produits/<?= (int) $produit['id'] ?>/supprimer"
+				class="inline-form"
+				data-confirm="Placer « <?= e($produit['nom']) ?> » dans la corbeille ?"
+			>
+				<?= csrf_field() ?>
+				<button type="submit" class="btn btn-danger">Supprimer</button>
+			</form>
+		<?php endif; ?>
 	</div>
 </section>
 

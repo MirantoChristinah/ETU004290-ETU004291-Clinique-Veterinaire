@@ -140,13 +140,16 @@ php bin/creer-admin.php --email=compte@example.test --nom="Compte" --promouvoir
 
 ## Droits
 
-- **Visiteur** : inscription, connexion.
-- **Utilisateur** : consultation, création et modification des clients et
-  animaux ; création et consultation des commandes ; consultation des produits.
-- **Gestionnaire** : droits de l'utilisateur + produits, catégories,
-  suppressions, statut des commandes, tableau de bord, corbeille.
-- **Administrateur** : droits du gestionnaire + comptes, rôles, journal des
-  actions.
+- **Visiteur** : inscription, connexion, réinitialisation du mot de passe.
+- **Utilisateur** : consultation des clients, produits et commandes ; création
+  et modification des clients, animaux et commandes ; profil et mot de passe.
+- **Gestionnaire** : droits de l'utilisateur + tableau de bord, création /
+  modification / suppression des produits et catégories, suppression des
+  clients et commandes, historique et corbeille.
+- **Administrateur** : tableau de bord, consultation en lecture seule des
+  clients, produits et commandes, gestion des comptes (création, désactivation,
+  suppression) et des rôles, journal d'audit. Il ne crée, ne modifie et ne
+  supprime aucune donnée métier.
 
 Les droits sont vérifiés côté serveur par `AuthMiddleware` et `RoleMiddleware`.
 Les modules clients, animaux, produits, commandes, tableau de bord et corbeille

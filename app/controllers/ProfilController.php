@@ -58,7 +58,14 @@ class ProfilController extends BaseController
 			}
 		}
 
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
 		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
 			rediriger_avec_erreurs('/profil', $erreurs, [
 				'nom_complet' => $nomComplet,
 				'email' => $email,
@@ -69,6 +76,11 @@ class ProfilController extends BaseController
 			$modele->mettreAJourProfil($identifiant, $nomComplet, $email);
 		} catch (PDOException $exception) {
 			error_log('Mise à jour du profil impossible : ' . $exception->getMessage());
+			if ($isAjax) {
+				http_response_code(500);
+				echo json_encode(['error' => 'Impossible de mettre à jour le profil. L’adresse e-mail est peut-être déjà utilisée.']);
+				exit;
+			}
 			flash('error', 'Impossible de mettre à jour le profil. L’adresse e-mail est peut-être déjà utilisée.');
 			$this->app->redirect('/profil');
 			exit;
@@ -83,8 +95,16 @@ class ProfilController extends BaseController
 
 		$this->rafraichirSession($modele, $identifiant);
 
-		flash('success', 'Vos informations ont été mises à jour.');
-		$this->app->redirect('/profil');
+		if ($isAjax) {
+			echo json_encode([
+				'success' => true,
+				'message' => 'Vos informations ont été mises à jour.',
+				'redirect' => '/profil',
+			]);
+		} else {
+			flash('success', 'Vos informations ont été mises à jour.');
+			$this->app->redirect('/profil');
+		}
 		exit;
 	}
 
@@ -114,7 +134,14 @@ class ProfilController extends BaseController
 			$erreurs['confirmation'] = 'La confirmation ne correspond pas au nouveau mot de passe.';
 		}
 
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
 		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
 			rediriger_avec_erreurs('/profil', $erreurs);
 		}
 
@@ -127,6 +154,11 @@ class ProfilController extends BaseController
 			);
 		} catch (PDOException $exception) {
 			error_log('Changement de mot de passe impossible : ' . $exception->getMessage());
+			if ($isAjax) {
+				http_response_code(500);
+				echo json_encode(['error' => 'Impossible de changer le mot de passe pour le moment.']);
+				exit;
+			}
 			flash('error', 'Impossible de changer le mot de passe pour le moment.');
 			$this->app->redirect('/profil');
 			exit;
@@ -142,8 +174,16 @@ class ProfilController extends BaseController
 		session_regenerate_id(true);
 		$this->rafraichirSession($modele, $identifiant);
 
-		flash('success', 'Votre mot de passe a été modifié.');
-		$this->app->redirect('/profil');
+		if ($isAjax) {
+			echo json_encode([
+				'success' => true,
+				'message' => 'Votre mot de passe a été modifié.',
+				'redirect' => '/profil',
+			]);
+		} else {
+			flash('success', 'Votre mot de passe a été modifié.');
+			$this->app->redirect('/profil');
+		}
 		exit;
 	}
 

@@ -1,8 +1,8 @@
 <p class="breadcrumb"><a href="/animaux">Animaux</a> / Fiche</p>
 <div class="clinic-record-actions">
 <p>Propriétaire : <a href="/clients/<?= $e($animal['client_id']) ?>"><?= $e($animal['client_prenom'] . ' ' . $animal['client_nom']) ?></a></p>
-<div class="actions"><a class="button" href="/animaux/<?= $e($animal['id']) ?>/modifier">Modifier</a>
-<?php if ($isManager): ?>
+<div class="actions"><?php if ($canEditBusiness): ?><a class="button" href="/animaux/<?= $e($animal['id']) ?>/modifier">Modifier</a><?php endif; ?>
+<?php if ($canDeleteBusiness): ?>
 <form method="post" action="/animaux/<?= $e($animal['id']) ?>/supprimer" data-confirm="Déplacer cet animal dans la corbeille ?"><input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><button class="button button-danger" type="submit">Supprimer</button></form>
 <?php endif; ?>
 </div>

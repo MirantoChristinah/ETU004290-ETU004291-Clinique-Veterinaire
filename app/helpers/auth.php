@@ -41,7 +41,7 @@ function a_role(string ...$roles): bool
 }
 
 /**
- * Construit les données de session à partir d'une ligne utilisateur (avec role_nom).
+ * Construit les données de session à partir d'une ligne utilisateur (avec role).
  *
  * @param array<string, mixed> $ligne
  * @return array{id: int, nom_complet: string, email: string, role_id: int, role: string, est_actif: int}
@@ -53,7 +53,7 @@ function session_utilisateur_depuis_ligne(array $ligne): array
 		'nom_complet' => (string) $ligne['nom_complet'],
 		'email' => (string) $ligne['email'],
 		'role_id' => (int) $ligne['role_id'],
-		'role' => (string) ($ligne['role_nom'] ?? $ligne['role'] ?? ''),
+		'role' => (string) ($ligne['role'] ?? $ligne['role'] ?? ''),
 		'est_actif' => (int) ($ligne['est_actif'] ?? 0),
 	];
 }

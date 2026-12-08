@@ -13,13 +13,17 @@ require __DIR__ . '/../layouts/header.php';
 			catégorie.
 		</p>
 	</div>
-	<a class="btn btn-primary" href="/categories/nouvelle">Nouvelle catégorie</a>
+	<?php if ($role === 'gestionnaire'): ?>
+		<a class="btn btn-primary" href="/categories/nouvelle">Nouvelle catégorie</a>
+	<?php endif; ?>
 </div>
 
 <?php if ($categories === []): ?>
 	<div class="empty-state">
 		<p>Aucune catégorie n’est enregistrée pour le moment.</p>
-		<a class="btn btn-primary" href="/categories/nouvelle">Créer la première catégorie</a>
+		<?php if ($role === 'gestionnaire'): ?>
+			<a class="btn btn-primary" href="/categories/nouvelle">Créer la première catégorie</a>
+		<?php endif; ?>
 	</div>
 <?php else: ?>
 	<div class="table-wrapper">
@@ -58,18 +62,20 @@ require __DIR__ . '/../layouts/header.php';
 							<a class="btn btn-secondary btn-small" href="/categories/<?= (int) $categorie['id'] ?>">
 								Détail
 							</a>
-							<a class="btn btn-secondary btn-small" href="/categories/<?= (int) $categorie['id'] ?>/modifier">
-								Modifier
-							</a>
-							<form
-								method="post"
-								action="/categories/<?= (int) $categorie['id'] ?>/supprimer"
-								class="inline-form"
-								data-confirm="Supprimer définitivement la catégorie « <?= e($categorie['nom']) ?> » ?<?= (int) $categorie['nb_produits'] > 0 ? ' Les ' . (int) $categorie['nb_produits'] . ' produit(s) associé(s) deviendront sans catégorie.' : '' ?>"
-							>
-								<?= csrf_field() ?>
-								<button type="submit" class="btn btn-danger btn-small">Supprimer</button>
-							</form>
+							<?php if ($role === 'gestionnaire'): ?>
+								<a class="btn btn-secondary btn-small" href="/categories/<?= (int) $categorie['id'] ?>/modifier">
+									Modifier
+								</a>
+								<form
+									method="post"
+									action="/categories/<?= (int) $categorie['id'] ?>/supprimer"
+									class="inline-form"
+									data-confirm="Supprimer définitivement la catégorie « <?= e($categorie['nom']) ?> » ?<?= (int) $categorie['nb_produits'] > 0 ? ' Les ' . (int) $categorie['nb_produits'] . ' produit(s) associé(s) deviendront sans catégorie.' : '' ?>"
+								>
+									<?= csrf_field() ?>
+									<button type="submit" class="btn btn-danger btn-small">Supprimer</button>
+								</form>
+							<?php endif; ?>
 						</td>
 					</tr>
 				<?php endforeach; ?>

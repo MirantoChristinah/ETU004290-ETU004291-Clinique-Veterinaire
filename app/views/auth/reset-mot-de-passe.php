@@ -22,14 +22,10 @@ require __DIR__ . '/../layouts/header.php';
 	</div>
 <?php endif; ?>
 
-<input type="hidden" name="jeton" value="<?= e($jeton) ?>">
-<input type="hidden" name="email" value="<?= e($email) ?>">
-<input type="hidden" name="utilisateur_id" value="<?= (int) ($utilisateur_id ?? 0) ?>">
-<input type="hidden" name="jeton_id" value="<?= (int) ($jeton_id ?? 0) ?>">
-
 <section class="panel">
-	<form method="post" action="/reset-mot-de-passe/<?= $jeton ?>" novalidate>
+	<form method="post" action="/reset-mot-de-passe/<?= e($jeton) ?>" novalidate data-ajax="true">
 		<?= csrf_field() ?>
+		<input type="hidden" name="jeton" value="<?= e($jeton) ?>">
 
 		<div class="field">
 			<label for="nouveau_mot_de_passe">Nouveau mot de passe</label>

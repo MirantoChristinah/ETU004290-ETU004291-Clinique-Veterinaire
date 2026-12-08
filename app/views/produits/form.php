@@ -32,7 +32,7 @@ $action = $estEdition ? '/produits/' . (int) $produit['id'] : '/produits';
 <?php endif; ?>
 
 <section class="panel">
-	<form method="post" action="<?= e($action) ?>" novalidate data-produit-form>
+	<form method="post" action="<?= e($action) ?>" novalidate data-ajax="true" data-produit-form>
 		<?= csrf_field() ?>
 
 		<div class="form-grid">
