@@ -17,12 +17,22 @@
 				<input id="nom" name="nom" required maxlength="100" placeholder="Ex. Bobby" value="<?= $e($animal['nom']) ?>">
 			</div>
 			<div class="clinic-field">
-				<label for="espece">Espèce <span aria-hidden="true">*</span></label>
-				<input id="espece" name="espece" required maxlength="100" placeholder="Ex. Chien" value="<?= $e($animal['espece']) ?>">
+				<label for="id_espece">Espèce <span aria-hidden="true">*</span></label>
+				<select id="id_espece" name="id_espece" required data-espece-select>
+					<option value="">Choisir une espèce</option>
+					<?php foreach ($especes as $espece): ?>
+						<option value="<?= $e($espece['id_espece']) ?>" <?= (string) $animal['id_espece'] === (string) $espece['id_espece'] ? 'selected' : '' ?>><?= $e($espece['nom']) ?></option>
+					<?php endforeach; ?>
+				</select>
 			</div>
 			<div class="clinic-field">
-				<label for="race">Race</label>
-				<input id="race" name="race" maxlength="100" placeholder="Ex. Berger malinois" value="<?= $e($animal['race']) ?>">
+				<label for="id_race">Race</label>
+				<select id="id_race" name="id_race" data-race-select>
+					<option value="">Non renseignée</option>
+					<?php foreach ($races as $race): ?>
+						<option value="<?= $e($race['id_race']) ?>" data-espece="<?= $e($race['id_espece']) ?>" <?= (string) $animal['id_race'] === (string) $race['id_race'] ? 'selected' : '' ?>><?= $e($race['nom']) ?></option>
+					<?php endforeach; ?>
+				</select>
 			</div>
 			<div class="clinic-field">
 				<label for="sexe">Sexe</label>

@@ -34,13 +34,56 @@ INSERT INTO clients (id, prenom, nom, telephone, email, adresse, date_suppressio
 	(3, 'Mialy',  'Rabe',       '032 11 222 33', 'mialy.rabe@example.com',    'Analakely, Antananarivo',    NULL,                 datetime('now','-9 days'),  datetime('now','-9 days')),
 	(4, 'Tiana',  'Randria',    '034 55 666 77', 'tiana.randria@example.com', 'Ambohijatovo, Antananarivo', datetime('now','-1 day'), datetime('now','-8 days'),  datetime('now','-1 day'));
 
+-- Espèces et races (tables de référence pour les listes déroulantes)
+INSERT INTO espece (id_espece, nom) VALUES
+	(1, 'Chien'),
+	(2, 'Chat'),
+	(3, 'Oiseau'),
+	(4, 'Lapin'),
+	(5, 'Rongeur'),
+	(6, 'Reptile');
+
+INSERT INTO race (id_race, id_espece, nom) VALUES
+	(1,  1, 'Labrador'),
+	(2,  2, 'Européen'),
+	(3,  1, 'Berger allemand'),
+	(4,  2, 'Persan'),
+	(5,  3, 'Perruche'),
+	(6,  1, 'Berger malinois'),
+	(7,  1, 'Golden retriever'),
+	(8,  1, 'Beagle'),
+	(9,  1, 'Caniche'),
+	(10, 1, 'Yorkshire'),
+	(11, 1, 'Husky'),
+	(12, 1, 'Rottweiler'),
+	(13, 1, 'Croisé'),
+	(14, 2, 'Siamois'),
+	(15, 2, 'Maine coon'),
+	(16, 2, 'Bengal'),
+	(17, 2, 'Chartreux'),
+	(18, 2, 'Sacré de Birmanie'),
+	(19, 2, 'Croisé'),
+	(20, 3, 'Canari'),
+	(21, 3, 'Perroquet'),
+	(22, 3, 'Cockatiel'),
+	(23, 4, 'Lapin nain'),
+	(24, 4, 'Bélier'),
+	(25, 4, 'Angora'),
+	(26, 5, 'Hamster'),
+	(27, 5, 'Cobaye'),
+	(28, 5, 'Souris'),
+	(29, 5, 'Rat'),
+	(30, 6, 'Tortue'),
+	(31, 6, 'Gecko'),
+	(32, 6, 'Serpent');
+
 -- Animaux
-INSERT INTO animaux (id, client_id, nom, espece, race, date_naissance, sexe, poids_kg, notes, date_suppression, date_creation, date_modification) VALUES
-	(1, 1, 'Fido',   'Chien', 'Labrador',       '2021-03-10', 'male',    24.5, 'Très sociable.',               NULL,                 datetime('now','-14 days'), datetime('now','-14 days')),
-	(2, 1, 'Mimi',   'Chat',  'Européen',       '2022-07-01', 'femelle',  4.2, 'Sensibles aux puces.',          NULL,                 datetime('now','-14 days'), datetime('now','-14 days')),
-	(3, 2, 'Rex',    'Chien', 'Berger allemand','2020-11-20', 'male',    31.0, 'Contrôle annuel.',              NULL,                 datetime('now','-11 days'), datetime('now','-11 days')),
-	(4, 3, 'Nala',   'Chat',  'Persan',         '2023-02-14', 'femelle',  3.6, NULL,                            NULL,                 datetime('now','-8 days'),  datetime('now','-8 days')),
-	(5, 3, 'Kiki',   'Oiseau','Perruche',       '2024-01-05', 'inconnu',  0.1, 'Ancien patient (supprimé).',    datetime('now','-2 days'), datetime('now','-7 days'),  datetime('now','-2 days'));
+INSERT INTO animaux (id, client_id, nom, id_espece, id_race, date_naissance, sexe, poids_kg, notes, date_suppression, date_creation, date_modification) VALUES
+	(1, 1, 'Fido', 1, 1, '2021-03-10', 'male',    24.5, 'Très sociable.',            NULL,                      datetime('now','-14 days'), datetime('now','-14 days')),
+	(2, 1, 'Mimi', 2, 2, '2022-07-01', 'femelle',  4.2, 'Sensibles aux puces.',      NULL,                      datetime('now','-14 days'), datetime('now','-14 days')),
+	(3, 2, 'Rex',  1, 3, '2020-11-20', 'male',    31.0, 'Contrôle annuel.',          NULL,                      datetime('now','-11 days'), datetime('now','-11 days')),
+	(4, 3, 'Nala', 2, 4, '2023-02-14', 'femelle',  3.6, NULL,                        NULL,                      datetime('now','-8 days'),  datetime('now','-8 days')),
+	(5, 3, 'Kiki', 3, 5, '2024-01-05', 'inconnu',  0.1, 'Ancien patient (supprimé).',datetime('now','-2 days'), datetime('now','-7 days'),  datetime('now','-2 days'));
 
 -- Commandes
 INSERT INTO commandes (id, client_id, animal_id, utilisateur_id, date_commande, statut, montant_total, notes, date_suppression, date_creation, date_modification) VALUES

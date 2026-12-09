@@ -58,8 +58,11 @@ class ClientModel
 		}
 
 		$animals = $this->db->prepare(
-			'SELECT id, nom, espece, race FROM animaux
-			WHERE client_id = :id AND date_suppression IS NULL ORDER BY nom'
+			'SELECT a.id, a.nom, e.nom AS espece, r.nom AS race
+			FROM animaux a
+			JOIN espece e ON e.id_espece = a.id_espece
+			LEFT JOIN race r ON r.id_race = a.id_race
+			WHERE a.client_id = :id AND a.date_suppression IS NULL ORDER BY a.nom'
 		);
 		$animals->execute(['id' => $id]);
 		$client['animaux'] = $animals->fetchAll(PDO::FETCH_ASSOC);

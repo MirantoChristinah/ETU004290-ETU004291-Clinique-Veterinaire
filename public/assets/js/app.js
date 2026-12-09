@@ -5,6 +5,23 @@
  */
 
 document.addEventListener('DOMContentLoaded', function () {
+	// Afficher / masquer un mot de passe avec une case à cocher.
+	document.querySelectorAll('[data-password-toggle]').forEach(function (toggle) {
+		var target = document.getElementById(toggle.getAttribute('data-password-toggle'));
+		if (!target) {
+			return;
+		}
+
+		var label = toggle.parentElement.querySelector('[data-password-toggle-label]');
+
+		toggle.addEventListener('change', function () {
+			target.type = toggle.checked ? 'text' : 'password';
+			if (label) {
+				label.textContent = toggle.checked ? 'Masquer' : 'Afficher';
+			}
+		});
+	});
+
 	// Confirmation demandée par un formulaire (suppressions, désactivations…).
 	// On l'intercepte en phase de capture pour pouvoir annuler la soumission
 	// avant le gestionnaire AJAX.

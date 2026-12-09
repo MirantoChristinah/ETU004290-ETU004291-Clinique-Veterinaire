@@ -152,6 +152,23 @@ $nonceCsp = class_exists(\Flight::class) ? (string) \Flight::get('csp_nonce') : 
 			clientSelect.addEventListener('change', filterAnimals);
 			filterAnimals();
 		}
+		const especeSelect = document.querySelector('[data-espece-select]');
+		const raceSelect = document.querySelector('[data-race-select]');
+		if (especeSelect && raceSelect) {
+			const filterRaces = () => {
+				let selectedRaceStillVisible = false;
+				for (const option of raceSelect.options) {
+					if (option.value === '') continue;
+					const matches = especeSelect.value !== '' && option.dataset.espece === especeSelect.value;
+					option.hidden = !matches;
+					option.disabled = !matches;
+					if (matches && option.selected) selectedRaceStillVisible = true;
+				}
+				if (!selectedRaceStillVisible && raceSelect.value !== '') raceSelect.value = '';
+			};
+			especeSelect.addEventListener('change', filterRaces);
+			filterRaces();
+		}
 		const addLine = document.querySelector('[data-add-order-line]');
 		const lineTemplate = document.querySelector('#order-line-template');
 		if (addLine && lineTemplate) {

@@ -138,7 +138,7 @@ class ClinicController
 		$this->requireBusinessEditor();
 
 		$animal = $id === null ? [
-			'client_id' => '', 'nom' => '', 'espece' => '', 'race' => '',
+			'client_id' => '', 'nom' => '', 'id_espece' => '', 'id_race' => '',
 			'date_naissance' => '', 'sexe' => 'inconnu', 'poids_kg' => '', 'notes' => '',
 		] : $this->animals->find($this->id($id));
 		if (!$animal) {
@@ -147,6 +147,8 @@ class ClinicController
 		$this->render('animal-form', [
 			'animal' => $animal,
 			'clients' => $this->animals->activeClients(),
+			'especes' => $this->animals->especes(),
+			'races' => $this->animals->races(),
 			'errors' => [],
 		]);
 	}
@@ -162,7 +164,13 @@ class ClinicController
 		}
 		$errors = $this->validateAnimal($data);
 		if ($errors) {
-			$this->render('animal-form', ['animal' => $data, 'clients' => $this->animals->activeClients(), 'errors' => $errors]);
+			$this->render('animal-form', [
+				'animal' => $data,
+				'clients' => $this->animals->activeClients(),
+				'especes' => $this->animals->especes(),
+				'races' => $this->animals->races(),
+				'errors' => $errors,
+			]);
 			return;
 		}
 		$animalId = $this->animals->save($data, $recordId);
@@ -447,8 +455,8 @@ class ClinicController
 		return [
 			'client_id' => trim((string) ($_POST['client_id'] ?? '')),
 			'nom' => trim((string) ($_POST['nom'] ?? '')),
-			'espece' => trim((string) ($_POST['espece'] ?? '')),
-			'race' => trim((string) ($_POST['race'] ?? '')),
+			'id_espece' => trim((string) ($_POST['id_espece'] ?? '')),
+			'id_race' => trim((string) ($_POST['id_race'] ?? '')),
 			'date_naissance' => trim((string) ($_POST['date_naissance'] ?? '')),
 			'sexe' => (string) ($_POST['sexe'] ?? 'inconnu'),
 			'poids_kg' => trim((string) ($_POST['poids_kg'] ?? '')),
@@ -465,9 +473,22 @@ class ClinicController
 		if ($data['nom'] === '' || $this->textLength($data['nom']) > 100) {
 			$errors['nom'] = 'Le nom est obligatoire (100 caractères maximum).';
 		}
-		if ($data['espece'] === '' || $this->textLength($data['espece']) > 100) {
-			$errors['espece'] = 'L’espèce est obligatoire (100 caractères maximum).';
+
+		$especeId = filter_var($data['id_espece'], FILTER_VALIDATE_INT);
+		if ($especeId === false || $especeId < 1 || !$this->animals->especeExists((int) $especeId)) {
+			$errors['id_espece'] = 'Sélectionnez une espèce valide.';
+			$especeId = false;
 		}
+
+		if ($data['id_race'] !== '') {
+			$raceId = filter_var($data['id_race'], FILTER_VALIDATE_INT);
+			if ($raceId === false || $raceId < 1) {
+				$errors['id_race'] = 'Sélectionnez une race valide.';
+			} elseif ($especeId !== false && !$this->animals->raceBelongsToEspece((int) $raceId, (int) $especeId)) {
+				$errors['id_race'] = 'La race sélectionnée ne correspond pas à l’espèce.';
+			}
+		}
+
 		if (!in_array($data['sexe'], ['male', 'femelle', 'inconnu'], true)) {
 			$errors['sexe'] = 'Sélectionnez une valeur valide.';
 		}

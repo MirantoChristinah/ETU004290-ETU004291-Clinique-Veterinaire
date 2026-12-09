@@ -82,34 +82,29 @@ $erreurs = $erreurs ?? [];
 
 			<div class="field">
 				<label for="mot_de_passe">Mot de passe</label>
-				<input
-					type="password"
-					id="mot_de_passe"
-					name="mot_de_passe"
-					autocomplete="new-password"
-					minlength="8"
-					required
-					aria-describedby="aide-mot-de-passe erreur-mot-de-passe"
-				>
+				<div class="password-input">
+					<input
+						type="password"
+						id="mot_de_passe"
+						name="mot_de_passe"
+						autocomplete="new-password"
+						minlength="8"
+						required
+						aria-describedby="aide-mot-de-passe erreur-mot-de-passe"
+					>
+					<label class="password-toggle" for="afficher_mot_de_passe_inscription">
+						<input
+							type="checkbox"
+							id="afficher_mot_de_passe_inscription"
+							data-password-toggle="mot_de_passe"
+							aria-controls="mot_de_passe"
+						>
+						<span data-password-toggle-label>Afficher</span>
+					</label>
+				</div>
 				<p class="field-help" id="aide-mot-de-passe">8 caractères minimum.</p>
 				<?php if (isset($erreurs['mot_de_passe'])): ?>
 					<p class="field-error" id="erreur-mot-de-passe"><?= e($erreurs['mot_de_passe']) ?></p>
-				<?php endif; ?>
-			</div>
-
-			<div class="field">
-				<label for="confirmation">Confirmer le mot de passe</label>
-				<input
-					type="password"
-					id="confirmation"
-					name="confirmation"
-					autocomplete="new-password"
-					minlength="8"
-					required
-					aria-describedby="erreur-confirmation"
-				>
-				<?php if (isset($erreurs['confirmation'])): ?>
-					<p class="field-error" id="erreur-confirmation"><?= e($erreurs['confirmation']) ?></p>
 				<?php endif; ?>
 			</div>
 

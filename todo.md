@@ -62,3 +62,20 @@
 - [ ] **Ensemble** : Compléter le README et noter les points non résolus
 - [ ] **Ensemble** : Répéter la démonstration (inscription, client et commande, filtre, action interdite, suppression, tableau de bord)
 - [ ] **Ensemble** : Échanger les rôles : chacun explique la partie de l'autre
+
+
+
+
+rm -f clinique.db clinique.db.
+Puis utilise toujours :
+php bin/init-db.php --reset
+sqlite3 database/clinique.db
+Build · Big Pickle · 30.8s · 71.8 tok/s
+
+
+Rôle	E-mail	Mot de passe
+Administrateur	admin@vetcare.test	Admin1234!
+Gestionnaire	gestion@vetcare.test	Admin1234!
+Utilisateur	utilisateur@vetcare.test	Admin1234!
+Administrateur test	admin@test.clinic	Admin1234!
+Client test	user@test.clinic	Admin1234!

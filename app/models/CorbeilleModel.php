@@ -18,8 +18,10 @@ class CorbeilleModel
 		$union = "SELECT id, 'client' AS type, prenom || ' ' || nom AS libelle, date_suppression
 				FROM clients WHERE date_suppression IS NOT NULL
 			UNION ALL
-			SELECT id, 'animal', nom || ' (' || espece || ')', date_suppression
-				FROM animaux WHERE date_suppression IS NOT NULL
+			SELECT a.id, 'animal', a.nom || ' (' || e.nom || ')', a.date_suppression
+				FROM animaux a
+				JOIN espece e ON e.id_espece = a.id_espece
+				WHERE a.date_suppression IS NOT NULL
 			UNION ALL
 			SELECT id, 'commande', 'Commande #' || id, date_suppression
 				FROM commandes WHERE date_suppression IS NOT NULL";
