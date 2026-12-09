@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\RoleModel;
 use app\models\UtilisateurModel;
 use PDOException;
 use Throwable;
@@ -26,7 +27,6 @@ class AuthController extends BaseController
 		$nomComplet = champ_post('nom_complet');
 		$email = champ_post('email');
 		$motDePasse = champ_post_brut('mot_de_passe');
-		$confirmation = champ_post_brut('confirmation');
 
 		$erreurs = [];
 
@@ -41,8 +41,6 @@ class AuthController extends BaseController
 		$erreurMotDePasse = erreur_mot_de_passe($motDePasse);
 		if ($erreurMotDePasse !== null) {
 			$erreurs['mot_de_passe'] = $erreurMotDePasse;
-		} elseif (confirmation_valide($motDePasse, $confirmation) === false) {
-			$erreurs['confirmation'] = 'Les deux mots de passe ne correspondent pas.';
 		}
 
 		$modele = new UtilisateurModel($this->app->db());
