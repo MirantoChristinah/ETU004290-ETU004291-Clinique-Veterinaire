@@ -87,11 +87,11 @@ INSERT INTO animaux (id, client_id, nom, id_espece, id_race, date_naissance, sex
 
 -- Commandes
 INSERT INTO commandes (id, client_id, animal_id, utilisateur_id, date_commande, statut, montant_total, notes, date_suppression, date_creation, date_modification) VALUES
-	(1, 1, 1, 2, datetime('now'),             'payee',     65000, 'Consultation + antiparasitaire.', NULL,                 datetime('now'),             datetime('now')),
-	(2, 2, 3, 2, datetime('now','-1 day'),    'en_attente', 8000, 'Vermifuge à récupérer.',          NULL,                 datetime('now','-1 day'),    datetime('now','-1 day')),
-	(3, 3, 4, 1, datetime('now','-3 days'),   'payee',     47000, 'Toilettage et alimentation.',     NULL,                 datetime('now','-3 days'),   datetime('now','-3 days')),
-	(4, 1, 2, 2, datetime('now','-10 days'),  'annulee',   10000, 'Commande annulée par le client.', NULL,                 datetime('now','-10 days'),  datetime('now','-10 days')),
-	(5, 2, NULL, 1, datetime('now','-5 days'),'payee',    35000, 'Commande sans animal (supprimée).', datetime('now','-1 day'), datetime('now','-5 days'), datetime('now','-1 day'));
+	(1, 1, 1, 2, datetime('now'),             'validated', 65000, 'Consultation + antiparasitaire.', NULL,                 datetime('now'),             datetime('now')),
+	(2, 2, 3, 2, datetime('now','-1 day'),    'draft',      8000, 'Vermifuge à récupérer.',          NULL,                 datetime('now','-1 day'),    datetime('now','-1 day')),
+	(3, 3, 4, 1, datetime('now','-3 days'),   'delivered', 47000, 'Toilettage et alimentation.',     NULL,                 datetime('now','-3 days'),   datetime('now','-3 days')),
+	(4, 1, 2, 2, datetime('now','-10 days'),  'cancelled', 10000, 'Commande annulée par le client.', NULL,                 datetime('now','-10 days'),  datetime('now','-10 days')),
+	(5, 2, NULL, 1, datetime('now','-5 days'),'validated', 35000, 'Commande sans animal (supprimée).', datetime('now','-1 day'), datetime('now','-5 days'), datetime('now','-1 day'));
 
 -- Lignes de commande
 INSERT INTO lignes_commande (id, commande_id, produit_id, quantite, prix_unitaire, date_creation) VALUES

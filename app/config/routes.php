@@ -100,6 +100,9 @@ $router->group('', function (Router $router) use ($app): void {
 	$router->get('/commandes/new', fn() => (new ClinicController($app))->orderForm());
 	$router->post('/commandes', fn() => (new ClinicController($app))->saveOrder());
 	$router->get('/commandes/@id:[0-9]+', fn($id) => (new ClinicController($app))->orderDetail($id));
+	$router->get('/commandes/@id:[0-9]+/modifier', fn($id) => (new ClinicController($app))->orderForm($id));
+	$router->post('/commandes/@id:[0-9]+/modifier', fn($id) => (new ClinicController($app))->saveOrder($id));
+	$router->post('/commandes/@id:[0-9]+/statut', fn($id) => (new ClinicController($app))->changeOrderStatus($id));
 	$router->post('/commandes/@id:[0-9]+/supprimer', fn($id) => (new ClinicController($app))->deleteOrder($id));
 
 	$router->get('/historique', fn() => (new ClinicController($app))->history());

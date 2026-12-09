@@ -3,6 +3,7 @@ $titre = 'Catégorie : ' . $categorie['nom'];
 require __DIR__ . '/../layouts/header.php';
 ?>
 
+<p class="breadcrumb"><a href="/categories">Catégories</a> / Fiche</p>
 <div class="page-heading">
 	<div>
 		<p class="eyebrow">Catalogue · Catégorie</p>

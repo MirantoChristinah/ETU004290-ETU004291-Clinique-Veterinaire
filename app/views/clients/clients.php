@@ -7,7 +7,7 @@
 	</div>
 </form>
 <?php if (!$result['items']): ?>
-	<p class="empty-state panel">Aucun client ne correspond à la recherche.</p>
+	<div class="empty-state panel"><p>Aucun client ne correspond à la recherche.</p><p><a href="/clients">Effacer la recherche</a><?php if ($canEditBusiness): ?> ou <a href="/clients/new">créer un client</a><?php endif; ?>.</p></div>
 <?php else: ?>
 	<div class="table-wrap panel"><table>
 		<thead><tr>

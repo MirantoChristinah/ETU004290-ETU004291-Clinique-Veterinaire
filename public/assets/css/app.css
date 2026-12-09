@@ -3699,3 +3699,53 @@ tbody tr:hover {
 .clinic-content > table th {
 	font-size: 0.75rem;
 }
+
+/* Tableau de bord : période et cinq indicateurs */
+.dashboard-kpis {
+	grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+}
+
+.dashboard-period-form {
+	display: flex;
+	align-items: end;
+	gap: 0.4rem;
+	padding: 0.3rem 0.45rem;
+	border: 1px solid #d5dce8;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.dashboard-period-form label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.dashboard-period-form select {
+	min-height: 2rem;
+	padding: 0.3rem 0.5rem;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	color: var(--encre);
+	background: #fff;
+}
+
+@media (max-width: 1050px) {
+	.dashboard-kpis {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 680px) {
+	.dashboard-period-form {
+		width: 100%;
+	}
+
+	.dashboard-period-form select,
+	.dashboard-period-form .btn {
+		flex: 1;
+	}
+}

@@ -1,4 +1,4 @@
-<?php if (!$result['items']): ?><p class="empty-state panel">Aucune action enregistrée.</p><?php else: ?>
+<?php if (!$result['items']): ?><div class="empty-state panel"><p>Aucune action enregistrée.</p><p>Les créations, modifications et suppressions apparaîtront ici.</p></div><?php else: ?>
 <div class="table-wrap panel"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Élément</th><th>Détails</th></tr></thead><tbody>
 <?php foreach ($result['items'] as $entry): ?><tr>
 	<td><?= $e($entry['date_creation']) ?></td><td><?= $e($entry['utilisateur'] ?: 'Compte supprimé') ?></td>

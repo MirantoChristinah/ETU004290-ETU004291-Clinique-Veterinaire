@@ -7,11 +7,16 @@ $workspaceUser = utilisateur_connecte() ?? [];
 $sectionActive = 'dashboard';
 $maxActivite = max(array_column($activite, 'total') ?: [0]);
 $totalParCategorie = array_sum(array_column($produitsParCategorie, 'total'));
-$libellesStatut = [
-	'payee' => ['Payée', 'is-paid'],
-	'en_attente' => ['En attente', 'is-pending'],
-	'annulee' => ['Annulée', 'is-cancelled'],
-];
+$parametresListe = [];
+if (($statistiques['date_debut'] ?? '') !== '') {
+	$parametresListe['date_debut'] = $statistiques['date_debut'];
+}
+if (($statistiques['date_fin'] ?? '') !== '') {
+	$parametresListe['date_fin'] = $statistiques['date_fin'];
+}
+$lienListe = '/commandes' . ($parametresListe !== [] ? '?' . http_build_query($parametresListe) : '');
+$libelleCommandes = $periode === 'jour' ? 'Commandes du jour' : 'Commandes sur la période';
+$libelleRevenu = $periode === 'jour' ? 'Chiffre d’affaires du jour' : 'Chiffre d’affaires de la période';
 ?>
 
 <div class="dashboard-shell">
@@ -24,6 +29,15 @@ $libellesStatut = [
 				<p><?= e(formater_date(date('Y-m-d'))) ?> · Synthèse des clients, soins et commandes</p>
 			</div>
 			<div class="dashboard-actions">
+				<form class="dashboard-period-form" method="get" action="/dashboard">
+					<label for="periode">Période</label>
+					<select id="periode" name="periode">
+						<?php foreach ($periodes as $valeur => $libelle): ?>
+							<option value="<?= e($valeur) ?>" <?= $periode === $valeur ? 'selected' : '' ?>><?= e($libelle) ?></option>
+						<?php endforeach; ?>
+					</select>
+					<button class="btn btn-secondary btn-small" type="submit">Appliquer</button>
+				</form>
 				<a class="btn btn-secondary btn-small" href="/clients/new"><span aria-hidden="true">＋</span> Ajouter un client</a>
 				<a class="btn btn-primary btn-small" href="/commandes/new"><span aria-hidden="true">＋</span> Nouvelle commande</a>
 			</div>
@@ -32,14 +46,19 @@ $libellesStatut = [
 		<div class="dashboard-content">
 			<section class="dashboard-kpis" aria-label="Indicateurs de la clinique">
 				<article class="dashboard-kpi">
-					<div class="dashboard-kpi-label"><span>Commandes du jour</span><span class="dashboard-kpi-icon icon-blue" aria-hidden="true">▣</span></div>
-					<strong><?= e((string) $statistiques['commandes_jour']) ?></strong>
-					<p>Commandes enregistrées aujourd’hui</p>
+					<div class="dashboard-kpi-label"><span><?= e($libelleCommandes) ?></span><span class="dashboard-kpi-icon icon-blue" aria-hidden="true">▣</span></div>
+					<strong><?= e((string) $statistiques['commandes_periode']) ?></strong>
+					<p><?= e($statistiques['libelle_periode']) ?> · <a href="<?= e($lienListe) ?>">voir la liste</a></p>
 				</article>
 				<article class="dashboard-kpi">
-					<div class="dashboard-kpi-label"><span>Revenu du mois</span><span class="dashboard-kpi-icon icon-green" aria-hidden="true">↗</span></div>
-					<strong class="dashboard-kpi-money"><?= e(formater_ariary($statistiques['revenue_mois'])) ?></strong>
-					<p>Montant des commandes payées</p>
+					<div class="dashboard-kpi-label"><span><?= e($libelleRevenu) ?></span><span class="dashboard-kpi-icon icon-green" aria-hidden="true">↗</span></div>
+					<strong class="dashboard-kpi-money"><?= e(formater_ariary($statistiques['revenue_periode'])) ?></strong>
+					<p>Commandes validées et livrées</p>
+				</article>
+				<article class="dashboard-kpi">
+					<div class="dashboard-kpi-label"><span>Commandes en attente</span><span class="dashboard-kpi-icon icon-amber" aria-hidden="true">⏳</span></div>
+					<strong><?= e((string) $statistiques['commandes_en_attente']) ?></strong>
+					<p>Brouillons et commandes validées à traiter</p>
 				</article>
 				<article class="dashboard-kpi">
 					<div class="dashboard-kpi-label"><span>Clients actifs</span><span class="dashboard-kpi-icon icon-cyan" aria-hidden="true">♙</span></div>
@@ -106,7 +125,7 @@ $libellesStatut = [
 				</div>
 				<?php if ($commandesRecentes === []): ?>
 					<div class="dashboard-empty">
-						<p>Aucune commande n’a encore été enregistrée.</p>
+						<p>Aucune commande pour cette période.</p><p><a href="/commandes">Voir toutes les commandes</a> ou en créer une nouvelle.</p>
 					</div>
 				<?php else: ?>
 					<div class="dashboard-table-wrap">
@@ -116,12 +135,12 @@ $libellesStatut = [
 							</thead>
 							<tbody>
 								<?php foreach ($commandesRecentes as $commande): ?>
-									<?php [$libelle, $classeStatut] = $libellesStatut[$commande['statut']] ?? ['Inconnu', 'is-cancelled']; ?>
+									
 									<tr>
 										<td class="dashboard-reference">CMD-<?= e(str_pad((string) $commande['id'], 4, '0', STR_PAD_LEFT)) ?></td>
 										<td><strong><?= e($commande['client']) ?></strong><?php if (!empty($commande['animal'])): ?><small><?= e($commande['animal']) ?></small><?php endif; ?></td>
 										<td><?= e(formater_date((string) $commande['date_commande'])) ?></td>
-										<td><span class="dashboard-status <?= e($classeStatut) ?>"><?= e($libelle) ?></span></td>
+										<td><span class="dashboard-status <?= e(classe_statut_commande((string) $commande['statut'])) ?>"><?= e(libelle_statut_commande((string) $commande['statut'])) ?></span></td>
 										<td><?= e(formater_ariary($commande['montant_total'])) ?></td>
 									</tr>
 								<?php endforeach; ?>

@@ -105,8 +105,8 @@ CREATE TABLE commandes (
     animal_id INTEGER,
     utilisateur_id INTEGER NOT NULL,
     date_commande DATETIME NOT NULL DEFAULT (datetime('now')),
-    statut TEXT NOT NULL DEFAULT 'en_attente'
-        CHECK (statut IN ('en_attente','payee','annulee')),
+    statut TEXT NOT NULL DEFAULT 'draft'
+        CHECK (statut IN ('draft','validated','delivered','cancelled')),
     montant_total INTEGER NOT NULL DEFAULT 0 CHECK (montant_total >= 0),
     notes TEXT,
     date_suppression DATETIME,

@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>test</title>
+<body><pre id="out">attente…</pre><script>
+(async function(){
+  const out=document.getElementById('out'); const lines=[];
+  const html=await (await fetch('/connexion',{credentials:'same-origin'})).text();
+  const doc=new DOMParser().parseFromString(html,'text/html'); const token=doc.querySelector('[name="_csrf"]').value;
+  await fetch('/connexion',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({_csrf:token,email:'gestion@vetcare.test',mot_de_passe:'Admin1234!'}),redirect:'follow'});
+  const f=document.createElement('iframe'); f.style.cssText='width:375px;height:600px;border:0'; document.body.appendChild(f);
+  const wait=()=>new Promise(res=>{f.onload=()=>res();});
+  let p=wait(); f.src='/commandes?statut=validated&sort=total&direction=desc';
+  await p; const original=f.contentWindow.location.pathname+f.contentWindow.location.search;
+  lines.push('liste initiale '+original+' nb resultats='+(f.contentDocument.body.textContent.includes('résultat')?'oui':'non'));
+  p=wait(); f.contentWindow.location.href='/commandes/1'; await p;
+  lines.push('detail '+f.contentWindow.location.pathname+' titre='+f.contentDocument.querySelector('h2')?.textContent.trim());
+  p=wait(); f.contentWindow.history.back(); await p;
+  const after=f.contentWindow.location.pathname+f.contentWindow.location.search;
+  lines.push('apres retour '+after+' contexte conserve='+(after===original));
+  p=wait(); f.contentWindow.location.reload(); await p;
+  const afterReload=f.contentWindow.location.pathname+f.contentWindow.location.search;
+  lines.push('apres rafraichissement '+afterReload+' contexte conserve='+(afterReload===original));
+  out.textContent=lines.join('\n');
+})();
+</script></body></html>

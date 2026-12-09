@@ -7,6 +7,22 @@ use Throwable;
 
 class CommandeModel
 {
+	/** Statuts officiels d'une commande. */
+	public const STATUTS = [
+		'draft' => 'Brouillon',
+		'validated' => 'Validée',
+		'delivered' => 'Livrée',
+		'cancelled' => 'Annulée',
+	];
+
+	/** Transitions autorisées entre deux statuts. */
+	private const TRANSITIONS = [
+		'draft' => ['validated', 'cancelled'],
+		'validated' => ['delivered', 'cancelled'],
+		'delivered' => [],
+		'cancelled' => [],
+	];
+
 	private PDO $db;
 
 	public function __construct(PDO $db)
@@ -14,9 +30,24 @@ class CommandeModel
 		$this->db = $db;
 	}
 
-	public function listPage(string $search, string $status, string $sort, string $direction, int $page, int $perPage = 20): array
+	public function listPage(
+		string $search,
+		string $status,
+		string $sort,
+		string $direction,
+		int $page,
+		string $dateDebut = '',
+		string $dateFin = '',
+		int $perPage = 20
+	): array
 	{
-		$sortColumns = ['date_commande' => 'o.date_commande', 'montant_total' => 'o.montant_total', 'statut' => 'o.statut'];
+		$sortColumns = [
+			'date_commande' => 'o.date_commande',
+			'montant_total' => 'o.montant_total',
+			'statut' => 'o.statut',
+			'client' => 'c.nom',
+			'animal' => 'a.nom',
+		];
 		$orderBy = $sortColumns[$sort] ?? 'o.date_commande';
 		$orderDirection = strtolower($direction) === 'asc' ? 'ASC' : 'DESC';
 		$term = '%' . $search . '%';
@@ -26,9 +57,17 @@ class CommandeModel
 			$conditions[] = '(c.nom LIKE :search OR c.prenom LIKE :search OR CAST(o.id AS TEXT) LIKE :search)';
 			$params['search'] = $term;
 		}
-		if (in_array($status, ['en_attente', 'payee', 'annulee'], true)) {
+		if (array_key_exists($status, self::STATUTS)) {
 			$conditions[] = 'o.statut = :status';
 			$params['status'] = $status;
+		}
+		if ($dateDebut !== '') {
+			$conditions[] = 'date(o.date_commande) >= date(:date_debut)';
+			$params['date_debut'] = $dateDebut;
+		}
+		if ($dateFin !== '') {
+			$conditions[] = 'date(o.date_commande) <= date(:date_fin)';
+			$params['date_fin'] = $dateFin;
 		}
 		$where = implode(' AND ', $conditions);
 		$count = $this->db->prepare(
@@ -68,7 +107,7 @@ class CommandeModel
 			return null;
 		}
 		$lines = $this->db->prepare(
-			'SELECT l.quantite, l.prix_unitaire, l.total_ligne, p.nom AS produit_nom
+			'SELECT l.produit_id, l.quantite, l.prix_unitaire, l.total_ligne, p.nom AS produit_nom
 			FROM lignes_commande l JOIN produits p ON p.id = l.produit_id
 			WHERE l.commande_id = :id ORDER BY l.id'
 		);
@@ -120,6 +159,102 @@ class CommandeModel
 			$this->db->rollBack();
 			throw $error;
 		}
+	}
+
+	/**
+	 * Modifie une commande et remplace ses lignes.
+	 * Le prix unitaire d'un produit déjà présent est conservé.
+	 */
+	public function update(int $id, array $data): void
+	{
+		$ancienne = $this->find($id);
+		if ($ancienne === null) {
+			throw new \DomainException('Commande introuvable.');
+		}
+
+		$anciensPrix = [];
+		foreach ($ancienne['lignes'] as $ligne) {
+			$anciensPrix[(int) $ligne['produit_id']] = (int) $ligne['prix_unitaire'];
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$update = $this->db->prepare(
+				'UPDATE commandes
+				 SET client_id = :client_id,
+				     animal_id = :animal_id,
+				     statut = :statut,
+				     notes = :notes,
+				     date_modification = datetime("now")
+				 WHERE id = :id AND date_suppression IS NULL'
+			);
+			$update->execute([
+				'client_id' => (int) $data['client_id'],
+				'animal_id' => $data['animal_id'] === '' ? null : (int) $data['animal_id'],
+				'statut' => $data['statut'],
+				'notes' => trim($data['notes']) ?: null,
+				'id' => $id,
+			]);
+			if ($update->rowCount() !== 1) {
+				throw new \DomainException('Commande introuvable.');
+			}
+
+			$delete = $this->db->prepare('DELETE FROM lignes_commande WHERE commande_id = :id');
+			$delete->execute(['id' => $id]);
+
+			$line = $this->db->prepare(
+				'INSERT INTO lignes_commande (commande_id, produit_id, quantite, prix_unitaire)
+				 SELECT :commande_id, id, :quantite, COALESCE(:prix_unitaire, prix_unitaire)
+				 FROM produits
+				 WHERE id = :produit_id AND date_suppression IS NULL AND est_actif = 1'
+			);
+			foreach ($data['lignes'] as $entry) {
+				$produitId = (int) $entry['produit_id'];
+				$line->execute([
+					'commande_id' => $id,
+					'produit_id' => $produitId,
+					'quantite' => (int) $entry['quantite'],
+					'prix_unitaire' => $anciensPrix[$produitId] ?? null,
+				]);
+				if ($line->rowCount() !== 1) {
+					throw new \DomainException('Un produit sélectionné est indisponible.');
+				}
+			}
+
+			$total = $this->db->prepare(
+				'UPDATE commandes SET montant_total =
+					(SELECT COALESCE(SUM(total_ligne), 0) FROM lignes_commande WHERE commande_id = :id)
+				WHERE id = :id'
+			);
+			$total->execute(['id' => $id]);
+			$this->db->commit();
+		} catch (\Throwable $error) {
+			$this->db->rollBack();
+			throw $error;
+		}
+	}
+
+	/**
+	 * Change uniquement le statut d'une commande.
+	 */
+	public function changerStatut(int $id, string $statut): bool
+	{
+		$stmt = $this->db->prepare(
+			'UPDATE commandes
+			 SET statut = :statut, date_modification = datetime("now")
+			 WHERE id = :id AND date_suppression IS NULL'
+		);
+		$stmt->execute(['statut' => $statut, 'id' => $id]);
+		return $stmt->rowCount() === 1;
+	}
+
+	public function transitionAutorisee(string $actuel, string $nouveau): bool
+	{
+		if ($actuel === $nouveau) {
+			return true;
+		}
+
+		return in_array($nouveau, self::TRANSITIONS[$actuel] ?? [], true);
 	}
 
 	public function softDelete(int $id): bool

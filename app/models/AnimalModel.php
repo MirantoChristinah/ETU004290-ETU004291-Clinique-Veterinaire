@@ -13,10 +13,19 @@ class AnimalModel
 		$this->db = $db;
 	}
 
-	public function listPage(string $search, int $page, int $perPage = 20): array
+	public function listPage(string $search, int $page, string $sort = 'nom', string $direction = 'asc', int $perPage = 20): array
 	{
 		$term = '%' . $search . '%';
 		$filter = '(a.nom LIKE :search OR e.nom LIKE :search OR r.nom LIKE :search OR c.nom LIKE :search OR c.prenom LIKE :search)';
+		$sortColumns = [
+			'nom' => 'a.nom COLLATE NOCASE',
+			'espece' => 'e.nom COLLATE NOCASE',
+			'race' => 'r.nom COLLATE NOCASE',
+			'client' => 'c.nom COLLATE NOCASE',
+			'naissance' => 'a.date_naissance',
+		];
+		$orderBy = $sortColumns[$sort] ?? $sortColumns['nom'];
+		$orderDirection = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
 		$count = $this->db->prepare(
 			"SELECT COUNT(*) FROM animaux a
 			JOIN clients c ON c.id = a.client_id
@@ -37,7 +46,7 @@ class AnimalModel
 			JOIN espece e ON e.id_espece = a.id_espece
 			LEFT JOIN race r ON r.id_race = a.id_race
 			WHERE a.date_suppression IS NULL AND c.date_suppression IS NULL AND $filter
-			ORDER BY a.nom LIMIT :limit OFFSET :offset"
+			ORDER BY $orderBy $orderDirection, a.id DESC LIMIT :limit OFFSET :offset"
 		);
 		$stmt->bindValue(':search', $term, PDO::PARAM_STR);
 		$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);

@@ -32,12 +32,19 @@ class AccueilController extends BaseController
 
 	public function dashboard(): void
 	{
+		$periode = (string) ($_GET['periode'] ?? 'jour');
+		if (!array_key_exists($periode, DashboardModel::PERIODES)) {
+			$periode = 'jour';
+		}
+
 		$tableau = new DashboardModel($this->app->db());
 
 		$this->rendre('dashboard/dashboard', [
-			'statistiques' => $tableau->statistiques(),
+			'periode' => $periode,
+			'periodes' => DashboardModel::PERIODES,
+			'statistiques' => $tableau->statistiques($periode),
 			'activite' => $tableau->activiteDesSeptDerniersJours(),
-			'commandesRecentes' => $tableau->commandesRecentes(),
+			'commandesRecentes' => $tableau->commandesRecentes($periode),
 			'produitsParCategorie' => $tableau->produitsParCategorie(),
 		]);
 	}

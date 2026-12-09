@@ -9,6 +9,7 @@ $isAdmin = $role === 'administrateur';
 // - seul le gestionnaire peut supprimer ces fiches.
 $canEditBusiness = in_array($role, ['utilisateur', 'gestionnaire'], true);
 $canDeleteBusiness = $role === 'gestionnaire';
+$canPurgeTrash = $role === 'administrateur';
 $workspaceUser = $user;
 $sectionActive = 'dashboard';
 if (strpos((string) $view, 'client') === 0) {
@@ -44,7 +45,7 @@ switch ($view) {
 		$pageTitle = 'Commande #' . (string) ($order['id'] ?? '');
 		break;
 	case 'order-form':
-		$pageTitle = 'Nouvelle commande';
+		$pageTitle = !empty($order['id']) ? 'Modifier la commande #' . (int) $order['id'] : 'Nouvelle commande';
 		break;
 }
 $pageDescription = [

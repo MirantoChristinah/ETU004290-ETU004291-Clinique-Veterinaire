@@ -22,6 +22,26 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	});
 
+	// Recherche avec délai de déclenchement : évite une requête à chaque touche.
+	document.querySelectorAll('input[type="search"]').forEach(function (input) {
+		var form = input.form;
+		if (!form || (form.method || '').toLowerCase() !== 'get') {
+			return;
+		}
+
+		var timer = null;
+		input.addEventListener('input', function () {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(function () {
+				if (typeof form.requestSubmit === 'function') {
+					form.requestSubmit();
+				} else {
+					form.submit();
+				}
+			}, 500);
+		});
+	});
+
 	// Confirmation demandée par un formulaire (suppressions, désactivations…).
 	// On l'intercepte en phase de capture pour pouvoir annuler la soumission
 	// avant le gestionnaire AJAX.
@@ -47,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 
 		event.preventDefault();
+		setSubmitting(form, true);
 
 		// Nettoyer les messages précédents avant de renvoyer.
 		clearMessages(form);
@@ -67,20 +88,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
 			if (xhr.status >= 200 && xhr.status < 300 && data) {
 				if (data.success) {
+					setSubmitting(form, false);
 					showFormMessage(form, 'success', data.message || 'Enregistrement réussi.');
 
 					if (data.redirect) {
+						setSubmitting(form, true);
 						window.setTimeout(function () {
 							window.location.href = data.redirect;
 						}, 800);
 					}
 				} else if (data.errors) {
+					setSubmitting(form, false);
 					showFormErrors(form, data.errors);
 				} else {
+					setSubmitting(form, false);
 					showFormMessage(form, 'error', data.error || 'Une erreur est survenue.');
 				}
 				return;
 			}
+
+			setSubmitting(form, false);
 
 			// Erreur de validation (400) : le serveur renvoie les erreurs en JSON.
 			if (data && data.errors) {
@@ -97,11 +124,44 @@ document.addEventListener('DOMContentLoaded', function () {
 		};
 
 		xhr.onerror = function () {
+			setSubmitting(form, false);
 			showFormMessage(form, 'error', 'Erreur de connexion. Veuillez réessayer.');
 		};
 
 		xhr.send(new FormData(form));
 	});
+
+	// Protection générale contre le double envoi des formulaires classiques.
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (event.defaultPrevented || form.hasAttribute('data-ajax') || form.dataset.submitting === '1') {
+			return;
+		}
+		form.dataset.submitting = '1';
+		setSubmitting(form, true);
+	});
+
+	function setSubmitting(form, actif) {
+		var submit = form.querySelector('[type="submit"]');
+		if (!submit) {
+			return;
+		}
+
+		if (actif) {
+			if (!submit.dataset.initialHtml) {
+				submit.dataset.initialHtml = submit.innerHTML;
+			}
+			submit.disabled = true;
+			submit.setAttribute('aria-busy', 'true');
+			submit.textContent = 'Enregistrement…';
+		} else {
+			submit.disabled = false;
+			submit.removeAttribute('aria-busy');
+			if (submit.dataset.initialHtml) {
+				submit.innerHTML = submit.dataset.initialHtml;
+			}
+		}
+	}
 
 	function clearMessages(form) {
 		var container = form.parentElement;
@@ -171,6 +231,14 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	}
 
+	// Si l'utilisateur revient avec le bouton Retour, on réactive les formulaires.
+	window.addEventListener('pageshow', function () {
+		document.querySelectorAll('form[data-submitting="1"]').forEach(function (form) {
+			delete form.dataset.submitting;
+			setSubmitting(form, false);
+		});
+	});
+
 	// Styles minimaux pour les champs en erreur.
 	var style = document.createElement('style');
 	style.textContent = `
@@ -187,6 +255,10 @@ document.addEventListener('DOMContentLoaded', function () {
 		.form-ajax-message {
 			padding: 1rem;
 			margin-bottom: 1rem;
+		}
+		button[aria-busy="true"] {
+			cursor: wait;
+			opacity: 0.75;
 		}
 	`;
 	document.head.appendChild(style);

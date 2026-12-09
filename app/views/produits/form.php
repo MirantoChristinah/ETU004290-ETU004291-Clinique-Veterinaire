@@ -6,6 +6,7 @@ require __DIR__ . '/../layouts/header.php';
 $action = $estEdition ? '/produits/' . (int) $produit['id'] : '/produits';
 ?>
 
+<p class="breadcrumb"><a href="/produits">Produits &amp; Services</a> / <?= $estEdition ? 'Modifier' : 'Nouveau' ?></p>
 <div class="page-heading">
 	<div>
 		<p class="eyebrow">Catalogue</p>
