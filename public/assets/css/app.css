@@ -4347,6 +4347,160 @@ code,
 	height: 52px;
 }
 
+/* ---------- Liste des catégories ---------- */
+
+.categories-content {
+	padding-top: 16px;
+}
+
+.category-table-card {
+	border: 1px solid var(--maquette-border);
+	border-radius: 8px;
+	background: #fff;
+	overflow: hidden;
+}
+
+.category-table-wrapper {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.category-table {
+	min-width: 760px;
+}
+
+.category-table th,
+.category-table td {
+	padding: 10px 14px;
+	border-bottom: 1px solid #edf1f6;
+	vertical-align: middle;
+}
+
+.category-table th {
+	background: #edf3fb;
+	color: #53677d;
+	font-size: 12px;
+	font-weight: 750;
+	text-transform: uppercase;
+}
+
+.category-table tbody tr {
+	min-height: 56px;
+}
+
+.category-table tbody tr:hover {
+	background: #fafcff;
+}
+
+.category-name {
+	color: var(--maquette-blue);
+	font-size: 13px;
+	font-weight: 750;
+	text-decoration: none;
+}
+
+.category-name:hover {
+	text-decoration: underline;
+}
+
+.category-description {
+	max-width: 36rem;
+	color: #68798c;
+	font-size: 12.5px;
+}
+
+.category-product-count {
+	min-width: 24px;
+	height: 24px;
+	display: inline-grid;
+	place-items: center;
+	padding: 0 7px;
+	border-radius: 999px;
+	background: #edf1f7;
+	color: #64748b;
+	font-family: "Spline Sans Mono", ui-monospace, monospace;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.category-product-count.is-active {
+	background: var(--maquette-mint);
+	color: var(--maquette-mint-text);
+}
+
+.category-date {
+	white-space: nowrap;
+	color: #6b7d8e;
+	font-family: "Spline Sans Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+}
+
+.category-actions {
+	white-space: nowrap;
+}
+
+.category-action-form {
+	display: inline;
+	margin: 0;
+}
+
+.category-action {
+	width: 44px;
+	height: 44px;
+	display: inline-grid;
+	place-items: center;
+	margin-left: 4px;
+	border: 1px solid #cbd6e4;
+	border-radius: 7px;
+	background: #fff;
+	color: var(--maquette-blue);
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.category-action .vetcare-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.category-action:hover {
+	border-color: #9fb8d1;
+	background: #f3f7fc;
+}
+
+.category-action.is-danger {
+	border-color: #f2b9b5;
+	background: #fff;
+	color: #b42318;
+}
+
+.category-action.is-danger:hover {
+	border-color: #b42318;
+	background: #fef3f2;
+}
+
+.categories-empty {
+	min-height: 220px;
+	display: grid;
+	place-items: center;
+	align-content: center;
+	border-radius: 8px;
+}
+
+@media (max-width: 680px) {
+	.category-table {
+		min-width: 680px;
+	}
+
+	.category-actions {
+		position: sticky;
+		right: 0;
+		background: #fff;
+	}
+}
+
 /* =========================================================
    Maquette VetCare — application workspace
    ========================================================= */
