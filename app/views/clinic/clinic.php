@@ -106,6 +106,30 @@ $nonceCsp = class_exists(\Flight::class) ? (string) \Flight::get('csp_nonce') : 
 					<?php endif; ?>
 				</header>
 				<div class="dashboard-content clinic-content">
+					<?php
+					$breadcrumbs = [];
+					$breadcrumbMap = [
+						'client-detail' => [['label' => 'Clients', 'href' => '/clients'], ['label' => $pageTitle, 'href' => null]],
+						'client-form' => [['label' => 'Clients', 'href' => '/clients'], ['label' => $pageTitle, 'href' => null]],
+						'animal-detail' => [['label' => 'Animaux', 'href' => '/animaux'], ['label' => $pageTitle, 'href' => null]],
+						'animal-form' => [['label' => 'Animaux', 'href' => '/animaux'], ['label' => $pageTitle, 'href' => null]],
+						'order-detail' => [['label' => 'Commandes', 'href' => '/commandes'], ['label' => $pageTitle, 'href' => null]],
+						'order-form' => [['label' => 'Commandes', 'href' => '/commandes'], ['label' => $pageTitle, 'href' => null]],
+					];
+					$breadcrumbs = $breadcrumbMap[$view] ?? [];
+					?>
+					<?php if ($breadcrumbs !== []): ?>
+						<nav class="breadcrumb" aria-label="Fil d’Ariane">
+							<?php foreach ($breadcrumbs as $i => $crumb): ?>
+								<?php if (!empty($crumb['href'])): ?>
+									<a href="<?= $e($crumb['href']) ?>"><?= $e($crumb['label']) ?></a>
+								<?php else: ?>
+									<span aria-current="page"><?= $e($crumb['label']) ?></span>
+								<?php endif; ?>
+								<?php if ($i < count($breadcrumbs) - 1): ?><span class="breadcrumb-sep" aria-hidden="true">/</span><?php endif; ?>
+							<?php endforeach; ?>
+						</nav>
+					<?php endif; ?>
 					<?php foreach ($messages as $message): ?>
 						<?php $type = in_array(($message['type'] ?? ''), ['success', 'error', 'info'], true) ? $message['type'] : 'info'; ?>
 						<div class="notice notice-<?= $e($type) ?> alert alert-<?= $e($type) ?>" role="status"><?= $e($message['message'] ?? '') ?></div>
