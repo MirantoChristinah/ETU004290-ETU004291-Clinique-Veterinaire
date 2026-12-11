@@ -198,7 +198,7 @@ aucun
 | Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 1 |
 | Déconnexion | [x] | 08/12/2026 | ETU 1 |
 | Protection des pages selon le rôle | [X] | 08/12/2026 | ETU 1 |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Contrôle des droits sur chaque route | [x] | 09/12/2026 | ETU 1|
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -235,9 +235,13 @@ aucun
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| Date | Durée | Réalisé | Reste à faire | Blocages|
+|-----|-----|-----|-----|----|
+|07/12/2026 | 2h30  | Création du projet, installation de l'environnement, configuration de FlightPHP création de la base SQLite | repartition de taches | Quelques difficultés de configuration            |
+| 08/12/2026 | 8h  | réalisation de la gestion des clients et de l'authentification. Développement de la gestion des animaux, des commandes et des lignes de commande et des produits l'historique et de la corbeille. | Terminer les fonctionnalités et les maquettes. | blocage sur les git , et resolution des conflits |
+| 09/12/2026 | 4h | Réalisation du tableau de bord, de la recherche, du tri, des filtres, de la pagination .| Finaliser les maquettes, les tests et la documentation. | Aucun blocage important.|        
+| 10/12/2026 | 2h    | Vérification de l'avancement général | Finaliser les maquettes| Aucun blocage important .  |
+
 
 ---
 
@@ -245,17 +249,15 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 : ETU004291 | Réalisation de l'inscription, de la connexion, de la déconnexion et de la gestion des rôles. Création du menu et de la page 404. Participation à la gestion des catégories, des produits et des services, ainsi qu'au profil et au mot de passe. Création du tableau de bord. Ajout de la recherche, du tri, des filtres et de la pagination pour les produits  . |
+| Membre 2 : ETU004290 | Réalisation de la gestion des clients, des animaux, des commandes et des lignes de commande. Création du tableau de bord. Ajout de la recherche, du tri, des filtres et de la pagination pour les clients et les commandes. Réalisation de l'historique et de la corbeille.  |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
-
-**Difficultés principales du projet :** …
-
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
-
-**Points à reprendre avec l'enseignant :** …
+**Points réussis :** CRUD des utilisateurs , commande , animaux , produit 
+**Difficultés principales du projet :**  affichage du tableau de board pour les graph , gestions des roles
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
+utilisations d' un framework , creation des groupes de routes , utilisation des model , controller pour les envoie des donnes , utilisations des seeders 
+**Points à reprendre avec l'enseignant :** presque un peu tous 
