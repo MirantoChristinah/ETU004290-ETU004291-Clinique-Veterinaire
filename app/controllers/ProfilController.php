@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\PreferenceModel;
 use app\models\UtilisateurModel;
 use PDOException;
 
@@ -15,10 +16,15 @@ class ProfilController extends BaseController
 		$anciennes = anciennes_donnees();
 		$modele = new UtilisateurModel($this->app->db());
 
+		$preferencesModele = new PreferenceModel($this->app->db());
+		$preferences = $preferencesModele->getForUser((int) $compte['id']);
+		$_SESSION['preferences'] = $preferences + ['user_id' => (int) $compte['id']];
+
 		$this->rendre('profil/index', [
 			'compte' => $compte,
 			'erreurs' => erreurs_formulaire(),
 			'emailEnAttente' => $modele->emailEnAttente((int) $compte['id']),
+			'preferences' => $preferences,
 			'valeurs' => [
 				'nom_complet' => ancienne_valeur($anciennes, 'nom_complet', (string) $compte['nom_complet']),
 				'email' => ancienne_valeur($anciennes, 'email', (string) $compte['email']),
@@ -221,6 +227,33 @@ class ProfilController extends BaseController
 			flash('success', 'Votre mot de passe a été modifié.');
 			$this->app->redirect('/profil');
 		}
+		exit;
+	}
+
+	public function enregistrerPreferences(): void
+	{
+		$compte = $this->compteCourant();
+		$identifiant = (int) $compte['id'];
+		verifier_csrf('/profil');
+
+		$langue = champ_post('langue', 'fr');
+		$notifications = champ_post('notifications_activees', '0') === '1';
+
+		$modele = new PreferenceModel($this->app->db());
+		$modele->saveForUser($identifiant, $langue, $notifications);
+		$_SESSION['preferences'] = $modele->getForUser($identifiant) + ['user_id' => $identifiant];
+
+		journaliser('modification', 'preferences_utilisateur', $identifiant, 'Mise à jour des préférences (langue/notifications).');
+
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+		$message = t('prefs.saved');
+		if ($isAjax) {
+			header('Content-Type: application/json; charset=utf-8');
+			echo json_encode(['success' => true, 'message' => $message, 'redirect' => '/profil']);
+			exit;
+		}
+		flash('success', $message);
+		$this->app->redirect('/profil');
 		exit;
 	}
 

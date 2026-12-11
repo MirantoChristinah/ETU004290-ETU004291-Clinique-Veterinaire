@@ -46,6 +46,13 @@ class SessionAuthMiddleware
 		$session = session_utilisateur_depuis_ligne($compte);
 		$_SESSION['utilisateur'] = $session;
 
+		// Charge les préférences côté serveur (langue, notifications).
+		if (!isset($_SESSION['preferences']) || ($_SESSION['preferences']['user_id'] ?? null) !== (int) $session['id']) {
+			$preferences = new \app\models\PreferenceModel($this->app->db());
+			$_SESSION['preferences'] = $preferences->getForUser((int) $session['id']);
+			$_SESSION['preferences']['user_id'] = (int) $session['id'];
+		}
+
 		// Compatibilité avec ClinicController (attend "current_user").
 		$this->app->set('current_user', $session);
 	}

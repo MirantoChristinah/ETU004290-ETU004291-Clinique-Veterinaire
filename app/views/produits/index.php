@@ -9,6 +9,7 @@ $parametresBase = [
 	'q' => $filtres['recherche'],
 	'categorie' => $filtres['categorie_id'] === null ? '' : (string) $filtres['categorie_id'],
 	'type' => $filtres['type'],
+	'stock' => $filtres['stock'] ?? '',
 	'tri' => $tri,
 	'ordre' => $ordre,
 ];
@@ -32,6 +33,7 @@ $lienCategorie = function (?int $categorieId) use ($filtres, $tri, $ordre): stri
 	$parametres = [
 		'q' => $filtres['recherche'],
 		'type' => $filtres['type'],
+		'stock' => $filtres['stock'] ?? '',
 		'tri' => $tri,
 		'ordre' => $ordre,
 	];
@@ -45,7 +47,8 @@ $lienCategorie = function (?int $categorieId) use ($filtres, $tri, $ordre): stri
 
 $aDesFiltres = $filtres['recherche'] !== ''
 	|| $filtres['categorie_id'] !== null
-	|| $filtres['type'] !== '';
+	|| $filtres['type'] !== ''
+	|| ($filtres['stock'] ?? '') !== '';
 
 $debut = $total > 0 ? (($page - 1) * $parPage) + 1 : 0;
 $fin = min($total, $page * $parPage);
@@ -95,6 +98,7 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 						<input type="search" name="q" value="<?= e($filtres['recherche']) ?>" placeholder="Rechercher un produit ou soin…">
 					</label>
 					<input type="hidden" name="categorie" value="<?= $filtres['categorie_id'] === null ? '' : (int) $filtres['categorie_id'] ?>">
+					<input type="hidden" name="stock" value="<?= e($filtres['stock'] ?? '') ?>">
 					<div class="product-filter-controls">
 						<label>
 							<span class="visually-hidden">Type</span>
@@ -128,6 +132,14 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 						<a class="product-filter-reset" href="/produits">Réinitialiser</a>
 					</div>
 				</form>
+
+	<?php if (($filtres['stock'] ?? '') === 'bas'): ?>
+		<p class="notice notice-warning" role="status">
+			<span aria-hidden="true">⚠</span>
+			<strong>Alerte stock bas :</strong> affichage des produits dont le stock est à 5 unités ou moins.
+			<a href="/produits">Voir tout le catalogue</a>
+		</p>
+	<?php endif; ?>
 
 	<p class="product-results">
 		<span>

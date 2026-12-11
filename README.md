@@ -242,3 +242,12 @@ dans `app/config/config.php` et configurer le serveur SMTP de PHP.
 - L'envoi d'e-mails utilise `mail()` de PHP : un service SMTP doit être
   configuré pour une remise réelle. En développement, les messages sont
   journalisés dans `app/log/mail.log`.
+
+## Fonctions non terminées / état (niveau 3, partie 2)
+
+- **Traduction (i18n)** : implémentée pour les libellés principaux (menu, actions, préférences) en français/anglais ; le reste des pages reste majoritairement en français.
+- **Notifications** : activation/désactivation enregistrée côté serveur et appliquée aux alertes du tableau de bord ; pas de système de notification push/e-mail.
+- **Anti-doublon réseau** : protection côté client (désactivation du bouton pendant l’envoi, pas de renvoi automatique, bouton « Réessayer » manuel) ; pas de jeton d’idempotence côté serveur.
+- **Alertes stock** : seuil fixe (5 unités) défini dans la requête SQL ; non configurable par produit.
+- **Hors ligne** : détection basée sur `navigator.onLine` (navigateur) ; ne couvre pas toutes les pannes côté serveur.
+- **Corbeille** : vidage automatique non implémenté (suppression définitive manuelle par l’administrateur).

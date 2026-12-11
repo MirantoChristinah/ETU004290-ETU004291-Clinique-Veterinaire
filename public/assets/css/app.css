@@ -3749,3 +3749,24 @@ tbody tr:hover {
 		flex: 1;
 	}
 }
+
+/* ===== Alerts dashboard (niveau 3) ===== */
+.dashboard-alerts{margin-top:1rem;}
+.dashboard-alert-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.75rem;}
+.dashboard-alert-item{display:flex;gap:.75rem;align-items:flex-start;padding:.85rem 1rem;border:1px solid #f0d6a8;background:#fffaf0;border-radius:10px;}
+.dashboard-alert-icon{font-size:1.2rem;line-height:1.2;}
+.dashboard-alert-body{flex:1;}
+.dashboard-alert-body p{margin:.2rem 0 0;color:#5a4a2f;}
+.notice-warning{background:#fff8e6;border:1px solid #f0d6a8;color:#5a4a2f;padding:.75rem 1rem;border-radius:8px;}
+.notice-warning a{color:inherit;font-weight:600;}
+
+/* ===== Offline / réseau (niveau 3) ===== */
+.network-banner{display:none;position:sticky;top:0;z-index:1000;padding:.75rem 1rem;text-align:center;font-weight:600;}
+.network-banner.is-offline{display:block;background:#fff1f0;color:#7a1f1f;border-bottom:1px solid #f2caca;}
+.network-banner.is-online{display:block;background:#eefaf1;color:#1f5a2f;border-bottom:1px solid #cfe8d4;}
+.network-banner .retry-btn{margin-left:.75rem;}
+
+/* ===== Preferences ===== */
+.prefs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.pref-card{padding:1rem;border:1px solid #e5e7eb;border-radius:10px;background:#fff;}
+.pref-card label{display:block;font-weight:600;margin-bottom:.35rem;}

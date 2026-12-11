@@ -139,6 +139,40 @@ $roleAdmin = $role === 'administrateur';
 						</div>
 					</form>
 				</section>
+
+				<section class="panel profile-panel" aria-labelledby="titre-preferences">
+					<div class="profile-panel-heading">
+						<h2 id="titre-preferences"><?= e(t('prefs.title')) ?></h2>
+						<p><?= e(t('prefs.note')) ?></p>
+					</div>
+
+					<form method="post" action="/profil/preferences" novalidate>
+						<?= csrf_field() ?>
+						<div class="prefs-grid">
+							<div class="pref-card field">
+								<label for="langue"><?= e(t('prefs.language')) ?></label>
+								<select id="langue" name="langue">
+									<option value="fr" <?= ($preferences['langue'] ?? 'fr') === 'fr' ? 'selected' : '' ?>><?= e(t('lang.fr')) ?></option>
+									<option value="en" <?= ($preferences['langue'] ?? 'fr') === 'en' ? 'selected' : '' ?>><?= e(t('lang.en')) ?></option>
+								</select>
+								<p class="field-help">Les libellés principaux du menu et des actions s’affichent dans la langue choisie.</p>
+							</div>
+
+							<div class="pref-card field">
+								<label for="notifications_activees"><?= e(t('prefs.notifications')) ?></label>
+								<select id="notifications_activees" name="notifications_activees">
+									<option value="1" <?= (int) ($preferences['notifications_activees'] ?? 1) === 1 ? 'selected' : '' ?>><?= e(t('prefs.notifications_on')) ?></option>
+									<option value="0" <?= (int) ($preferences['notifications_activees'] ?? 1) === 0 ? 'selected' : '' ?>><?= e(t('prefs.notifications_off')) ?></option>
+								</select>
+								<p class="field-help">Désactive l’affichage des alertes de notification sur le tableau de bord.</p>
+							</div>
+						</div>
+
+						<div class="actions">
+							<button type="submit" class="btn btn-primary"><?= e(t('action.save')) ?></button>
+						</div>
+					</form>
+				</section>
 			</div>
 		</div>
 	</div>

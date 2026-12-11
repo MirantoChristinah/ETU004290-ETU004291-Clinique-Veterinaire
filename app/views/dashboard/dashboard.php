@@ -75,8 +75,56 @@ $libelleActivite = [
 				<article class="dashboard-kpi">
 					<div class="dashboard-kpi-label"><span>Alertes stock</span><span class="dashboard-kpi-icon icon-amber" aria-hidden="true">!</span></div>
 					<strong><?= e((string) $statistiques['alertes_stock']) ?></strong>
-					<p>Produits à 5 unités ou moins</p>
+					<p>Produits à 5 unités ou moins · <a href="/produits?stock=bas">voir les produits concernés</a></p>
 				</article>
+			</section>
+
+			<?php
+			$alertes = [];
+			if ((int) $statistiques['alertes_stock'] > 0) {
+				$alertes[] = [
+					'icone' => '⚠',
+					'titre' => 'Stock bas',
+					'message' => (int) $statistiques['alertes_stock'] . ' produit(s) ont un stock à 5 unités ou moins (seuil fixe : 5).',
+					'lien' => '/produits?stock=bas',
+					'action' => 'Voir les produits en stock bas',
+				];
+			}
+			if ((int) ($statistiques['commandes_en_retard'] ?? 0) > 0) {
+				$alertes[] = [
+					'icone' => '⏰',
+					'titre' => 'Commandes en retard',
+					'message' => (int) $statistiques['commandes_en_retard'] . ' commande(s) brouillon ou validée(s) datent de 7 jours ou plus.',
+					'lien' => '/commandes?retard=1',
+					'action' => 'Voir les commandes en retard',
+				];
+			}
+			?>
+			<section class="dashboard-panel dashboard-alerts" aria-label="Alertes">
+				<div class="dashboard-panel-heading">
+					<div>
+						<h2>Alertes</h2>
+						<p>Points à vérifier, calculés depuis la base de données.</p>
+					</div>
+				</div>
+				<?php if (!notifications_activees()): ?>
+					<p class="dashboard-empty-inline" role="status"><span aria-hidden="true">🔕</span> Les notifications sont désactivées dans vos préférences. <a href="/profil">Modifier</a></p>
+				<?php elseif ($alertes === []): ?>
+					<p class="dashboard-empty-inline" role="status"><span aria-hidden="true">✓</span> Aucune alerte pour le moment.</p>
+				<?php else: ?>
+					<ul class="dashboard-alert-list">
+						<?php foreach ($alertes as $alerte): ?>
+							<li class="dashboard-alert-item">
+								<span class="dashboard-alert-icon" aria-hidden="true"><?= e($alerte['icone']) ?></span>
+								<div class="dashboard-alert-body">
+									<strong><?= e($alerte['titre']) ?></strong>
+									<p><?= e($alerte['message']) ?></p>
+								</div>
+								<a class="btn btn-secondary btn-small" href="<?= e($alerte['lien']) ?>"><?= e($alerte['action']) ?></a>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
 			</section>
 
 			<section class="dashboard-insights" aria-label="Activité et catalogue">

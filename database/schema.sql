@@ -169,6 +169,16 @@ CREATE TABLE journaux_actions (
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
 );
 
+-- Préférences utilisateur (stockées côté serveur, liées au compte).
+CREATE TABLE preferences_utilisateur (
+    utilisateur_id INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications_activees INTEGER NOT NULL DEFAULT 1 CHECK (notifications_activees IN (0, 1)),
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    date_modification DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
 CREATE UNIQUE INDEX uq_clients_email ON clients(email) WHERE date_suppression IS NULL;
 CREATE INDEX idx_clients_nom ON clients(nom, prenom);
 CREATE INDEX idx_animaux_client ON animaux(client_id);

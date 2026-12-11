@@ -28,6 +28,11 @@ class ProduitController extends BaseController
 			$type = '';
 		}
 
+		$stock = champ_get('stock');
+		if ($stock !== 'bas') {
+			$stock = '';
+		}
+
 		$tri = champ_get('tri', 'nom');
 		if (array_key_exists($tri, Produit::TRIS) === false) {
 			$tri = 'nom';
@@ -47,6 +52,7 @@ class ProduitController extends BaseController
 			'recherche' => $recherche,
 			'categorie_id' => $categorieId,
 			'type' => $type,
+			'stock' => $stock,
 		];
 
 		$total = $modele->compter($filtres);
@@ -63,6 +69,7 @@ class ProduitController extends BaseController
 				'recherche' => $recherche,
 				'categorie_id' => $categorieId,
 				'type' => $type,
+				'stock' => $stock,
 			],
 			'tri' => $tri,
 			'ordre' => $ordre,

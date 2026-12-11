@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | fandresenaloic4-web , andriamaherisonloic|
+| ETU 1 (numéro étudiant du membre 1) | ETU004291  |
+| Membre 2 (user git) |MirantoChristinah|
+| ETU 2 (numéro étudiant du membre 2) | ETU004290  |
+| Contexte choisi (gargote, papeterie, autre) |clinique veterinaire|
+| Nom du projet | vetCare |
+| Adresse du dépôt Git | https://github.com/MirantoChristinah/ETU004290-ETU004291-Clinique-Veterinaire|
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,25 +22,24 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
-
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** aucun
 ---
 
 ## Vue d'ensemble
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
+| 1 | Corbeille et restauration | `Terminé`  | 08/12/2026|
+| 2 | Alertes du tableau de bord | `Terminé` | 2026-12-11 |
+| 3 | Préférences de l'utilisateur | `Terminé` | 2026-12-11 |
+| 4 | Gestion de la perte de connexion | `Terminé` | 2026-12-11 |
+| 5 | Contrôle qualité final | `En cours` | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
 ---
@@ -49,19 +48,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] |08/12/2026| ETU 2  |
+| Restauration d'un élément | [x] | 08/12/2026| ETU 2|
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 08/12/2026 | ETU 2 |
+| Restauration et suppression définitive écrites dans le journal | [x] |09/12/2026| ETU 1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | ETU 1 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La suppression est logique : les enregistrements ne sont pas supprimés définitivement, mais placés dans la corbeille grâce au champ `date_suppression`.
+- Lorsqu'on supprime un client, la suppression est refusée s'il possède encore des animaux ou des commandes actifs. Ainsi, restaurer un client ne nécessite pas de restaurer automatiquement d'autres éléments.
+- Pour restaurer un animal, son client doit d'abord être restauré.
+- Pour restaurer une commande, son client et l'animal associé doivent déjà être restaurés.
+**Justification :** Ces règles permettent d'éviter les incohérences dans la base de données, par exemple une commande visible alors que son client est encore dans la corbeille. Elles permettent aussi de garder une gestion simple et facile à comprendre.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non ,car une suppression définitive automatique peut faire perdre des données utiles. de préfèrence une suppression définitive manuelle par l’administrateur, tracée dans le journal.
 
 ---
 
@@ -69,21 +72,36 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] |11/12/2026 |  ETU 2 |
+| Alerte de commandes en retard | [x] | 11/12/2026 |  ETU 2 |
+| Alertes affichées avec un texte et une icône et pas la couleur seule | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | ETU 2 |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | ETU 1 et ETU 2 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas : Un produit actif est considéré en stock bas lorsqu'il lui reste 5 unités ou moins.
+- Commande en retard : Une commande non supprimée est considérée en retard si son statut est « brouillon » ou « validée » et qu'elle date de 7 jours ou plus.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+-- Nombre de produits en stock bas (seuil fixe : 5)
+SELECT COUNT(*) AS alertes_stock
+FROM produits
+WHERE est_actif = 1
+  AND date_suppression IS NULL
+  AND type = 'produit'
+  AND quantite_stock <= 5;
+
+-- Commandes en retard (brouillon/validée depuis 7 jours ou plus)
+SELECT COUNT(*) AS commandes_en_retard
+FROM commandes o
+JOIN clients c ON c.id = o.client_id
+WHERE o.date_suppression IS NULL
+  AND c.date_suppression IS NULL
+  AND o.statut IN ('draft', 'validated')
+  AND date(o.date_commande) <= date('now', '-7 days');
 ```
 
 ---
@@ -92,15 +110,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-11 | les deux |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-11 | les deux |
+| Activation et désactivation des notifications | [x] | 2026-12-11 | les deux |
+| Préférences enregistrées côté serveur | [x] | 2026-12-11 | les deux |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-11 | les deux |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Tableau PHP centralisé dans `app/helpers/i18n.php` (fonction `traductions_app()`), avec une clé par libellé (`nav.dashboard`, `action.save`, etc.) et deux langues (`fr`, `en`). La fonction `t($cle)` renvoie le libellé de la langue active (stockée en session, chargée depuis la base). Justification : solution simple, sans dépendance externe, suffisante pour les libellés principaux du menu et des actions ; facile à compléter.
 
 ---
 
@@ -108,32 +126,32 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-11 | les deux |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-11 | les deux |
+| Bouton pour réessayer | [x] | 2026-12-11 | les deux |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | les deux |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-11 | les deux |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Test via les outils navigateur (DevTools > Network > « Offline ») puis soumission d’un formulaire (AJAX et formulaire classique). Résultat : une bannière « Connexion perdue » s’affiche, l’envoi est bloqué côté client quand hors ligne, les champs restent remplis, un bouton « Réessayer » permet de relancer l’envoi après retour du réseau.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Si le serveur a déjà traité la requête mais que la réponse est perdue (coupure réseau), le client croit l’envoi échoué et renvoie les mêmes données : le serveur crée alors un second enregistrement. On limite ce risque en désactivant le bouton pendant l’envoi (pas de double-clic), en n’ayant pas de renvoi automatique, et en gardant la saisie pour un réessai volontaire. Pour une protection complète, il faudrait un jeton d’idempotence côté serveur (à noter comme amélioration).
 
 ---
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** La traduction ne couvre que les libellés principaux (menu/actions) et pas tout le contenu des pages. La protection anti-doublon repose sur le blocage du double envoi côté client (pas de jeton d’idempotence serveur). La détection « hors ligne » dépend du navigateur (`navigator.onLine`) et ne couvre pas tous les cas de panne serveur. L’alerte stock utilise un seuil fixe (5) et non configurable par produit.
 
 ---
 

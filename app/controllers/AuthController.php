@@ -215,6 +215,15 @@ class AuthController extends BaseController
 			'role' => $compte['role'],
 		];
 
+		// Charger les préférences serveur (langue, notifications).
+		try {
+			$preferences = new \app\models\PreferenceModel($this->app->db());
+			$_SESSION['preferences'] = $preferences->getForUser((int) $compte['id']);
+			$_SESSION['preferences']['user_id'] = (int) $compte['id'];
+		} catch (\Throwable $e) {
+			$_SESSION['preferences'] = ['langue' => 'fr', 'notifications_activees' => 1, 'user_id' => (int) $compte['id']];
+		}
+
 		// Journaliser la connexion
 		journaliser('connexion', 'utilisateurs', $compte['id'], 'Connexion réussie.');
 
