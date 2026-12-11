@@ -72,6 +72,8 @@ require __DIR__ . '/../layouts/header.php';
 			<button type="submit" class="btn btn-primary btn-block">Ouvrir ma session</button>
 		</form>
 
+		<p class="auth-security-note"><a href="/verifier-email">Adresse e-mail non vérifiée ? Recevoir un nouveau lien</a></p>
+
 		<div class="auth-credentials">
 			<h4>Identifiants de test</h4>
 			<ul>

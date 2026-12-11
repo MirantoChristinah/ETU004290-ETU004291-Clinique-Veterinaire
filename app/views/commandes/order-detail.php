@@ -27,3 +27,13 @@ $peutModifier = $canEditBusiness
 <section class="panel"><h2>Articles</h2><div class="table-wrap"><table><thead><tr><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>
 <?php foreach ($order['lignes'] as $line): ?><tr><td><?= $e($line['produit_nom']) ?></td><td><?= $e($line['quantite']) ?></td><td><?= $e(number_format((int) $line['prix_unitaire'], 0, ',', ' ')) ?></td><td><?= $e(number_format((int) $line['total_ligne'], 0, ',', ' ')) ?></td></tr><?php endforeach; ?>
 </tbody><tfoot><tr><th colspan="3">Total</th><th><?= $e(number_format((int) $order['montant_total'], 0, ',', ' ')) ?></th></tr></tfoot></table></div></section>
+<section class="panel"><h2>Historique des statuts</h2>
+<?php if (empty($historique)): ?><p class="muted">Aucun changement de statut enregistré.</p>
+<?php else: ?><div class="table-wrap"><table><thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Par</th></tr></thead><tbody>
+<?php foreach ($historique as $entry): ?><tr>
+	<td><?= $e($entry['date_creation']) ?></td>
+	<td><?= $entry['ancien_statut'] === null ? 'Création' : $e(libelle_statut_commande((string) $entry['ancien_statut'])) ?></td>
+	<td><?= $e(libelle_statut_commande((string) $entry['nouveau_statut'])) ?></td>
+	<td><?= $e($entry['utilisateur_nom'] ?: 'Système') ?></td>
+</tr><?php endforeach; ?>
+</tbody></table></div><?php endif; ?></section>

@@ -16,6 +16,9 @@ d'un projet étudiant en binôme.
 - Connexion avec `password_verify`, session régénérée et refus des comptes
   désactivés.
 - Déconnexion uniquement en POST, protégée par un jeton CSRF.
+- Vérification de l'adresse e-mail : lien envoyé à l'inscription, renvoi
+  possible, changement d'adresse confirmé avant remplacement (l'ancienne
+  adresse reste active jusque-là).
 - Profil : modification du nom et du mot de passe.
 - Protection des routes par authentification et par rôle.
 - Pages 403 et 404 personnalisées.
@@ -42,7 +45,8 @@ d'un projet étudiant en binôme.
 - **Corbeille** : suppression logique avec `date_suppression` (équivalent de
   `deleted_at`). Le gestionnaire restaure les fiches. L'administrateur effectue
   la suppression définitive.
-- **Historique** : journal des actions consultable par le gestionnaire.
+- **Historique** : journal des actions consultable par le gestionnaire ;
+  historique des changements de statut affiché dans le détail d'une commande.
 - **Tableau de bord** : choix de la période, commandes de la période, chiffre
   d'affaires, commandes en attente, clients actifs, alertes de stock, graphique
   des sept derniers jours et commandes récentes.
@@ -153,12 +157,14 @@ VETCARE_DEBUG=1 php -S localhost:8000 -t public
 
 1. `GET /` redirige vers `/connexion`.
 2. Créer un compte via `/inscription`, vérifier en base que le rôle est
-   `utilisateur`.
+   `utilisateur` et que `date_verification_email` est vide. Récupérer le lien
+   de vérification dans `app/log/mail.log`, le visiter, puis se connecter.
 3. Se connecter, puis se déconnecter via le bouton POST.
 4. Tenter d'accéder à `/admin/comptes` avec un compte utilisateur → 403.
 5. Avec un utilisateur, tenter de modifier la commande d'un autre compte → 403.
 6. Créer une commande, modifier ses lignes, vérifier le recalcul du total.
-7. Changer le statut d'une commande et vérifier les transitions autorisées.
+7. Changer le statut d'une commande et vérifier les transitions autorisées
+   ainsi que l'historique affiché dans le détail.
 8. En gestionnaire, annuler une commande, puis la restaurer depuis la corbeille.
 9. En administrateur, supprimer définitivement une fiche de la corbeille.
 10. Vérifier les filtres de statut et de date sur `/commandes`.
@@ -223,10 +229,16 @@ Le `DocumentRoot` doit pointer vers le dossier `public/`. Le fichier
 `public/.htaccess` réécrit les URL vers `public/index.php` ; le module
 `mod_rewrite` doit être activé.
 
+## E-mails en développement
+
+Par défaut (`mail.transport = log`), les liens de réinitialisation et de
+vérification sont écrits dans `app/log/mail.log` : aucun serveur SMTP n'est
+nécessaire pour tester. Pour un envoi réel, passer `mail.transport` à `mail`
+dans `app/config/config.php` et configurer le serveur SMTP de PHP.
+
 ## Limites connues
 
 - Le projet est prévu pour un usage local ou une démonstration.
-- Aucun envoi réel d'e-mail : la réinitialisation de mot de passe reste à
-  brancher sur un service d'e-mail.
-- Le graphique du tableau de bord montre toujours les sept derniers jours, même
-  lorsque la période choisie est plus longue.
+- L'envoi d'e-mails utilise `mail()` de PHP : un service SMTP doit être
+  configuré pour une remise réelle. En développement, les messages sont
+  journalisés dans `app/log/mail.log`.

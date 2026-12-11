@@ -23,7 +23,7 @@
 ## Prérequis : niveau 1 validé
 
 - [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
+- [x] Les rôles et la protection des routes fonctionnent
 - [x] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
@@ -45,7 +45,7 @@ la gestion des roles et la securisation des routes
 | 6 | Tableau de bord | `Terminé` | 08/12/2026|
 | 7 | Profil et paramètres | `Terminé`  | 08/12/2026|
 | 8 | Navigation et retours à l'utilisateur | `Terminé`  | 08/12/2026|
-| 9 | Design finalisé | `En cours`  | … |
+| 9 | Design finalisé | 11/12/26  |  `Terminé`  |
 | 10 | Jalon final et démonstration | À faire | … |
 
 ---
@@ -58,7 +58,7 @@ la gestion des roles et la securisation des routes
 | Liste des produits avec leur catégorie | [x] | 08/12/2026 |ETU 1|
 | Détail d'un produit | [x] | 08/12/2026 |ETU 1|
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/2026  |ETU 1|
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | 08/12/2026 |ETU 1|
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 09/12/2026 |ETU 1|
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 cles etrangere du categorie dans le produit 
@@ -110,10 +110,10 @@ cles etrangere du categorie dans le produit
 ## Étape 4 : Formulaires complets
 
 - [x] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [x] Saisie conservée après une erreur
 - [x] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|

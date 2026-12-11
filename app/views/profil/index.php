@@ -76,7 +76,10 @@ $roleAdmin = $role === 'administrateur';
 						<div class="field">
 							<label for="email">Adresse e-mail</label>
 							<input type="email" id="email" name="email" value="<?= e($valeurs['email']) ?>" maxlength="190" required autocomplete="email">
-							<p class="field-help">L’adresse doit être unique sur la plateforme.</p>
+							<p class="field-help">L’adresse doit être unique sur la plateforme. Un changement doit être confirmé par un lien envoyé à la nouvelle adresse.</p>
+							<?php if (!empty($emailEnAttente)): ?>
+								<p class="field-help">Changement en attente : <strong><?= e($emailEnAttente) ?></strong> (l’ancienne adresse reste active jusqu’à confirmation).</p>
+							<?php endif; ?>
 							<?php if (isset($erreurs['email'])): ?>
 								<p class="field-error"><?= e($erreurs['email']) ?></p>
 							<?php endif; ?>

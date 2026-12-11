@@ -24,3 +24,8 @@ $router->post('/mot-de-passe-oublie', [AuthController::class, 'oubliMotDePasse']
 // Réinitialisation du mot de passe (jeton dans l'URL)
 $router->get('/reset-mot-de-passe/@jeton', [AuthController::class, 'resetMotDePasse']);
 $router->post('/reset-mot-de-passe/@jeton', [AuthController::class, 'appliquerResetMotDePasse']);
+
+// Vérification de l'adresse e-mail
+$router->get('/verifier-email', [AuthController::class, 'afficherVerificationEmail']);
+$router->post('/verifier-email', [AuthController::class, 'renvoyerVerificationEmail']);
+$router->get('/verifier-email/@jeton', [AuthController::class, 'verifierEmail']);

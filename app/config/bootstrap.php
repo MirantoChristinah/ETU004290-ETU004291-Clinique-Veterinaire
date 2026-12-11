@@ -21,6 +21,7 @@ $app = Flight::app();
 
 // Configuration (retourne un tableau)
 $config = require __DIR__ . $ds . 'config.php';
+$GLOBALS['vetcare_config'] = $config;
 
 /**********************************************
  *                  Session                   *
@@ -54,6 +55,8 @@ require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'csrf.php';
 require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'validation.php';
 require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'auth.php';
 require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'journal.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'config.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'mail.php';
 
 /**********************************************
  *                  Services                  *

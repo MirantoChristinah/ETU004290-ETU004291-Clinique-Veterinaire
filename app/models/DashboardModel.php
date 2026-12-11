@@ -70,45 +70,84 @@ class DashboardModel
 	}
 
 	/**
-	 * Activité des 7 derniers jours (commandes par jour).
+	 * Activité de la période : commandes par jour (ou par mois pour une
+	 * période longue). Le graphique suit ainsi la période choisie.
 	 *
 	 * @return array<int, array{date:string,label:string,total:int}>
 	 */
-	public function activiteDesSeptDerniersJours(): array
+	public function activite(string $periode = 'semaine'): array
 	{
 		$aujourdhui = new DateTimeImmutable('today', new DateTimeZone('UTC'));
 		$joursSemaine = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-		$jours = [];
+		$moisCourts = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
 
-		for ($decalage = 6; $decalage >= 0; $decalage--) {
-			$date = $aujourdhui->modify('-' . $decalage . ' days');
-			$cle = $date->format('Y-m-d');
-			$jours[$cle] = [
-				'date' => $cle,
-				'label' => $joursSemaine[(int) $date->format('N') - 1],
-				'total' => 0,
-			];
+		[$debut, $fin] = $this->datesPeriode($periode);
+		if ($periode === 'tout') {
+			$minimum = $this->db->query(
+				'SELECT MIN(date(date_commande)) FROM commandes WHERE date_suppression IS NULL'
+			)->fetchColumn();
+			$debutDate = $minimum !== false && $minimum !== null
+				? new DateTimeImmutable((string) $minimum)
+				: $aujourdhui->modify('-11 months');
+			$debutDate = $debutDate->modify('first day of this month');
+			$limite = $aujourdhui->modify('-23 months')->modify('first day of this month');
+			if ($debutDate < $limite) {
+				$debutDate = $limite;
+			}
+			$debut = $debutDate->format('Y-m-d');
+			$fin = $aujourdhui->format('Y-m-d');
 		}
 
-		$requete = $this->db->query(
-			"SELECT date(o.date_commande) AS jour, COUNT(*) AS total
-			 FROM commandes o
-			 JOIN clients c ON c.id = o.client_id
-			 WHERE o.date_suppression IS NULL AND c.date_suppression IS NULL
-			 AND date(o.date_commande) BETWEEN date('now', '-6 days') AND date('now')
-			 GROUP BY date(o.date_commande)"
-		);
+		$parMois = in_array($periode, ['annee', 'tout'], true);
+		$serie = [];
 
-		if ($requete) {
-			foreach ($requete->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
-				$date = (string) ($ligne['jour'] ?? '');
-				if (isset($jours[$date])) {
-					$jours[$date]['total'] = (int) ($ligne['total'] ?? 0);
-				}
+		if ($parMois) {
+			$curseur = new DateTimeImmutable($debut . ' 00:00:00');
+			$dernier = new DateTimeImmutable($fin . ' 00:00:00');
+			for (; $curseur <= $dernier; $curseur = $curseur->modify('+1 month')) {
+				$cle = $curseur->format('Y-m');
+				$serie[$cle] = [
+					'date' => $cle,
+					'label' => $moisCourts[(int) $curseur->format('n') - 1] . ($periode === 'tout' ? ' ' . $curseur->format('y') : ''),
+					'total' => 0,
+				];
+			}
+		} else {
+			$curseur = new DateTimeImmutable($debut . ' 00:00:00');
+			$dernier = new DateTimeImmutable($fin . ' 00:00:00');
+			for (; $curseur <= $dernier; $curseur = $curseur->modify('+1 day')) {
+				$cle = $curseur->format('Y-m-d');
+				$serie[$cle] = [
+					'date' => $cle,
+					'label' => match ($periode) {
+						'jour' => 'Auj.',
+						'mois' => $curseur->format('j'),
+						default => $joursSemaine[(int) $curseur->format('N') - 1],
+					},
+					'total' => 0,
+				];
 			}
 		}
 
-		return array_values($jours);
+		$expression = $parMois ? "strftime('%Y-%m', o.date_commande)" : 'date(o.date_commande)';
+		$requete = $this->db->prepare(
+			"SELECT $expression AS cle, COUNT(*) AS total
+			 FROM commandes o
+			 JOIN clients c ON c.id = o.client_id
+			 WHERE o.date_suppression IS NULL AND c.date_suppression IS NULL
+			   AND date(o.date_commande) BETWEEN :debut AND :fin
+			 GROUP BY $expression"
+		);
+		$requete->execute(['debut' => $debut, 'fin' => $fin]);
+
+		foreach ($requete->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+			$cle = (string) ($ligne['cle'] ?? '');
+			if (isset($serie[$cle])) {
+				$serie[$cle]['total'] = (int) ($ligne['total'] ?? 0);
+			}
+		}
+
+		return array_values($serie);
 	}
 
 	/**

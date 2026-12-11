@@ -68,4 +68,10 @@ return [
 	'application' => [
 		'nom' => 'VetCare',
 	],
+
+	// Envoi des e-mails (réinitialisation, vérification d'adresse).
+	'mail' => [
+		'transport' => 'log',
+		'from' => 'no-reply@vetcare.test',
+	],
 ];
