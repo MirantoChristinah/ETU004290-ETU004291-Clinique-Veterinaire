@@ -2,7 +2,7 @@
 
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
-> L'usage de l'IA est autorisé. Chaque usage se déclare dans la section « Usage de l'IA » et chaque code généré doit être compris, testé et expliqué par les deux membres.
+> L'usage de l'IA est autorisé. Chaque usage se déclare dans la section « Usage de l'IA » et chaque code généré doit être compris, testé et expliqué par ETU 1 et ETU 2 membres.
 
 ## Identité du binôme
 
@@ -110,35 +110,36 @@ WHERE o.date_suppression IS NULL
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-11 | les deux |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-11 | les deux |
-| Activation et désactivation des notifications | [x] | 2026-12-11 | les deux |
-| Préférences enregistrées côté serveur | [x] | 2026-12-11 | les deux |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-11 | les deux |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026| ETU 1 et ETU 2 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026|ETU 1 et ETU 2 |
+| Activation et désactivation des notifications | [x]| 11/12/2026 | ETU 1 et ETU 2 |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur |[x] |11/12/2026 |ETU 1 et ETU 2 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-Tableau PHP centralisé dans `app/helpers/i18n.php` (fonction `traductions_app()`), avec une clé par libellé (`nav.dashboard`, `action.save`, etc.) et deux langues (`fr`, `en`). La fonction `t($cle)` renvoie le libellé de la langue active (stockée en session, chargée depuis la base). Justification : solution simple, sans dépendance externe, suffisante pour les libellés principaux du menu et des actions ; facile à compléter.
-
+-Les traductions sont regroupées dans le fichier `app/helpers/lang.php`. Chaque texte possède une clé, par exemple `nav.dashboard` ou `action.save`, avec une traduction en français et en anglais.
+-La fonction `tranduction($cle)` permet d'afficher automatiquement le texte dans la langue choisie par l'utilisateur. Cette langue est enregistrée dans la session et chargée depuis la base de données.
+-Justification : Cette solution est simple, ne nécessite aucune bibliothèque externe et permet d'ajouter facilement de nouvelles traductions.
 ---
 
 ## Étape 4 : Gestion de la perte de connexion
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-11 | les deux |
-| Saisie du formulaire conservée après l'échec | [x] | 2026-12-11 | les deux |
-| Bouton pour réessayer | [x] | 2026-12-11 | les deux |
-| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | les deux |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-11 | les deux |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/2026 | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [x] | 11/12/2026 | ETU 2 |
+| Bouton pour réessayer | [x] | 11/12/2026 | ETU 2 |
+| Détection de l'état en ligne ou hors ligne | [x] | 11/12/2026 | ETU 1 et ETU 2 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU 1 et ETU 2 |
 
-**Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
+**Méthode du test et résultat :**
 
-Test via les outils navigateur (DevTools > Network > « Offline ») puis soumission d’un formulaire (AJAX et formulaire classique). Résultat : une bannière « Connexion perdue » s’affiche, l’envoi est bloqué côté client quand hors ligne, les champs restent remplis, un bouton « Réessayer » permet de relancer l’envoi après retour du réseau.
+J'ai coupé la connexion dans le navigateur (DevTools > Network > Offline), puis j'ai envoyé un formulaire. Résultat : un message « Connexion perdue » s'affiche, l'envoi est bloqué et les champs restent remplis. Un bouton « Réessayer » permet de renvoyer le formulaire après le retour de la connexion.
 
-**Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
+**Pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-Si le serveur a déjà traité la requête mais que la réponse est perdue (coupure réseau), le client croit l’envoi échoué et renvoie les mêmes données : le serveur crée alors un second enregistrement. On limite ce risque en désactivant le bouton pendant l’envoi (pas de double-clic), en n’ayant pas de renvoi automatique, et en gardant la saisie pour un réessai volontaire. Pour une protection complète, il faudrait un jeton d’idempotence côté serveur (à noter comme amélioration).
+Si le serveur reçoit les données mais que la réponse est perdue, l'utilisateur peut renvoyer le formulaire sans savoir que le premier envoi a réussi. Cela peut créer un doublon. Pour éviter ce problème, on bloque le bouton pendant l'envoi et on ne renvoie pas automatiquement les données. Une protection complète nécessiterait une vérification supplémentaire côté serveur.
 
 ---
 
@@ -151,16 +152,19 @@ Si le serveur a déjà traité la requête mais que la réponse est perdue (coup
 - [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** La traduction ne couvre que les libellés principaux (menu/actions) et pas tout le contenu des pages. La protection anti-doublon repose sur le blocage du double envoi côté client (pas de jeton d’idempotence serveur). La détection « hors ligne » dépend du navigateur (`navigator.onLine`) et ne couvre pas tous les cas de panne serveur. L’alerte stock utilise un seuil fixe (5) et non configurable par produit.
-
+**Faiblesses connues du projet, expliquées honnêtement :** 
+- La traduction concerne seulement le menu et les actions principales.
+- Le système évite les doubles envois, mais ne garantit pas une protection complète.
+- La détection de la perte de connexion ne détecte pas toutes les pannes du serveur.
+- L'alerte de stock utilise toujours le même seuil : 5 unités.
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
@@ -183,15 +187,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| génération de code| chat gpt | creer moi ce fichier qui contient ces list de fonctionnalites | oui  | la page marche |
+|correction d'erreur | chat gpt | corrige moi cette erreur | oui | l erreur marche |
+|explication | chat gpt | a qoui ca sert | oui | rien |
+|idée de conception | chat gpt | est ce que cette table fonctionne | oui | ca marche| 
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
-
-…
+les routes ne coincide pas 
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
-
-…
+on connait des variables qu on ignorer completemnt l ' existance 
 
 ---
 
@@ -199,26 +204,27 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
-
+| Date       | Durée | Réalisé | Reste à faire | Blocages |
+|------------|-------|---------|---------------|----------|
+| 08/12/2026 | 45min | Mise en place de la corbeille, de la restauration et de la suppression définitive des éléments. | Ajouter les règles de restauration des données liées. | Aucun blocage important. |
+| 09/12/2026 | 40min | Ajout de la traçabilité des restaurations et des suppressions dans le journal des actions. | Terminer les alertes du tableau de bord et les préférences. | Aucun blocage important. |
+| 11/12/2026 | 2h| Ajout des alertes de stock bas et des commandes en retard, gestion de la langue, des notifications et de la perte de connexion. | Terminer les tests, vérifier le projet et préparer la démonstration. | Quelques ajustements et vérifications à faire. |
 ---
 
 ## Répartition du travail pour la partie 2
 
 | Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+|--------|---------------------------|
+| Membre 1 (ETU 1) | Ajout de la traçabilité des actions dans le journal, gestion des règles de restauration des données liées, participation aux alertes du tableau de bord, gestion des préférences et de la langue. Mise en place de la détection de la perte de connexion et du message d'erreur. |
+| Membre 2 (ETU 2) | Réalisation de la corbeille, de la restauration et de la suppression définitive. Ajout des alertes de stock bas et des commandes en retard. Gestion des liens vers les listes filtrées, conservation des formulaires après une perte de connexion et ajout du bouton pour réessayer. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :**  la selection des langues 
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** le 
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
