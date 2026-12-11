@@ -161,6 +161,102 @@ class CommandeModel
 		}
 	}
 
+	/**
+	 * Modifie une commande et remplace ses lignes.
+	 * Le prix unitaire d'un produit déjà présent est conservé.
+	 */
+	public function update(int $id, array $data): void
+	{
+		$ancienne = $this->find($id);
+		if ($ancienne === null) {
+			throw new \DomainException('Commande introuvable.');
+		}
+
+		$anciensPrix = [];
+		foreach ($ancienne['lignes'] as $ligne) {
+			$anciensPrix[(int) $ligne['produit_id']] = (int) $ligne['prix_unitaire'];
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$update = $this->db->prepare(
+				'UPDATE commandes
+				 SET client_id = :client_id,
+				     animal_id = :animal_id,
+				     statut = :statut,
+				     notes = :notes,
+				     date_modification = datetime("now")
+				 WHERE id = :id AND date_suppression IS NULL'
+			);
+			$update->execute([
+				'client_id' => (int) $data['client_id'],
+				'animal_id' => $data['animal_id'] === '' ? null : (int) $data['animal_id'],
+				'statut' => $data['statut'],
+				'notes' => trim($data['notes']) ?: null,
+				'id' => $id,
+			]);
+			if ($update->rowCount() !== 1) {
+				throw new \DomainException('Commande introuvable.');
+			}
+
+			$delete = $this->db->prepare('DELETE FROM lignes_commande WHERE commande_id = :id');
+			$delete->execute(['id' => $id]);
+
+			$line = $this->db->prepare(
+				'INSERT INTO lignes_commande (commande_id, produit_id, quantite, prix_unitaire)
+				 SELECT :commande_id, id, :quantite, COALESCE(:prix_unitaire, prix_unitaire)
+				 FROM produits
+				 WHERE id = :produit_id AND date_suppression IS NULL AND est_actif = 1'
+			);
+			foreach ($data['lignes'] as $entry) {
+				$produitId = (int) $entry['produit_id'];
+				$line->execute([
+					'commande_id' => $id,
+					'produit_id' => $produitId,
+					'quantite' => (int) $entry['quantite'],
+					'prix_unitaire' => $anciensPrix[$produitId] ?? null,
+				]);
+				if ($line->rowCount() !== 1) {
+					throw new \DomainException('Un produit sélectionné est indisponible.');
+				}
+			}
+
+			$total = $this->db->prepare(
+				'UPDATE commandes SET montant_total =
+					(SELECT COALESCE(SUM(total_ligne), 0) FROM lignes_commande WHERE commande_id = :id)
+				WHERE id = :id'
+			);
+			$total->execute(['id' => $id]);
+			$this->db->commit();
+		} catch (\Throwable $error) {
+			$this->db->rollBack();
+			throw $error;
+		}
+	}
+
+	/**
+	 * Change uniquement le statut d'une commande.
+	 */
+	public function changerStatut(int $id, string $statut): bool
+	{
+		$stmt = $this->db->prepare(
+			'UPDATE commandes
+			 SET statut = :statut, date_modification = datetime("now")
+			 WHERE id = :id AND date_suppression IS NULL'
+		);
+		$stmt->execute(['statut' => $statut, 'id' => $id]);
+		return $stmt->rowCount() === 1;
+	}
+
+	public function transitionAutorisee(string $actuel, string $nouveau): bool
+	{
+		if ($actuel === $nouveau) {
+			return true;
+		}
+
+		return in_array($nouveau, self::TRANSITIONS[$actuel] ?? [], true);
+	}
+
 	public function softDelete(int $id): bool
 	{
 		$stmt = $this->db->prepare(

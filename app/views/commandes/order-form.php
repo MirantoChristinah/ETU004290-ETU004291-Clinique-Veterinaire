@@ -3,7 +3,7 @@
 <?php if (!$clients): ?><p class="notice notice-error">Créez d’abord un client pour enregistrer une commande.</p><?php endif; ?>
 <?php if (!$products): ?><p class="notice notice-error">Aucun produit ou service actif n’est disponible dans le catalogue.</p><?php endif; ?>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-<form class="clinic-form clinic-order-form" method="post" action="/commandes">
+<form class="clinic-form clinic-order-form" method="post" action="<?= $isEdition ? '/commandes/' . (int) $order['id'] . '/modifier' : '/commandes' ?>">
 	<input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>">
 	<section class="clinic-form-section" aria-labelledby="commande-client">
 		<header class="clinic-form-section-heading"><h2 id="commande-client">1. Client et animal</h2></header>
@@ -47,7 +47,7 @@
 		</div>
 	</section>
 	<footer class="clinic-form-actions">
-		<a class="button button-secondary" href="/commandes">Annuler</a>
-		<button class="button" type="submit" <?= !$clients || !$products ? 'disabled' : '' ?>><span aria-hidden="true">▣</span> Enregistrer la commande</button>
+		<a class="button button-secondary" href="<?= $isEdition ? '/commandes/' . (int) $order['id'] : '/commandes' ?>">Annuler</a>
+		<button class="button" type="submit" <?= !$clients || !$products ? 'disabled' : '' ?>><span aria-hidden="true">▣</span> <?= $isEdition ? 'Enregistrer les modifications' : 'Enregistrer la commande' ?></button>
 	</footer>
 </form>

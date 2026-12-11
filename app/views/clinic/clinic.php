@@ -45,7 +45,7 @@ switch ($view) {
 		$pageTitle = 'Commande #' . (string) ($order['id'] ?? '');
 		break;
 	case 'order-form':
-		$pageTitle = 'Nouvelle commande';
+		$pageTitle = !empty($order['id']) ? 'Modifier la commande #' . (int) $order['id'] : 'Nouvelle commande';
 		break;
 }
 $pageDescription = [
@@ -73,9 +73,7 @@ if ($view === 'clients' && $canEditBusiness) {
 } elseif ($view === 'animal-form') {
 	$topAction = ['href' => '/animaux', 'label' => 'Retour aux animaux', 'style' => 'btn-secondary', 'icon' => '←'];
 } elseif ($view === 'order-form') {
-	$topAction = !empty($order['id'])
-		? ['href' => '/commandes/' . $order['id'], 'label' => 'Retour à la commande', 'style' => 'btn-secondary', 'icon' => '←']
-		: ['href' => '/commandes', 'label' => 'Retour aux commandes', 'style' => 'btn-secondary', 'icon' => '←'];
+	$topAction = ['href' => '/commandes', 'label' => 'Retour aux commandes', 'style' => 'btn-secondary', 'icon' => '←'];
 }
 $messages = function_exists('lire_flash') ? lire_flash() : [];
 if (!empty($flash) && is_array($flash)) {

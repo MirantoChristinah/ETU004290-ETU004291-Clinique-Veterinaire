@@ -223,10 +223,10 @@ Le `DocumentRoot` doit pointer vers le dossier `public/`. Le fichier
 `public/.htaccess` réécrit les URL vers `public/index.php` ; le module
 `mod_rewrite` doit être activé.
 
-## Base de données
+## Limites connues
 
-Le schéma ne contient pas de trigger. Les modèles mettent explicitement à jour
-`date_modification` lors des modifications. Le calcul de `montant_total` des
-commandes devra être effectué par le modèle des commandes lors de l'ajout ou de
-la suppression d'une ligne de commande.
-,,,
+- Le projet est prévu pour un usage local ou une démonstration.
+- Aucun envoi réel d'e-mail : la réinitialisation de mot de passe reste à
+  brancher sur un service d'e-mail.
+- Le graphique du tableau de bord montre toujours les sept derniers jours, même
+  lorsque la période choisie est plus longue.

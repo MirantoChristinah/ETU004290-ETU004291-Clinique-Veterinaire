@@ -1,5 +1,25 @@
-<p class="breadcrumb"><a href="/commandes">Commandes</a> / Détail</p>
-<?php if ($canDeleteBusiness): ?><div class="clinic-record-actions"><form method="post" action="/commandes/<?= $e($order['id']) ?>/supprimer" data-confirm="Déplacer cette commande dans la corbeille ?"><input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><button class="button button-danger" type="submit">Supprimer</button></form></div><?php endif; ?>
+<?php
+$estFinal = statut_commande_final((string) $order['statut']);
+$peutModifier = $canEditBusiness
+	&& !$estFinal
+	&& ($role === 'gestionnaire' || (int) $order['utilisateur_id'] === (int) ($user['id'] ?? 0));
+?>
+<p class="breadcrumb"><a href="/commandes">Commandes</a> / Détail #<?= (int) $order['id'] ?></p>
+<?php if ($peutModifier || $canDeleteBusiness): ?>
+	<div class="clinic-record-actions">
+		<div class="actions">
+			<?php if ($peutModifier): ?>
+				<a class="button" href="/commandes/<?= (int) $order['id'] ?>/modifier">Modifier</a>
+			<?php endif; ?>
+			<?php if ($canDeleteBusiness): ?>
+				<form method="post" action="/commandes/<?= $e($order['id']) ?>/supprimer" data-confirm="Déplacer cette commande dans la corbeille ?"><input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><button class="button button-danger" type="submit">Supprimer</button></form>
+			<?php endif; ?>
+			<?php if ($role === 'gestionnaire' && !$estFinal): ?>
+				<form method="post" action="/commandes/<?= (int) $order['id'] ?>/statut" data-confirm="Annuler cette commande ?"><input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>"><input type="hidden" name="statut" value="cancelled"><button class="button button-danger" type="submit">Annuler la commande</button></form>
+			<?php endif; ?>
+		</div>
+	</div>
+<?php endif; ?>
 <section class="panel definition-list"><dl><dt>Client</dt><dd><a href="/clients/<?= $e($order['client_id']) ?>"><?= $e($order['client_prenom'] . ' ' . $order['client_nom']) ?></a></dd>
 	<dt>Animal</dt><dd><?= $e($order['animal_nom'] ?: 'Non précisé') ?></dd><dt>Date</dt><dd><?= $e($order['date_commande']) ?></dd>
 	<dt>Statut</dt><dd><span class="dashboard-status <?= e(classe_statut_commande((string) $order['statut'])) ?>"><?= e(libelle_statut_commande((string) $order['statut'])) ?></span></dd>

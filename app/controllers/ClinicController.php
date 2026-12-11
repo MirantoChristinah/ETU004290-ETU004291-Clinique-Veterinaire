@@ -231,13 +231,31 @@ class ClinicController
 	public function orderForm(?string $id = null): void
 	{
 		$this->requireBusinessEditor();
+		$order = [
+			'id' => null,
+			'client_id' => '',
+			'animal_id' => '',
+			'statut' => 'draft',
+			'notes' => '',
+			'lignes' => [],
+		];
+
+		if ($id !== null) {
+			$order = $this->orderForEditor($id);
+			if (statut_commande_final((string) $order['statut'])) {
+				$this->flash('error', 'Une commande livrée ou annulée ne peut plus être modifiée.');
+				$this->app->redirect('/commandes/' . (int) $order['id']);
+				return;
+			}
+		}
 
 		$this->render('order-form', [
 			'clients' => $this->orders->activeClients(),
 			'animals' => $this->orders->activeAnimals(),
 			'products' => $this->orders->activeProducts(),
 			'errors' => [],
-			'order' => ['client_id' => '', 'animal_id' => '', 'statut' => 'en_attente', 'notes' => '', 'lignes' => []],
+			'order' => $order,
+			'isEdition' => $id !== null,
 		]);
 	}
 
@@ -245,6 +263,17 @@ class ClinicController
 	{
 		$this->requireBusinessEditor();
 		$this->requireCsrf();
+
+		$existante = null;
+		if ($id !== null) {
+			$existante = $this->orderForEditor($id);
+			if (statut_commande_final((string) $existante['statut'])) {
+				$this->flash('error', 'Une commande livrée ou annulée ne peut plus être modifiée.');
+				$this->app->redirect('/commandes/' . (int) $existante['id']);
+				return;
+			}
+		}
+
 		$data = [
 			'id' => $existante['id'] ?? null,
 			'client_id' => trim((string) ($_POST['client_id'] ?? '')),
@@ -253,9 +282,6 @@ class ClinicController
 			'notes' => trim((string) ($_POST['notes'] ?? '')),
 			'lignes' => $this->orderLines(),
 		];
-		if ($recordId !== null) {
-			$data['id'] = $recordId;
-		}
 		$errors = [];
 		if (!filter_var($data['client_id'], FILTER_VALIDATE_INT) || !$this->activeClientExists((int) $data['client_id'])) {
 			$errors['client_id'] = 'Sélectionnez un client actif.';
@@ -289,7 +315,16 @@ class ClinicController
 			return;
 		}
 		try {
-			$orderId = $this->orders->create($data, (int) $this->user()['id']);
+			if ($existante !== null) {
+				$this->orders->update((int) $existante['id'], $data);
+				$orderId = (int) $existante['id'];
+				$action = 'modification';
+				$message = 'Commande modifiée.';
+			} else {
+				$orderId = $this->orders->create($data, (int) $this->user()['id']);
+				$action = 'creation';
+				$message = 'Commande créée.';
+			}
 		} catch (\DomainException $error) {
 			$this->render('order-form', [
 				'clients' => $this->orders->activeClients(), 'animals' => $this->orders->activeAnimals(),
@@ -298,8 +333,8 @@ class ClinicController
 			]);
 			return;
 		}
-		$this->log('creation', 'commande', $orderId);
-		$this->flash('success', 'Commande créée.');
+		$this->log($action, 'commande', $orderId);
+		$this->flash('success', $message);
 		$this->app->redirect('/commandes/' . $orderId);
 	}
 
