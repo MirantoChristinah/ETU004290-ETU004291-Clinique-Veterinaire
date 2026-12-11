@@ -55,10 +55,10 @@ $fin = min($total, $page * $parPage);
 
 $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 	if ($tri !== $colonne) {
-		return '↕';
+		return '';
 	}
 
-	return $ordre === 'asc' ? '▲' : '▼';
+	return $ordre === 'asc' ? '↑' : '↓';
 };
 ?>
 
@@ -74,7 +74,7 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 			<?php if ($role === 'gestionnaire'): ?>
 				<div class="dashboard-actions">
 					<a class="btn btn-secondary btn-small" href="/categories">Gérer les catégories</a>
-					<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true">＋</span> Nouveau produit / service</a>
+					<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Nouveau produit / service</a>
 				</div>
 			<?php endif; ?>
 		</header>
@@ -94,7 +94,7 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 				<form method="get" action="/produits" class="product-filter-bar" role="search">
 					<label class="product-search">
 						<span class="visually-hidden">Rechercher un produit ou service</span>
-						<span aria-hidden="true">⌕</span>
+						<span aria-hidden="true"><?= icone_svg('recherche') ?></span>
 						<input type="search" name="q" value="<?= e($filtres['recherche']) ?>" placeholder="Rechercher un produit ou soin…">
 					</label>
 					<input type="hidden" name="categorie" value="<?= $filtres['categorie_id'] === null ? '' : (int) $filtres['categorie_id'] ?>">
@@ -135,7 +135,7 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 
 	<?php if (($filtres['stock'] ?? '') === 'bas'): ?>
 		<p class="notice notice-warning" role="status">
-			<span aria-hidden="true">⚠</span>
+			<span aria-hidden="true"><?= icone_svg('alerte') ?></span>
 			<strong>Alerte stock bas :</strong> affichage des produits dont le stock est à 5 unités ou moins.
 			<a href="/produits">Voir tout le catalogue</a>
 		</p>
@@ -229,9 +229,9 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 								<?php endif; ?>
 							</td>
 							<td class="table-actions">
-								<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>" aria-label="Voir <?= e($produit['nom']) ?>" title="Voir le détail"><span aria-hidden="true">↗</span></a>
+								<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>" aria-label="Voir <?= e($produit['nom']) ?>" title="Voir le détail"><span aria-hidden="true"><?= icone_svg('afficher') ?></span></a>
 								<?php if ($role === 'gestionnaire'): ?>
-									<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>/modifier" aria-label="Modifier <?= e($produit['nom']) ?>" title="Modifier"><span aria-hidden="true">✎</span></a>
+									<a class="product-action" href="/produits/<?= (int) $produit['id'] ?>/modifier" aria-label="Modifier <?= e($produit['nom']) ?>" title="Modifier"><span aria-hidden="true"><?= icone_svg('modifier') ?></span></a>
 									<form
 										method="post"
 										action="/produits/<?= (int) $produit['id'] ?>/supprimer"
@@ -239,7 +239,7 @@ $indicateurTri = function (string $colonne) use ($tri, $ordre): string {
 										data-confirm="Placer « <?= e($produit['nom']) ?> » dans la corbeille ?"
 									>
 										<?= csrf_field() ?>
-										<button type="submit" class="product-action is-danger" aria-label="Supprimer <?= e($produit['nom']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
+										<button type="submit" class="product-action is-danger" aria-label="Supprimer <?= e($produit['nom']) ?>" title="Supprimer"><span aria-hidden="true"><?= icone_svg('supprimer') ?></span></button>
 									</form>
 								<?php endif; ?>
 							</td>

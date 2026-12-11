@@ -37,6 +37,6 @@
 	</section>
 	<footer class="clinic-form-actions">
 		<a class="button button-secondary" href="<?= $editionClient ? '/clients/' . (int) $client['id'] : '/clients' ?>">Annuler</a>
-		<button class="button" type="submit"><span aria-hidden="true">▣</span> Enregistrer le client</button>
+		<button class="button" type="submit"><span aria-hidden="true"><?= icone_svg('sauvegarder') ?></span> Enregistrer le client</button>
 	</footer>
 </form>

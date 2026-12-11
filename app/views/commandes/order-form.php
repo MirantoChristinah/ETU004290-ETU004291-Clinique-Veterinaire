@@ -41,7 +41,7 @@
 			<label><span>Quantité</span><input name="quantite[]" type="number" min="1" step="1" value="<?= $e($formLine['quantite']) ?>" aria-label="Quantité"></label>
 		</div><?php endforeach; ?></div>
 		<?php if (isset($errors['lignes'])): ?><p class="field-error"><?= $e($errors['lignes']) ?></p><?php endif; ?>
-		<button class="button button-secondary order-add-line" type="button" data-add-order-line><span aria-hidden="true">＋</span> Ajouter une ligne</button>
+		<button class="button button-secondary order-add-line" type="button" data-add-order-line><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Ajouter une ligne</button>
 		<template id="order-line-template"><div class="order-line">
 			<label><span>Produit ou service</span><select name="produit_id[]" aria-label="Produit ou service"><option value="">Choisir un article</option><?php foreach ($products as $product): ?><option value="<?= $e($product['id']) ?>"><?= $e($product['nom']) ?> — <?= e(number_format((int) $product['prix_unitaire'], 0, ',', ' ')) ?> Ar</option><?php endforeach; ?></select></label>
 			<label><span>Quantité</span><input name="quantite[]" type="number" min="1" step="1" value="1" aria-label="Quantité"></label>
@@ -53,6 +53,6 @@
 	</section>
 	<footer class="clinic-form-actions">
 		<a class="button button-secondary" href="<?= $isEdition ? '/commandes/' . (int) $order['id'] : '/commandes' ?>">Annuler</a>
-		<button class="button" type="submit" <?= !$clients || !$products ? 'disabled' : '' ?>><span aria-hidden="true">▣</span> <?= $isEdition ? 'Enregistrer les modifications' : 'Enregistrer la commande' ?></button>
+		<button class="button" type="submit" <?= !$clients || !$products ? 'disabled' : '' ?>><span aria-hidden="true"><?= icone_svg('sauvegarder') ?></span> <?= $isEdition ? 'Enregistrer les modifications' : 'Enregistrer la commande' ?></button>
 	</footer>
 </form>

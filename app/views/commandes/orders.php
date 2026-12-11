@@ -14,9 +14,9 @@ $lienTri = function (string $colonne) use ($filters): string {
 };
 $indicateurTri = function (string $colonne) use ($filters): string {
 	if ($filters['sort'] !== $colonne) {
-		return '↕';
+		return '';
 	}
-	return $filters['direction'] === 'asc' ? '▲' : '▼';
+	return $filters['direction'] === 'asc' ? '↑' : '↓';
 };
 ?>
 <form class="filters" method="get" action="/commandes">
@@ -57,7 +57,7 @@ $indicateurTri = function (string $colonne) use ($filters): string {
 </form>
 <?php if (!empty($filters['retard'])): ?>
 	<p class="notice notice-warning" role="status">
-		<span aria-hidden="true">⚠</span>
+		<span aria-hidden="true"><?= icone_svg('alerte') ?></span>
 		<strong>Commandes en retard :</strong> commandes brouillon ou validées depuis 7 jours ou plus.
 		<a href="/commandes">Voir toutes les commandes</a>
 	</p>

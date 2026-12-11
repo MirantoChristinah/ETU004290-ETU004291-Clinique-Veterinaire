@@ -9,7 +9,7 @@ $erreurs = $erreurs ?? [];
 
 <div class="auth-shell">
 	<section class="auth-branding" aria-label="Présentation de VetCare">
-		<a class="auth-logo" href="/accueil"><span aria-hidden="true">🐾</span> VetCare <small>Clinique vétérinaire</small></a>
+		<a class="auth-logo" href="/accueil"><span aria-hidden="true"><?= icone_svg('logo') ?></span> VetCare <small>Clinique vétérinaire</small></a>
 		<div class="auth-brand-copy">
 			<p class="auth-eyebrow">Rejoignez votre clinique</p>
 			<h1>Un espace simple pour mieux prendre soin.</h1>

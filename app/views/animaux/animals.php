@@ -5,9 +5,9 @@ $lienTri = function (string $colonne) use ($filters): string {
 };
 $indicateurTri = function (string $colonne) use ($filters): string {
 	if ($filters['sort'] !== $colonne) {
-		return '↕';
+		return '';
 	}
-	return $filters['direction'] === 'asc' ? '▲' : '▼';
+	return $filters['direction'] === 'asc' ? '↑' : '↓';
 };
 ?>
 <form class="filters" method="get" action="/animaux"><label for="animal-search">Rechercher un animal ou son propriétaire</label>

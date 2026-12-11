@@ -26,10 +26,10 @@ $roleAdmin = $role === 'administrateur';
 			</div>
 			<div class="profile-top-actions">
 				<?php if ($roleGestion): ?>
-					<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true">＋</span> Nouveau produit</a>
+					<a class="btn btn-primary btn-small" href="/produits/nouveau"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Nouveau produit</a>
 				<?php endif; ?>
 				<?php if ($roleAdmin): ?>
-					<a class="btn btn-secondary btn-small" href="/admin/comptes/nouveau"><span aria-hidden="true">♙</span> Ajouter un compte</a>
+					<a class="btn btn-secondary btn-small" href="/admin/comptes/nouveau"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Ajouter un compte</a>
 				<?php endif; ?>
 			</div>
 		</header>

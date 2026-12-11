@@ -25,8 +25,8 @@ $lienPage = static fn(int $numero): string => '/admin/journal?page=' . $numero
 				<p>Administration · Traçabilité des opérations utilisées sur le système.</p>
 			</div>
 			<div class="dashboard-actions">
-				<a class="btn btn-secondary btn-small" href="/clients/new"><span aria-hidden="true">＋</span> Ajouter un client</a>
-				<a class="btn btn-primary btn-small" href="/commandes/new"><span aria-hidden="true">＋</span> Nouvelle commande</a>
+				<a class="btn btn-secondary btn-small" href="/clients/new"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Ajouter un client</a>
+				<a class="btn btn-primary btn-small" href="/commandes/new"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Nouvelle commande</a>
 			</div>
 		</header>
 

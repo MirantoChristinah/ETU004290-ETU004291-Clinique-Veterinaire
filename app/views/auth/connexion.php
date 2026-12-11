@@ -6,7 +6,7 @@ require __DIR__ . '/../layouts/header.php';
 
 <div class="auth-shell">
 	<section class="auth-branding" aria-label="Présentation de VetCare">
-		<a class="auth-logo" href="/accueil"><span aria-hidden="true">🐾</span> VetCare <small>Clinique vétérinaire</small></a>
+		<a class="auth-logo" href="/accueil"><span aria-hidden="true"><?= icone_svg('logo') ?></span> VetCare <small>Clinique vétérinaire</small></a>
 		<div class="auth-brand-copy">
 			<p class="auth-eyebrow">Votre clinique, en un seul espace</p>
 			<h1>Gestion claire des soins, clients et commandes.</h1>

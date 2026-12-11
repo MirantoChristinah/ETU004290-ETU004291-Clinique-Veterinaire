@@ -63,6 +63,6 @@
 	</section>
 	<footer class="clinic-form-actions">
 		<a class="button button-secondary" href="<?= $editionAnimal ? '/animaux/' . (int) $animal['id'] : '/animaux' ?>">Annuler</a>
-		<button class="button" type="submit" <?= !$clients ? 'disabled' : '' ?>><span aria-hidden="true">▣</span> Enregistrer l’animal</button>
+		<button class="button" type="submit" <?= !$clients ? 'disabled' : '' ?>><span aria-hidden="true"><?= icone_svg('sauvegarder') ?></span> Enregistrer l’animal</button>
 	</footer>
 </form>

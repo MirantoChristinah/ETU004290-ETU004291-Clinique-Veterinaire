@@ -86,7 +86,7 @@ $nonceCsp = (string) Flight::get('csp_nonce');
 			</div>
 			<?php if ($workspaceTopAction !== null): ?>
 				<div class="dashboard-actions">
-					<a class="btn btn-primary btn-small" href="<?= e($workspaceTopAction['href']) ?>"><span aria-hidden="true">＋</span> <?= e($workspaceTopAction['label']) ?></a>
+					<a class="btn btn-primary btn-small" href="<?= e($workspaceTopAction['href']) ?>"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> <?= e($workspaceTopAction['label']) ?></a>
 				</div>
 			<?php endif; ?>
 		</header>
@@ -96,7 +96,7 @@ $nonceCsp = (string) Flight::get('csp_nonce');
 <header class="site-header">
 	<div class="container header-inner">
 		<a class="logo" href="/accueil" aria-label="VetCare, accueil">
-			<span aria-hidden="true">🐾</span> VetCare
+			<span aria-hidden="true"><?= icone_svg('logo') ?></span> VetCare
 		</a>
 
 		<?php require __DIR__ . '/menu.php'; ?>
