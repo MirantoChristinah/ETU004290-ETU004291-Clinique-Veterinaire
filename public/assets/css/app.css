@@ -42,6 +42,8 @@ html {
 
 body {
 	margin: 0;
+	width: 100%;
+	max-width: none;
 	font-family: "Commissioner", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
 	color: var(--encre);
 	background: var(--fond-clinique);
@@ -90,7 +92,8 @@ code {
 }
 
 .container {
-	width: min(1120px, calc(100% - 2rem));
+	width: 100%;
+	max-width: 1440px;
 	margin-inline: auto;
 }
 
@@ -665,13 +668,12 @@ tbody tr:hover {
 
 .auth-main {
 	width: 100%;
+	height: 100dvh;
+	min-height: 100dvh;
 	flex: 1;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 0.75rem;
-	padding: 0.5rem;
+	display: block;
+	padding: 0;
+	margin: 0;
 }
 
 .auth-main > .alert {
@@ -681,14 +683,16 @@ tbody tr:hover {
 
 .auth-shell {
 	width: 100%;
-	min-height: calc(100dvh - 1rem);
+	height: 100dvh;
+	max-width: none;
+	min-height: 100dvh;
 	display: grid;
 	grid-template-columns: minmax(17rem, 0.82fr) minmax(25rem, 1.18fr);
-	border: 1px solid #d5dced;
-	border-radius: 12px;
+	border: 0;
+	border-radius: 0;
 	overflow: hidden;
 	background: #f8f9ff;
-	box-shadow: 0 18px 55px rgba(17, 47, 68, 0.12);
+	box-shadow: none;
 }
 
 .auth-branding {
@@ -965,7 +969,7 @@ tbody tr:hover {
 	}
 
 	.auth-content {
-		padding: 1.25rem;
+		padding: clamp(1.25rem, 5vw, 3rem);
 	}
 }
 
@@ -3749,3 +3753,1086 @@ tbody tr:hover {
 		flex: 1;
 	}
 }
+
+/* ===== Alerts dashboard (niveau 3) ===== */
+.dashboard-alerts{margin-top:1rem;}
+.dashboard-alert-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.75rem;}
+.dashboard-alert-item{display:flex;gap:.75rem;align-items:flex-start;padding:.85rem 1rem;border:1px solid #f0d6a8;background:#fffaf0;border-radius:10px;}
+.dashboard-alert-icon{font-size:1.2rem;line-height:1.2;}
+.dashboard-alert-body{flex:1;}
+.dashboard-alert-body p{margin:.2rem 0 0;color:#5a4a2f;}
+.notice-warning{background:#fff8e6;border:1px solid #f0d6a8;color:#5a4a2f;padding:.75rem 1rem;border-radius:8px;}
+.notice-warning a{color:inherit;font-weight:600;}
+
+/* ===== Offline / réseau (niveau 3) ===== */
+.network-banner{display:none;position:sticky;top:0;z-index:1000;padding:.75rem 1rem;text-align:center;font-weight:600;}
+.network-banner.is-offline{display:block;background:#fff1f0;color:#7a1f1f;border-bottom:1px solid #f2caca;}
+.network-banner.is-online{display:block;background:#eefaf1;color:#1f5a2f;border-bottom:1px solid #cfe8d4;}
+.network-banner .retry-btn{margin-left:.75rem;}
+
+/* ===== Preferences ===== */
+.prefs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.pref-card{padding:1rem;border:1px solid #e5e7eb;border-radius:10px;background:#fff;}
+.pref-card label{display:block;font-weight:600;margin-bottom:.35rem;}
+
+/* =========================================================
+   Lisibilité globale VetCare
+   ========================================================= */
+
+body {
+	font-size: 16px;
+	line-height: 1.55;
+}
+
+h1 {
+	font-size: clamp(1.8rem, 2.2vw, 2.25rem);
+}
+
+h2 {
+	font-size: clamp(1.25rem, 1.5vw, 1.55rem);
+}
+
+h3 {
+	font-size: 1.05rem;
+}
+
+p,
+label,
+input,
+select,
+textarea,
+button,
+a,
+td,
+th,
+small,
+code,
+.badge {
+	letter-spacing: 0;
+}
+
+p {
+	line-height: 1.55;
+}
+
+.muted,
+.field-help,
+.field-error,
+.profile-topbar p,
+.dashboard-topbar p,
+.profile-panel-heading p,
+.profile-summary-name p,
+.profile-since,
+.profile-meta,
+.admin-panel-heading p,
+.admin-role-card p,
+.admin-account-cell small,
+.dashboard-kpi > p,
+.dashboard-panel-heading p,
+.dashboard-recent-heading p,
+.product-description,
+.product-results,
+.journal-pagination-footer p {
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.logo,
+.profile-brand {
+	font-size: 1.08rem;
+}
+
+.profile-brand small,
+.profile-nav-heading,
+.profile-user-label small,
+.profile-nav-link.is-disabled small {
+	font-size: 0.75rem;
+}
+
+.profile-nav-link,
+.menu a,
+.link-button,
+.profile-logout,
+.profile-user-label,
+.profile-account-name {
+	font-size: 0.875rem;
+}
+
+.profile-nav-link {
+	min-height: 2.55rem;
+}
+
+.profile-topbar h1,
+.dashboard-topbar h1 {
+	font-size: 1.35rem;
+}
+
+.profile-topbar p,
+.dashboard-topbar p {
+	font-size: 0.875rem;
+}
+
+.btn,
+.button,
+a.button,
+.btn-small,
+.product-filter-submit,
+.product-filter-reset,
+.clinic-content .button {
+	min-height: 44px;
+	font-size: 0.875rem;
+}
+
+.btn-small {
+	padding-inline: 0.75rem;
+}
+
+.field label,
+.profile-panel .field label,
+.clinic-field label,
+.order-line label > span,
+.journal-filter-field label,
+.product-filter-controls select,
+.product-search input,
+.profile-summary-name p,
+.profile-since,
+.profile-meta {
+	font-size: 0.875rem;
+}
+
+.field input,
+.field select,
+.field textarea,
+.profile-panel .field input,
+.clinic-form input:not([type="hidden"]),
+.clinic-form select,
+.clinic-form textarea,
+.auto-workspace-main input,
+.auto-workspace-main select,
+.auto-workspace-main textarea,
+.journal-filter-field select,
+.journal-filter-field input,
+.product-search input,
+.product-filter-controls select {
+	min-height: 44px;
+	font-size: 0.875rem;
+}
+
+th,
+td,
+.product-table th,
+.product-table td,
+.admin-users-table th,
+.admin-users-table td,
+.journal-table th,
+.journal-table td,
+.dashboard-table th,
+.dashboard-table td,
+.clinic-content table th,
+.clinic-content table td {
+	font-size: 0.8125rem;
+}
+
+th,
+.product-table th,
+.admin-users-table th,
+.journal-table th,
+.dashboard-table th,
+.clinic-content table th {
+	font-size: 0.75rem;
+}
+
+.badge,
+.admin-role-badge,
+.admin-status,
+.product-type,
+.product-stock,
+.product-state,
+.journal-action,
+.dashboard-status,
+.public-product-type {
+	font-size: 0.6875rem;
+}
+
+.profile-nav-link,
+.profile-user-label strong,
+.profile-user-label small,
+.profile-panel-heading h2,
+.profile-summary-name h2,
+.admin-panel-heading h2,
+.admin-role-card h2,
+.admin-managed-role-heading h2,
+.dashboard-kpi-label,
+.dashboard-panel-heading h2,
+.dashboard-recent-heading h2,
+.product-name,
+.admin-account-cell strong {
+	line-height: 1.35;
+}
+
+.profile-nav-link,
+.profile-user-label strong,
+.profile-summary-name h2,
+.profile-panel-heading h2,
+.admin-panel-heading h2,
+.admin-role-card h2,
+.admin-managed-role-heading h2,
+.dashboard-kpi-label,
+.dashboard-panel-heading h2,
+.dashboard-recent-heading h2,
+.product-name,
+.admin-account-cell strong {
+	font-size: 0.9375rem;
+}
+
+.profile-user-label small,
+.profile-summary-name p,
+.profile-since,
+.profile-meta,
+.admin-account-cell small,
+.admin-activity-list p,
+.admin-activity-list small,
+.dashboard-kpi > p,
+.dashboard-category-row,
+.product-description,
+.journal-details {
+	font-size: 0.8125rem;
+}
+
+.admin-activity-list p,
+.journal-details,
+.product-description {
+	line-height: 1.45;
+}
+
+.journal-pagination a,
+.journal-pagination span,
+.pagination a,
+.pagination span,
+.product-catalogue .pagination a,
+.product-catalogue .pagination span {
+	min-width: 44px;
+	min-height: 44px;
+	font-size: 0.8125rem;
+}
+
+.journal-pagination .journal-page-edge {
+	min-width: 44px;
+}
+
+code,
+.journal-action,
+.dashboard-reference,
+.product-price {
+	font-family: "Spline Sans Mono", ui-monospace, monospace;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 680px) {
+	body {
+		font-size: 15px;
+	}
+
+	.profile-nav-link {
+		min-height: 44px;
+	}
+
+	.profile-topbar h1,
+	.dashboard-topbar h1 {
+		font-size: 1.2rem;
+	}
+
+	.profile-topbar p,
+	.dashboard-topbar p {
+		font-size: 0.8125rem;
+	}
+
+	table,
+	.product-table,
+	.admin-users-table,
+	.journal-table {
+		min-width: 700px;
+	}
+}
+
+/* ---------- Journal des actions ---------- */
+
+.journal-content {
+	padding-top: 0.75rem;
+}
+
+.journal-filter-card {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(9rem, 1fr)) repeat(2, minmax(8.5rem, 0.8fr));
+	align-items: end;
+	gap: 0.55rem;
+	margin-bottom: 0.75rem;
+	padding: 0.65rem;
+	border: 1px solid #d5dce8;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.journal-filter-field {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.journal-filter-field label {
+	color: #33475b;
+	font-size: 0.68rem;
+	font-weight: 650;
+}
+
+.journal-filter-field select,
+.journal-filter-field input {
+	width: 100%;
+	min-height: 2.25rem;
+	padding: 0.35rem 0.55rem;
+	border: 1px solid #ccd5e2;
+	border-radius: 7px;
+	background: #f7f8fc;
+	color: #20364c;
+	font: inherit;
+	font-size: 0.72rem;
+}
+
+.journal-filter-actions {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.45rem;
+	margin-top: 0.05rem;
+}
+
+.journal-filter-actions .btn {
+	min-height: 2.25rem;
+	font-size: 0.72rem;
+}
+
+.journal-table-card {
+	border: 1px solid #d5dce8;
+	border-radius: 8px;
+	background: #fff;
+	overflow: hidden;
+}
+
+.journal-table-wrapper {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.journal-table {
+	min-width: 760px;
+}
+
+.journal-table th,
+.journal-table td {
+	padding: 0.48rem 0.65rem;
+	font-size: 0.68rem;
+}
+
+.journal-table th {
+	background: #eef3fb;
+	color: #53677d;
+	font-size: 0.61rem;
+}
+
+.journal-table tbody tr:hover {
+	background: #fafcff;
+}
+
+.journal-date {
+	white-space: nowrap;
+	color: #40546a;
+}
+
+.journal-action {
+	display: inline-block;
+	padding: 0.12rem 0.38rem;
+	border: 0;
+	border-radius: 999px;
+	background: #edf1f7;
+	color: #52657a;
+	font-family: "Spline Sans Mono", ui-monospace, monospace;
+	font-size: 0.58rem;
+	font-weight: 700;
+}
+
+.journal-action.is-success {
+	background: var(--menthe);
+	color: var(--vert-900);
+}
+
+.journal-action.is-danger {
+	background: #fee4e2;
+	color: #b42318;
+}
+
+.journal-details {
+	max-width: 22rem;
+	color: #586c80;
+}
+
+.journal-pagination-footer {
+	min-height: 2.8rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.45rem 0.65rem;
+	border-top: 1px solid #e1e7ef;
+}
+
+.journal-pagination-footer p {
+	margin: 0;
+	color: #718096;
+	font-size: 0.65rem;
+}
+
+.journal-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.25rem;
+}
+
+.journal-pagination a,
+.journal-pagination span {
+	min-width: 1.75rem;
+	min-height: 1.75rem;
+	display: inline-grid;
+	place-items: center;
+	padding: 0.2rem 0.4rem;
+	border: 1px solid #d5dce8;
+	border-radius: 5px;
+	color: #40546b;
+	font-size: 0.65rem;
+	text-decoration: none;
+}
+
+.journal-pagination .pagination-current {
+	border-color: var(--bleu-clinique);
+	background: var(--bleu-clinique);
+	color: #fff;
+}
+
+.journal-pagination .pagination-disabled {
+	color: #9aa5b4;
+}
+
+.journal-pagination .journal-page-edge {
+	min-width: auto;
+	padding-inline: 0.55rem;
+}
+
+.journal-pagination .pagination-ellipsis {
+	border: 0;
+	color: #718096;
+}
+
+@media (max-width: 1050px) {
+	.journal-filter-card {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 680px) {
+	.journal-filter-card {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.journal-filter-actions {
+		justify-content: stretch;
+	}
+
+	.journal-filter-actions .btn {
+		flex: 1;
+	}
+
+	.journal-pagination-footer {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}
+
+@media (max-width: 420px) {
+	.journal-filter-card {
+		grid-template-columns: 1fr;
+	}
+
+	.journal-filter-actions {
+		flex-direction: column;
+	}
+}
+
+/* ---------- Icônes SVG VetCare ---------- */
+
+.vetcare-icon {
+	width: 1.1rem;
+	height: 1.1rem;
+	flex: 0 0 1.1rem;
+	display: inline-block;
+	vertical-align: -0.16em;
+}
+
+.profile-brand-icon,
+.auth-logo > span {
+	width: 40px;
+	height: 40px;
+	display: grid;
+	place-items: center;
+	border-radius: 8px;
+}
+
+.profile-brand-icon .vetcare-icon,
+.auth-logo > span .vetcare-icon {
+	width: 22px;
+	height: 22px;
+}
+
+.profile-nav-icon {
+	width: 20px;
+	height: 20px;
+	flex: 0 0 20px;
+	display: inline-grid;
+	place-items: center;
+}
+
+.profile-nav-icon .vetcare-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.dashboard-kpi-icon .vetcare-icon,
+.dashboard-alert-icon .vetcare-icon,
+.public-home-mark .vetcare-icon {
+	width: 20px;
+	height: 20px;
+}
+
+.dashboard-actions .btn > span,
+.profile-top-actions .btn > span,
+.profile-logout > span,
+.clinic-form-actions .button > span,
+.clinic-content .button > span,
+.order-add-line > span,
+.admin-panel-heading > a > span,
+.admin-activity-link > span,
+.product-action,
+.admin-icon-action,
+.dashboard-catalog-link > span {
+	display: inline-grid;
+	place-items: center;
+}
+
+.btn > span[aria-hidden="true"] .vetcare-icon,
+.button > span[aria-hidden="true"] .vetcare-icon,
+.profile-logout .vetcare-icon,
+.admin-icon-action .vetcare-icon,
+.product-action .vetcare-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.public-home-mark {
+	color: #fff;
+}
+
+.public-home-mark .vetcare-icon {
+	width: 52px;
+	height: 52px;
+}
+
+/* ---------- Liste des catégories ---------- */
+
+.categories-content {
+	padding-top: 16px;
+}
+
+.category-table-card {
+	border: 1px solid var(--maquette-border);
+	border-radius: 8px;
+	background: #fff;
+	overflow: hidden;
+}
+
+.category-table-wrapper {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.category-table {
+	min-width: 760px;
+}
+
+.category-table th,
+.category-table td {
+	padding: 10px 14px;
+	border-bottom: 1px solid #edf1f6;
+	vertical-align: middle;
+}
+
+.category-table th {
+	background: #edf3fb;
+	color: #53677d;
+	font-size: 12px;
+	font-weight: 750;
+	text-transform: uppercase;
+}
+
+.category-table tbody tr {
+	min-height: 56px;
+}
+
+.category-table tbody tr:hover {
+	background: #fafcff;
+}
+
+.category-name {
+	color: var(--maquette-blue);
+	font-size: 13px;
+	font-weight: 750;
+	text-decoration: none;
+}
+
+.category-name:hover {
+	text-decoration: underline;
+}
+
+.category-description {
+	max-width: 36rem;
+	color: #68798c;
+	font-size: 12.5px;
+}
+
+.category-product-count {
+	min-width: 24px;
+	height: 24px;
+	display: inline-grid;
+	place-items: center;
+	padding: 0 7px;
+	border-radius: 999px;
+	background: #edf1f7;
+	color: #64748b;
+	font-family: "Spline Sans Mono", ui-monospace, monospace;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.category-product-count.is-active {
+	background: var(--maquette-mint);
+	color: var(--maquette-mint-text);
+}
+
+.category-date {
+	white-space: nowrap;
+	color: #6b7d8e;
+	font-family: "Spline Sans Mono", ui-monospace, monospace;
+	font-size: 11.5px;
+}
+
+.category-actions {
+	white-space: nowrap;
+}
+
+.category-action-form {
+	display: inline;
+	margin: 0;
+}
+
+.category-action {
+	width: 44px;
+	height: 44px;
+	display: inline-grid;
+	place-items: center;
+	margin-left: 4px;
+	border: 1px solid #cbd6e4;
+	border-radius: 7px;
+	background: #fff;
+	color: var(--maquette-blue);
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.category-action .vetcare-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.category-action:hover {
+	border-color: #9fb8d1;
+	background: #f3f7fc;
+}
+
+.category-action.is-danger {
+	border-color: #f2b9b5;
+	background: #fff;
+	color: #b42318;
+}
+
+.category-action.is-danger:hover {
+	border-color: #b42318;
+	background: #fef3f2;
+}
+
+.categories-empty {
+	min-height: 220px;
+	display: grid;
+	place-items: center;
+	align-content: center;
+	border-radius: 8px;
+}
+
+@media (max-width: 680px) {
+	.category-table {
+		min-width: 680px;
+	}
+
+	.category-actions {
+		position: sticky;
+		right: 0;
+		background: #fff;
+	}
+}
+
+/* =========================================================
+   Maquette VetCare — application workspace
+   ========================================================= */
+
+:root {
+	--maquette-blue: #00507d;
+	--maquette-mint: #c4ffcd;
+	--maquette-mint-text: #006d36;
+	--maquette-bg: #f8f9ff;
+	--maquette-border: #dde4ef;
+	--maquette-text: #1d3547;
+	--maquette-muted: #6b7d8e;
+}
+
+.workspace-body {
+	background: var(--maquette-bg);
+}
+
+.profile-shell,
+.dashboard-shell,
+.auto-workspace-shell {
+	width: 100%;
+	min-height: 100dvh;
+	grid-template-columns: 256px minmax(0, 1fr);
+}
+
+.profile-sidebar {
+	width: 256px;
+	padding: 16px 14px 12px;
+	background: #ffffff;
+	border-right: 1px solid var(--maquette-border);
+}
+
+.profile-brand {
+	padding: 0 4px 24px;
+	color: var(--maquette-text);
+}
+
+.profile-brand > span:first-child {
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+	background: var(--maquette-blue);
+}
+
+.profile-nav {
+	gap: 12px;
+}
+
+.profile-nav-heading {
+	color: #718298;
+	font-size: 11px;
+	font-weight: 800;
+	text-transform: uppercase;
+}
+
+.profile-nav-link {
+	min-height: 44px;
+	padding: 8px 10px;
+	border-radius: 7px;
+	color: #2d4659;
+	font-size: 14px;
+}
+
+.profile-nav-link.is-active {
+	background: #e4f1ff;
+	color: var(--maquette-blue);
+}
+
+.profile-nav-link.is-active > span {
+	color: var(--maquette-blue);
+}
+
+.profile-sidebar-account {
+	padding: 10px;
+	border-radius: 8px;
+	border-color: var(--maquette-border);
+	background: #f7f9fd;
+}
+
+.profile-logout,
+.profile-top-actions .btn,
+.dashboard-actions .btn,
+.journal-filter-actions .btn {
+	min-height: 44px;
+}
+
+.profile-workspace,
+.dashboard-workspace,
+.auto-workspace-area {
+	width: 100%;
+	min-height: 100dvh;
+	background: var(--maquette-bg);
+}
+
+.profile-topbar,
+.dashboard-topbar {
+	min-height: 72px;
+	padding: 12px 24px;
+	border-bottom: 1px solid var(--maquette-border);
+	background: #fff;
+}
+
+.profile-topbar h1,
+.dashboard-topbar h1 {
+	font-size: 20px;
+	color: var(--maquette-text);
+}
+
+.profile-topbar p,
+.dashboard-topbar p {
+	font-size: 13px;
+	color: var(--maquette-muted);
+}
+
+.profile-content,
+.dashboard-content,
+.auto-workspace-main {
+	width: 100%;
+	min-height: calc(100dvh - 72px);
+	padding: 16px;
+}
+
+.profile-summary,
+.profile-panel,
+.dashboard-kpi,
+.dashboard-panel,
+.product-catalogue,
+.admin-role-card,
+.admin-users-panel,
+.admin-activity-panel,
+.admin-managed-role,
+.journal-filter-card,
+.journal-table-card,
+.clinic-form-section,
+.clinic-content .panel,
+.auto-workspace-main > .panel,
+.table-wrapper {
+	border: 1px solid var(--maquette-border);
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: none;
+}
+
+.profile-panel-heading,
+.admin-panel-heading,
+.dashboard-panel-heading,
+.dashboard-recent-heading,
+.clinic-form-section-heading {
+	border-bottom-color: #e7ecf3;
+}
+
+.profile-panel-heading h2,
+.admin-panel-heading h2,
+.admin-role-card h2,
+.dashboard-panel-heading h2,
+.dashboard-recent-heading h2,
+.clinic-form-section-heading h2 {
+	color: var(--maquette-text);
+}
+
+.field input,
+.field select,
+.field textarea,
+.profile-panel .field input,
+.clinic-form input:not([type="hidden"]),
+.clinic-form select,
+.clinic-form textarea,
+.auto-workspace-main input,
+.auto-workspace-main select,
+.auto-workspace-main textarea,
+.journal-filter-field input,
+.journal-filter-field select,
+.product-filter-controls select,
+.product-search {
+	min-height: 44px;
+	border: 1px solid #ccd6e4;
+	border-radius: 7px;
+	background: #f8f9ff;
+	color: var(--maquette-text);
+	font-size: 14px;
+}
+
+.field label,
+.profile-panel .field label,
+.clinic-field label,
+.order-line label > span,
+.journal-filter-field label {
+	font-size: 13px;
+	color: var(--maquette-text);
+}
+
+.btn,
+.button,
+.product-filter-submit,
+.product-filter-reset,
+.admin-icon-action {
+	border-radius: 7px;
+}
+
+.btn-primary,
+.button:not(.button-secondary):not(.button-danger),
+.product-filter-submit,
+.admin-icon-action:not(.is-danger) {
+	border-color: var(--maquette-blue);
+	background: var(--maquette-blue);
+	color: #fff;
+}
+
+.btn-secondary,
+.button-secondary,
+.product-filter-reset {
+	border-color: #cbd6e4;
+	background: #fff;
+	color: var(--maquette-blue);
+}
+
+.badge-success,
+.admin-status.is-active,
+.product-stock:not(.product-stock-service):not(.is-empty),
+.product-state.is-active,
+.public-product-type:not(.is-service),
+.dashboard-status.is-paid,
+.journal-action.is-success {
+	background: var(--maquette-mint);
+	color: var(--maquette-mint-text);
+}
+
+th,
+.dashboard-table th,
+.product-table th,
+.admin-users-table th,
+.journal-table th,
+.clinic-content table th {
+	background: #eef3fb;
+	color: #53677d;
+	font-size: 12px;
+	text-transform: uppercase;
+}
+
+td,
+.dashboard-table td,
+.product-table td,
+.admin-users-table td,
+.journal-table td,
+.clinic-content table td {
+	font-size: 13px;
+	color: #40546a;
+}
+
+.dashboard-table th,
+.dashboard-table td,
+.product-table th,
+.product-table td,
+.admin-users-table th,
+.admin-users-table td,
+.journal-table th,
+.journal-table td,
+.clinic-content table th,
+.clinic-content table td {
+	padding: 10px 12px;
+}
+
+.auth-shell {
+	width: 100%;
+	height: 100dvh;
+	min-height: 100dvh;
+	max-width: none;
+	border: 0;
+	border-radius: 0;
+}
+
+.auth-branding {
+	background: linear-gradient(155deg, var(--maquette-blue) 0%, #007f61 100%);
+}
+
+.auth-card {
+	border-radius: 10px;
+}
+
+@media (max-width: 1050px) {
+	.profile-shell,
+	.dashboard-shell,
+	.auto-workspace-shell {
+		grid-template-columns: 208px minmax(0, 1fr);
+	}
+
+	.profile-sidebar {
+		width: 208px;
+	}
+}
+
+@media (max-width: 680px) {
+	.auth-main {
+		height: 100dvh;
+		padding: 0;
+	}
+
+	.auth-shell {
+		width: 100%;
+		height: 100dvh;
+		min-height: 100dvh;
+		border-radius: 0;
+	}
+
+	.profile-shell,
+	.dashboard-shell,
+	.auto-workspace-shell {
+		grid-template-columns: 1fr;
+	}
+
+	.profile-sidebar {
+		width: 100%;
+		height: auto;
+		min-height: 0;
+	}
+
+	.profile-topbar,
+	.dashboard-topbar {
+		min-height: 64px;
+		padding: 12px 16px;
+	}
+
+	.profile-content,
+	.dashboard-content,
+	.auto-workspace-main {
+		padding: 12px 16px 20px;
+	}
+}
+
+/* ===== Fil d'Ariane ===== */
+.breadcrumb{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;font-size:.9rem;margin:0 0 1rem;color:#6b7280;}
+.breadcrumb a{color:#0f766e;text-decoration:none;}
+.breadcrumb a:hover{text-decoration:underline;}
+.breadcrumb-sep{color:#9ca3af;}

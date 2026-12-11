@@ -15,7 +15,7 @@ $produits = $produits ?? [];
 				<a class="btn btn-secondary" href="/inscription">Créer un compte</a>
 			</div>
 		</div>
-		<div class="public-home-mark" aria-hidden="true">🐾</div>
+		<div class="public-home-mark" aria-hidden="true"><?= icone_svg('logo') ?></div>
 	</section>
 
 	<section class="public-home-catalogue" aria-labelledby="titre-produits">

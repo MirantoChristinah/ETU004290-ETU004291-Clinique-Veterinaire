@@ -9,3 +9,7 @@
 /app/log/*.html
 /app/cache/*
 !/app/cache/.gitkeep
+
+# Artefacts locaux
+cookie.txt
+Utilisateurs

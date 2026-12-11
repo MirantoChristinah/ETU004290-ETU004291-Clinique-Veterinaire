@@ -38,7 +38,8 @@ class CommandeModel
 		int $page,
 		string $dateDebut = '',
 		string $dateFin = '',
-		int $perPage = 20
+		int $perPage = 20,
+		bool $enRetard = false
 	): array
 	{
 		$sortColumns = [
@@ -68,6 +69,9 @@ class CommandeModel
 		if ($dateFin !== '') {
 			$conditions[] = 'date(o.date_commande) <= date(:date_fin)';
 			$params['date_fin'] = $dateFin;
+		}
+		if ($enRetard) {
+			$conditions[] = "o.statut IN ('draft', 'validated') AND date(o.date_commande) <= date('now', '-7 days')";
 		}
 		$where = implode(' AND ', $conditions);
 		$count = $this->db->prepare(

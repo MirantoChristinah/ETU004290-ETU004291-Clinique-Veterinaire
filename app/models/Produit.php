@@ -247,6 +247,11 @@ class Produit
 			$parametres[':type'] = $type;
 		}
 
+		$stock = isset($filtres['stock']) && is_string($filtres['stock']) ? $filtres['stock'] : '';
+		if ($stock === 'bas') {
+			$conditions[] = "p.type = 'produit' AND p.quantite_stock <= 5";
+		}
+
 		return [$conditions, $parametres];
 	}
 }

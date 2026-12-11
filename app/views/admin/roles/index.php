@@ -31,7 +31,7 @@ $rolesSysteme = ['utilisateur', 'gestionnaire', 'administrateur'];
 				<footer class="admin-managed-role-footer">
 					<span>Créé le <?= e(formater_date((string) $role['date_creation'])) ?></span>
 					<div>
-						<a class="admin-icon-action" href="/admin/roles/<?= (int) $role['id'] ?>/modifier" aria-label="Modifier le rôle <?= e($role['nom']) ?>" title="Modifier"><span aria-hidden="true">✎</span></a>
+						<a class="admin-icon-action" href="/admin/roles/<?= (int) $role['id'] ?>/modifier" aria-label="Modifier le rôle <?= e($role['nom']) ?>" title="Modifier"><span aria-hidden="true"><?= icone_svg('modifier') ?></span></a>
 						<?php if ($systeme): ?>
 							<span class="admin-managed-role-protected">Protégé</span>
 						<?php elseif ($nbUtilisateurs > 0): ?>
@@ -39,7 +39,7 @@ $rolesSysteme = ['utilisateur', 'gestionnaire', 'administrateur'];
 						<?php else: ?>
 							<form method="post" action="/admin/roles/<?= (int) $role['id'] ?>/supprimer" data-confirm="Supprimer définitivement ce rôle ?">
 								<?= csrf_field() ?>
-								<button type="submit" class="admin-icon-action is-danger" aria-label="Supprimer le rôle <?= e($role['nom']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
+								<button type="submit" class="admin-icon-action is-danger" aria-label="Supprimer le rôle <?= e($role['nom']) ?>" title="Supprimer"><span aria-hidden="true"><?= icone_svg('supprimer') ?></span></button>
 							</form>
 						<?php endif; ?>
 					</div>

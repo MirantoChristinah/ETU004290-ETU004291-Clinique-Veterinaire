@@ -52,7 +52,12 @@ class DashboardModel
 				(SELECT COUNT(*) FROM clients WHERE date_suppression IS NULL) AS clients_actifs,
 				(SELECT COUNT(*) FROM produits
 				 WHERE est_actif = 1 AND date_suppression IS NULL
-				 AND type = 'produit' AND quantite_stock <= 5) AS alertes_stock"
+				 AND type = 'produit' AND quantite_stock <= 5) AS alertes_stock,
+				(SELECT COUNT(*) FROM commandes o
+				 JOIN clients c ON c.id = o.client_id
+				 WHERE o.date_suppression IS NULL AND c.date_suppression IS NULL
+				 AND o.statut IN ('draft', 'validated')
+				 AND date(o.date_commande) <= date('now', '-7 days')) AS commandes_en_retard"
 		);
 		$ligne = $requete ? ($requete->fetch(PDO::FETCH_ASSOC) ?: []) : [];
 
@@ -66,6 +71,7 @@ class DashboardModel
 			'commandes_en_attente' => (int) ($ligne['commandes_en_attente'] ?? 0),
 			'clients_actifs' => (int) ($ligne['clients_actifs'] ?? 0),
 			'alertes_stock' => (int) ($ligne['alertes_stock'] ?? 0),
+			'commandes_en_retard' => (int) ($ligne['commandes_en_retard'] ?? 0),
 		];
 	}
 

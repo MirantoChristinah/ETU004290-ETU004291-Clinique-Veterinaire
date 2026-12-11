@@ -46,6 +46,14 @@ class AuthMiddleware
 			exit;
 		}
 
-		$_SESSION['utilisateur'] = session_utilisateur_depuis_ligne($compte);
+		$session = session_utilisateur_depuis_ligne($compte);
+		$_SESSION['utilisateur'] = $session;
+		$this->app->set('current_user', $session);
+
+		if (!isset($_SESSION['preferences']) || ($_SESSION['preferences']['user_id'] ?? null) !== (int) $session['id']) {
+			$preferences = new \app\models\PreferenceModel($this->app->db());
+			$_SESSION['preferences'] = $preferences->getForUser((int) $session['id']);
+			$_SESSION['preferences']['user_id'] = (int) $session['id'];
+		}
 	}
 }

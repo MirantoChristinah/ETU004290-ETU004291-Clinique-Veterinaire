@@ -27,7 +27,7 @@ $descriptionsRoles = [
 			</div>
 			<div class="dashboard-actions">
 				<a class="btn btn-secondary btn-small" href="/admin/roles">Gérer les rôles</a>
-				<a class="btn btn-primary btn-small" href="/admin/comptes/nouveau"><span aria-hidden="true">＋</span> Ajouter un compte</a>
+				<a class="btn btn-primary btn-small" href="/admin/comptes/nouveau"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Ajouter un compte</a>
 			</div>
 		</header>
 
@@ -61,7 +61,7 @@ $descriptionsRoles = [
 							<h2 id="titre-comptes">Comptes utilisateurs</h2>
 							<p><?= count($comptes) ?> comptes enregistrés</p>
 						</div>
-						<a href="/admin/comptes/nouveau">Ajouter <span aria-hidden="true">＋</span></a>
+						<a href="/admin/comptes/nouveau">Ajouter <span aria-hidden="true"><?= icone_svg('ajouter') ?></span></a>
 					</div>
 
 					<?php if ($comptes === []): ?>
@@ -101,15 +101,15 @@ $descriptionsRoles = [
 												</span>
 											</td>
 											<td class="admin-account-actions">
-												<a class="admin-icon-action" href="/admin/comptes/<?= (int) $compte['id'] ?>/modifier" aria-label="Modifier <?= e($compte['nom_complet']) ?>" title="Modifier"><span aria-hidden="true">✎</span></a>
+												<a class="admin-icon-action" href="/admin/comptes/<?= (int) $compte['id'] ?>/modifier" aria-label="Modifier <?= e($compte['nom_complet']) ?>" title="Modifier"><span aria-hidden="true"><?= icone_svg('modifier') ?></span></a>
 												<?php if (!$estMoi): ?>
 													<form method="post" action="/admin/comptes/<?= (int) $compte['id'] ?>/basculer" <?= (int) $compte['est_actif'] === 1 ? 'data-confirm="Désactiver ce compte ?"' : '' ?>>
 														<?= csrf_field() ?>
-														<button type="submit" class="admin-icon-action" aria-label="<?= (int) $compte['est_actif'] === 1 ? 'Désactiver' : 'Activer' ?> <?= e($compte['nom_complet']) ?>" title="<?= (int) $compte['est_actif'] === 1 ? 'Désactiver' : 'Activer' ?>"><span aria-hidden="true"><?= (int) $compte['est_actif'] === 1 ? '−' : '✓' ?></span></button>
+														<button type="submit" class="admin-icon-action" aria-label="<?= (int) $compte['est_actif'] === 1 ? 'Désactiver' : 'Activer' ?> <?= e($compte['nom_complet']) ?>" title="<?= (int) $compte['est_actif'] === 1 ? 'Désactiver' : 'Activer' ?>"><span aria-hidden="true"><?= icone_svg((int) $compte['est_actif'] === 1 ? 'desactiver' : 'activer') ?></span></button>
 													</form>
 													<form method="post" action="/admin/comptes/<?= (int) $compte['id'] ?>/supprimer" data-confirm="Supprimer définitivement ce compte ? Cette action est irréversible.">
 														<?= csrf_field() ?>
-														<button type="submit" class="admin-icon-action" aria-label="Supprimer <?= e($compte['nom_complet']) ?>" title="Supprimer"><span aria-hidden="true">×</span></button>
+														<button type="submit" class="admin-icon-action" aria-label="Supprimer <?= e($compte['nom_complet']) ?>" title="Supprimer"><span aria-hidden="true"><?= icone_svg('supprimer') ?></span></button>
 													</form>
 												<?php endif; ?>
 											</td>
@@ -149,7 +149,7 @@ $descriptionsRoles = [
 							<?php endforeach; ?>
 						</ul>
 					<?php endif; ?>
-					<a class="admin-activity-link" href="/admin/journal">Voir le journal complet <span aria-hidden="true">→</span></a>
+					<a class="admin-activity-link" href="/admin/journal">Voir le journal complet <span aria-hidden="true"><?= icone_svg('fleche-droite') ?></span></a>
 				</aside>
 			</div>
 		</div>

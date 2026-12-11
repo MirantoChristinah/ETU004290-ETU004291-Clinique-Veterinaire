@@ -45,38 +45,86 @@ $libelleActivite = [
 					</select>
 					<button class="btn btn-secondary btn-small" type="submit">Appliquer</button>
 				</form>
-				<a class="btn btn-secondary btn-small" href="/clients/new"><span aria-hidden="true">＋</span> Ajouter un client</a>
-				<a class="btn btn-primary btn-small" href="/commandes/new"><span aria-hidden="true">＋</span> Nouvelle commande</a>
+				<a class="btn btn-secondary btn-small" href="/clients/new"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Ajouter un client</a>
+				<a class="btn btn-primary btn-small" href="/commandes/new"><span aria-hidden="true"><?= icone_svg('ajouter') ?></span> Nouvelle commande</a>
 			</div>
 		</header>
 
 		<div class="dashboard-content">
 			<section class="dashboard-kpis" aria-label="Indicateurs de la clinique">
 				<article class="dashboard-kpi">
-					<div class="dashboard-kpi-label"><span><?= e($libelleCommandes) ?></span><span class="dashboard-kpi-icon icon-blue" aria-hidden="true">▣</span></div>
+					<div class="dashboard-kpi-label"><span><?= e($libelleCommandes) ?></span><span class="dashboard-kpi-icon icon-blue" aria-hidden="true"><?= icone_svg('commande') ?></span></div>
 					<strong><?= e((string) $statistiques['commandes_periode']) ?></strong>
 					<p><?= e($statistiques['libelle_periode']) ?> · <a href="<?= e($lienListe) ?>">voir la liste</a></p>
 				</article>
 				<article class="dashboard-kpi">
-					<div class="dashboard-kpi-label"><span><?= e($libelleRevenu) ?></span><span class="dashboard-kpi-icon icon-green" aria-hidden="true">↗</span></div>
+					<div class="dashboard-kpi-label"><span><?= e($libelleRevenu) ?></span><span class="dashboard-kpi-icon icon-green" aria-hidden="true"><?= icone_svg('fleche-droite') ?></span></div>
 					<strong class="dashboard-kpi-money"><?= e(formater_ariary($statistiques['revenue_periode'])) ?></strong>
 					<p>Commandes validées et livrées</p>
 				</article>
 				<article class="dashboard-kpi">
-					<div class="dashboard-kpi-label"><span>Commandes en attente</span><span class="dashboard-kpi-icon icon-amber" aria-hidden="true">⏳</span></div>
+					<div class="dashboard-kpi-label"><span>Commandes en attente</span><span class="dashboard-kpi-icon icon-amber" aria-hidden="true"><?= icone_svg('historique') ?></span></div>
 					<strong><?= e((string) $statistiques['commandes_en_attente']) ?></strong>
 					<p>Brouillons et commandes validées à traiter</p>
 				</article>
 				<article class="dashboard-kpi">
-					<div class="dashboard-kpi-label"><span>Clients actifs</span><span class="dashboard-kpi-icon icon-cyan" aria-hidden="true">♙</span></div>
+					<div class="dashboard-kpi-label"><span>Clients actifs</span><span class="dashboard-kpi-icon icon-cyan" aria-hidden="true"><?= icone_svg('client') ?></span></div>
 					<strong><?= e((string) $statistiques['clients_actifs']) ?></strong>
 					<p>Fiches clients disponibles</p>
 				</article>
 				<article class="dashboard-kpi">
-					<div class="dashboard-kpi-label"><span>Alertes stock</span><span class="dashboard-kpi-icon icon-amber" aria-hidden="true">!</span></div>
+					<div class="dashboard-kpi-label"><span>Alertes stock</span><span class="dashboard-kpi-icon icon-amber" aria-hidden="true"><?= icone_svg('alerte') ?></span></div>
 					<strong><?= e((string) $statistiques['alertes_stock']) ?></strong>
-					<p>Produits à 5 unités ou moins</p>
+					<p>Produits à 5 unités ou moins · <a href="/produits?stock=bas">voir les produits concernés</a></p>
 				</article>
+			</section>
+
+			<?php
+			$alertes = [];
+			if ((int) $statistiques['alertes_stock'] > 0) {
+				$alertes[] = [
+
+					'titre' => 'Stock bas',
+					'message' => (int) $statistiques['alertes_stock'] . ' produit(s) ont un stock à 5 unités ou moins (seuil fixe : 5).',
+					'lien' => '/produits?stock=bas',
+					'action' => 'Voir les produits en stock bas',
+				];
+			}
+			if ((int) ($statistiques['commandes_en_retard'] ?? 0) > 0) {
+				$alertes[] = [
+
+					'titre' => 'Commandes en retard',
+					'message' => (int) $statistiques['commandes_en_retard'] . ' commande(s) brouillon ou validée(s) datent de 7 jours ou plus.',
+					'lien' => '/commandes?retard=1',
+					'action' => 'Voir les commandes en retard',
+				];
+			}
+			?>
+			<section class="dashboard-panel dashboard-alerts" aria-label="Alertes">
+				<div class="dashboard-panel-heading">
+					<div>
+						<h2>Alertes</h2>
+						<p>Points à vérifier, calculés depuis la base de données.</p>
+					</div>
+				</div>
+				<?php if (!notifications_activees()): ?>
+					<p class="dashboard-empty-inline" role="status"><span aria-hidden="true"><?= icone_svg('alerte') ?></span> Les notifications sont désactivées dans vos préférences. <a href="/profil">Modifier</a></p>
+				<?php elseif ($alertes === []): ?>
+					<p class="dashboard-empty-inline" role="status"><span aria-hidden="true"><?= icone_svg('succes') ?></span> Aucune alerte pour le moment.</p>
+				<?php else: ?>
+					<ul class="dashboard-alert-list">
+						<?php foreach ($alertes as $alerte): ?>
+							<li class="dashboard-alert-item">
+								<span class="dashboard-alert-icon" aria-hidden="true"><?= icone_svg('alerte') ?></span>
+								<div class="dashboard-alert-body">
+									<strong><?= e($alerte['titre']) ?></strong>
+									<p><?= e($alerte['message']) ?></p>
+								</div>
+								<a class="btn btn-secondary btn-small" href="<?= e($alerte['lien']) ?>"><?= e($alerte['action']) ?></a>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
 			</section>
 
 			<section class="dashboard-insights" aria-label="Activité et catalogue">
@@ -118,7 +166,7 @@ $libelleActivite = [
 						<?php endforeach; ?>
 					<?php endif; ?>
 					<?php if (in_array($role, ['gestionnaire', 'administrateur'], true)): ?>
-						<a class="dashboard-catalog-link" href="/produits">Gérer le catalogue <span aria-hidden="true">→</span></a>
+						<a class="dashboard-catalog-link" href="/produits">Gérer le catalogue <span aria-hidden="true"><?= icone_svg('fleche-droite') ?></span></a>
 					<?php endif; ?>
 				</div>
 			</section>
@@ -142,7 +190,7 @@ $libelleActivite = [
 							</thead>
 							<tbody>
 								<?php foreach ($commandesRecentes as $commande): ?>
-									
+
 									<tr>
 										<td class="dashboard-reference">CMD-<?= e(str_pad((string) $commande['id'], 4, '0', STR_PAD_LEFT)) ?></td>
 										<td><strong><?= e($commande['client']) ?></strong><?php if (!empty($commande['animal'])): ?><small><?= e($commande['animal']) ?></small><?php endif; ?></td>

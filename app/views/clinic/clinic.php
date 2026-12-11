@@ -69,11 +69,11 @@ if ($view === 'clients' && $canEditBusiness) {
 } elseif ($view === 'orders' && $canEditBusiness) {
 	$topAction = ['href' => '/commandes/new', 'label' => 'Nouvelle commande', 'style' => 'btn-primary'];
 } elseif ($view === 'client-form') {
-	$topAction = ['href' => '/clients', 'label' => 'Retour aux clients', 'style' => 'btn-secondary', 'icon' => '←'];
+	$topAction = ['href' => '/clients', 'label' => 'Retour aux clients', 'style' => 'btn-secondary', 'icon_svg' => 'fleche-gauche'];
 } elseif ($view === 'animal-form') {
-	$topAction = ['href' => '/animaux', 'label' => 'Retour aux animaux', 'style' => 'btn-secondary', 'icon' => '←'];
+	$topAction = ['href' => '/animaux', 'label' => 'Retour aux animaux', 'style' => 'btn-secondary', 'icon_svg' => 'fleche-gauche'];
 } elseif ($view === 'order-form') {
-	$topAction = ['href' => '/commandes', 'label' => 'Retour aux commandes', 'style' => 'btn-secondary', 'icon' => '←'];
+	$topAction = ['href' => '/commandes', 'label' => 'Retour aux commandes', 'style' => 'btn-secondary', 'icon_svg' => 'fleche-gauche'];
 }
 $messages = function_exists('lire_flash') ? lire_flash() : [];
 if (!empty($flash) && is_array($flash)) {
@@ -101,11 +101,35 @@ $nonceCsp = class_exists(\Flight::class) ? (string) \Flight::get('csp_nonce') : 
 					</div>
 					<?php if ($topAction !== null): ?>
 						<div class="dashboard-actions">
-							<a class="btn <?= $e($topAction['style']) ?> btn-small" href="<?= $e($topAction['href']) ?>"><span aria-hidden="true"><?= $e($topAction['icon'] ?? '＋') ?></span> <?= $e($topAction['label']) ?></a>
+							<a class="btn <?= $e($topAction['style']) ?> btn-small" href="<?= $e($topAction['href']) ?>"><span aria-hidden="true"><?= icone_svg($topAction['icon_svg'] ?? 'ajouter') ?></span> <?= $e($topAction['label']) ?></a>
 						</div>
 					<?php endif; ?>
 				</header>
 				<div class="dashboard-content clinic-content">
+					<?php
+					$breadcrumbs = [];
+					$breadcrumbMap = [
+						'client-detail' => [['label' => 'Clients', 'href' => '/clients'], ['label' => $pageTitle, 'href' => null]],
+						'client-form' => [['label' => 'Clients', 'href' => '/clients'], ['label' => $pageTitle, 'href' => null]],
+						'animal-detail' => [['label' => 'Animaux', 'href' => '/animaux'], ['label' => $pageTitle, 'href' => null]],
+						'animal-form' => [['label' => 'Animaux', 'href' => '/animaux'], ['label' => $pageTitle, 'href' => null]],
+						'order-detail' => [['label' => 'Commandes', 'href' => '/commandes'], ['label' => $pageTitle, 'href' => null]],
+						'order-form' => [['label' => 'Commandes', 'href' => '/commandes'], ['label' => $pageTitle, 'href' => null]],
+					];
+					$breadcrumbs = $breadcrumbMap[$view] ?? [];
+					?>
+					<?php if ($breadcrumbs !== []): ?>
+						<nav class="breadcrumb" aria-label="Fil d’Ariane">
+							<?php foreach ($breadcrumbs as $i => $crumb): ?>
+								<?php if (!empty($crumb['href'])): ?>
+									<a href="<?= $e($crumb['href']) ?>"><?= $e($crumb['label']) ?></a>
+								<?php else: ?>
+									<span aria-current="page"><?= $e($crumb['label']) ?></span>
+								<?php endif; ?>
+								<?php if ($i < count($breadcrumbs) - 1): ?><span class="breadcrumb-sep" aria-hidden="true">/</span><?php endif; ?>
+							<?php endforeach; ?>
+						</nav>
+					<?php endif; ?>
 					<?php foreach ($messages as $message): ?>
 						<?php $type = in_array(($message['type'] ?? ''), ['success', 'error', 'info'], true) ? $message['type'] : 'info'; ?>
 						<div class="notice notice-<?= $e($type) ?> alert alert-<?= $e($type) ?>" role="status"><?= $e($message['message'] ?? '') ?></div>

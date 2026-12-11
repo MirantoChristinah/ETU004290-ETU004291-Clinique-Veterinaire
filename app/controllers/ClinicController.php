@@ -206,6 +206,7 @@ class ClinicController
 			'date_fin' => $this->validDateInput((string) ($_GET['date_fin'] ?? '')),
 			'sort' => (string) ($_GET['sort'] ?? 'date_commande'),
 			'direction' => (string) ($_GET['direction'] ?? 'desc'),
+			'retard' => (string) ($_GET['retard'] ?? '') === '1',
 		];
 		$result = $this->orders->listPage(
 			$filters['q'],
@@ -214,7 +215,9 @@ class ClinicController
 			$filters['direction'],
 			$page,
 			$filters['date_debut'],
-			$filters['date_fin']
+			$filters['date_fin'],
+			20,
+			(bool) $filters['retard']
 		);
 		$this->render('orders', ['result' => $result, 'page' => $page, 'filters' => $filters]);
 	}
@@ -409,8 +412,14 @@ class ClinicController
 		$this->requireGestionnaire();
 		$this->requireCsrf();
 		$recordId = $this->id($id);
-		if (!$this->trash->restore($type, $recordId)) {
-			$this->app->halt(404, 'Élément introuvable dans la corbeille.');
+		try {
+			if (!$this->trash->restore($type, $recordId)) {
+				$this->app->halt(404, 'Élément introuvable dans la corbeille.');
+			}
+		} catch (\DomainException $error) {
+			$this->flash('error', $error->getMessage());
+			$this->app->redirect('/corbeille');
+			return;
 		}
 		$this->log('restauration', $type, $recordId);
 		$this->flash('success', 'Élément restauré.');

@@ -57,6 +57,7 @@ require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'auth.php';
 require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'journal.php';
 require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'config.php';
 require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'mail.php';
+require_once __DIR__ . $ds . '..' . $ds . 'helpers' . $ds . 'lang.php';
 
 /**********************************************
  *                  Services                  *
