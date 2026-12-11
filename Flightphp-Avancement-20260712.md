@@ -159,12 +159,16 @@ le requete est enoyer par une du cote client(navigateur) associer a une route , 
 - [x] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
 - [x] Connexion PDO fonctionnelle
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+aucun
 
-…
-
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** aucun
 
 ---
 

@@ -77,7 +77,7 @@ cles etrangere du categorie dans le produit
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | ETU 2|
 | Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026| ETU 2 |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Annulation d'une commande par le gestionnaire | [x] |09/12/2026| ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -95,8 +95,8 @@ cles etrangere du categorie dans le produit
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08/12/2026 | ETU 1 |
 | Recherche textuelle avec délai de déclenchement | [x] | 08/12/2026| ETU 1 et ETU 2|
-| Filtres (statut, date, catégorie) | [x] | 08/12/2026 |  |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [x] | 08/12/2026 |ETU 1 et ETU 2|
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [] | … | … |
 | Message clair quand aucun résultat ne correspond | [x] | 08/12/2026 | ETU 1 et ETU 2|
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
@@ -141,10 +141,10 @@ cles etrangere du categorie dans le produit
 |---|---|---|---|
 | Commandes du jour | [x] | 08/12/2026| ETU 1 et ETU 2|
 | Chiffre d'affaires | [x] | 08/12/2026| ETU 1 et ETU 2 |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
+| Commandes en attente | [x] | 09/12/2026 | ETU 2|
+| Choix de la période | [x] |09/12/2026 |ETU 2|
 | Graphique d'évolution adapté à la donnée | [x] | 08/12/2026| ETU 1|
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Totaux identiques à ceux des listes | [x] | 09/12/2026  | ETU 2|
 
 **Type de graphique choisi et justification :** …
 

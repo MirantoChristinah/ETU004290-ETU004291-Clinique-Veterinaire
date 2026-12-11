@@ -13,13 +13,18 @@ use Tracy\Debugger;
  **********************************************/
 
 /*********************************************
- *           Tracy (développement)            *
+ *       Tracy : debug explicite seulement     *
  *********************************************/
-Debugger::enable();
+// En production, Tracy journalise l'erreur mais n'affiche pas de trace
+// technique au visiteur. Pour retrouver la barre de debug en local :
+//   VETCARE_DEBUG=1 php -S localhost:8000 -t public
+$debug = getenv('VETCARE_DEBUG') === '1';
+Debugger::enable($debug ? Debugger::DEVELOPMENT : Debugger::PRODUCTION);
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log';
-Debugger::$strictMode = true;
+Debugger::$strictMode = $debug;
+Debugger::$showBar = $debug;
 
-if (Debugger::$showBar === true && PHP_SAPI !== 'cli') {
+if ($debug && PHP_SAPI !== 'cli') {
 	(new TracyExtensionLoader($app));
 }
 

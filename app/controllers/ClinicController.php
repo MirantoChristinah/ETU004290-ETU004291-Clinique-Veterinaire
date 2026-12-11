@@ -119,9 +119,13 @@ class ClinicController
 	public function animals(): void
 	{
 		$page = $this->pageNumber();
-		$search = trim((string) ($_GET['q'] ?? ''));
-		$result = $this->animals->listPage($search, $page);
-		$this->render('animals', ['result' => $result, 'page' => $page, 'filters' => ['q' => $search]]);
+		$filters = [
+			'q' => trim((string) ($_GET['q'] ?? '')),
+			'sort' => (string) ($_GET['sort'] ?? 'nom'),
+			'direction' => (string) ($_GET['direction'] ?? 'asc'),
+		];
+		$result = $this->animals->listPage($filters['q'], $page, $filters['sort'], $filters['direction']);
+		$this->render('animals', ['result' => $result, 'page' => $page, 'filters' => $filters]);
 	}
 
 	public function animalDetail(string $id): void
@@ -138,7 +142,7 @@ class ClinicController
 		$this->requireBusinessEditor();
 
 		$animal = $id === null ? [
-			'client_id' => '', 'nom' => '', 'espece' => '', 'race' => '',
+			'client_id' => '', 'nom' => '', 'id_espece' => '', 'id_race' => '',
 			'date_naissance' => '', 'sexe' => 'inconnu', 'poids_kg' => '', 'notes' => '',
 		] : $this->animals->find($this->id($id));
 		if (!$animal) {
@@ -147,6 +151,8 @@ class ClinicController
 		$this->render('animal-form', [
 			'animal' => $animal,
 			'clients' => $this->animals->activeClients(),
+			'especes' => $this->animals->especes(),
+			'races' => $this->animals->races(),
 			'errors' => [],
 		]);
 	}
@@ -162,7 +168,13 @@ class ClinicController
 		}
 		$errors = $this->validateAnimal($data);
 		if ($errors) {
-			$this->render('animal-form', ['animal' => $data, 'clients' => $this->animals->activeClients(), 'errors' => $errors]);
+			$this->render('animal-form', [
+				'animal' => $data,
+				'clients' => $this->animals->activeClients(),
+				'especes' => $this->animals->especes(),
+				'races' => $this->animals->races(),
+				'errors' => $errors,
+			]);
 			return;
 		}
 		$animalId = $this->animals->save($data, $recordId);
@@ -190,11 +202,19 @@ class ClinicController
 		$filters = [
 			'q' => trim((string) ($_GET['q'] ?? '')),
 			'status' => (string) ($_GET['status'] ?? ''),
+			'date_debut' => $this->validDateInput((string) ($_GET['date_debut'] ?? '')),
+			'date_fin' => $this->validDateInput((string) ($_GET['date_fin'] ?? '')),
 			'sort' => (string) ($_GET['sort'] ?? 'date_commande'),
 			'direction' => (string) ($_GET['direction'] ?? 'desc'),
 		];
 		$result = $this->orders->listPage(
-			$filters['q'], $filters['status'], $filters['sort'], $filters['direction'], $page
+			$filters['q'],
+			$filters['status'],
+			$filters['sort'],
+			$filters['direction'],
+			$page,
+			$filters['date_debut'],
+			$filters['date_fin']
 		);
 		$this->render('orders', ['result' => $result, 'page' => $page, 'filters' => $filters]);
 	}
@@ -212,20 +232,12 @@ class ClinicController
 	{
 		$this->requireBusinessEditor();
 
-		$order = ['client_id' => '', 'animal_id' => '', 'statut' => 'en_attente', 'notes' => '', 'lignes' => []];
-		if ($id !== null) {
-			$order = $this->orders->find($this->id($id));
-			if (!$order) {
-				$this->app->halt(404, 'Commande introuvable.');
-			}
-		}
-
 		$this->render('order-form', [
 			'clients' => $this->orders->activeClients(),
 			'animals' => $this->orders->activeAnimals(),
 			'products' => $this->orders->activeProducts(),
 			'errors' => [],
-			'order' => $order,
+			'order' => ['client_id' => '', 'animal_id' => '', 'statut' => 'en_attente', 'notes' => '', 'lignes' => []],
 		]);
 	}
 
@@ -233,14 +245,11 @@ class ClinicController
 	{
 		$this->requireBusinessEditor();
 		$this->requireCsrf();
-		$recordId = $id === null ? null : $this->id($id);
-		if ($recordId !== null && !$this->orders->find($recordId)) {
-			$this->app->halt(404, 'Commande introuvable.');
-		}
 		$data = [
+			'id' => $existante['id'] ?? null,
 			'client_id' => trim((string) ($_POST['client_id'] ?? '')),
 			'animal_id' => trim((string) ($_POST['animal_id'] ?? '')),
-			'statut' => (string) ($_POST['statut'] ?? 'en_attente'),
+			'statut' => (string) ($_POST['statut'] ?? ($existante['statut'] ?? 'draft')),
 			'notes' => trim((string) ($_POST['notes'] ?? '')),
 			'lignes' => $this->orderLines(),
 		];
@@ -258,8 +267,10 @@ class ClinicController
 		)) {
 			$errors['animal_id'] = 'Choisissez un animal actif appartenant au client sélectionné.';
 		}
-		if (!in_array($data['statut'], ['en_attente', 'payee', 'annulee'], true)) {
+		if (!array_key_exists($data['statut'], CommandeModel::STATUTS)) {
 			$errors['statut'] = 'Statut de commande invalide.';
+		} elseif ($existante !== null && !$this->orders->transitionAutorisee((string) $existante['statut'], $data['statut'])) {
+			$errors['statut'] = 'Ce changement de statut n’est pas autorisé.';
 		}
 		if (!$data['lignes']) {
 			$errors['lignes'] = 'Ajoutez au moins un article.';
@@ -273,27 +284,52 @@ class ClinicController
 			$this->render('order-form', [
 				'clients' => $this->orders->activeClients(), 'animals' => $this->orders->activeAnimals(),
 				'products' => $this->orders->activeProducts(), 'errors' => $errors, 'order' => $data,
+				'isEdition' => $existante !== null,
 			]);
 			return;
 		}
 		try {
-			if ($recordId === null) {
-				$orderId = $this->orders->create($data, (int) $this->user()['id']);
-			} else {
-				$this->orders->update($recordId, $data);
-				$orderId = $recordId;
-			}
+			$orderId = $this->orders->create($data, (int) $this->user()['id']);
 		} catch (\DomainException $error) {
 			$this->render('order-form', [
 				'clients' => $this->orders->activeClients(), 'animals' => $this->orders->activeAnimals(),
 				'products' => $this->orders->activeProducts(), 'errors' => ['lignes' => $error->getMessage()],
-				'order' => $data,
+				'order' => $data, 'isEdition' => $existante !== null,
 			]);
 			return;
 		}
-		$this->log($recordId === null ? 'creation' : 'modification', 'commande', $orderId);
-		$this->flash('success', $recordId === null ? 'Commande créée.' : 'Commande modifiée.');
+		$this->log('creation', 'commande', $orderId);
+		$this->flash('success', 'Commande créée.');
 		$this->app->redirect('/commandes/' . $orderId);
+	}
+
+	public function changeOrderStatus(string $id): void
+	{
+		$this->requireBusinessEditor();
+		$this->requireCsrf();
+		$order = $this->orderForEditor($id);
+		$statut = (string) ($_POST['statut'] ?? '');
+
+		if (!array_key_exists($statut, CommandeModel::STATUTS)) {
+			$this->flash('error', 'Statut de commande invalide.');
+			$this->app->redirect('/commandes/' . (int) $order['id']);
+			return;
+		}
+		if (statut_commande_final((string) $order['statut'])) {
+			$this->flash('error', 'Cette commande est déjà livrée ou annulée.');
+			$this->app->redirect('/commandes/' . (int) $order['id']);
+			return;
+		}
+		if (!$this->orders->transitionAutorisee((string) $order['statut'], $statut)) {
+			$this->flash('error', 'Ce changement de statut n’est pas autorisé.');
+			$this->app->redirect('/commandes/' . (int) $order['id']);
+			return;
+		}
+
+		$this->orders->changerStatut((int) $order['id'], $statut);
+		$this->log('changement_statut', 'commande', (int) $order['id']);
+		$this->flash('success', 'Le statut de la commande est maintenant « ' . libelle_statut_commande($statut) . ' ».');
+		$this->app->redirect('/commandes/' . (int) $order['id']);
 	}
 
 	public function deleteOrder(string $id): void
@@ -318,7 +354,9 @@ class ClinicController
 
 	public function trash(): void
 	{
-		$this->requireGestionnaire();
+		if (!in_array($this->role(), ['gestionnaire', 'administrateur'], true)) {
+			$this->app->halt(403, 'Action réservée au gestionnaire et à l’administrateur.');
+		}
 		$page = $this->pageNumber();
 		$this->render('trash', ['result' => $this->trash->listPage($page), 'page' => $page]);
 	}
@@ -338,7 +376,7 @@ class ClinicController
 
 	public function deleteTrashPermanently(string $type, string $id): void
 	{
-		$this->requireGestionnaire();
+		$this->requireAdministrateur();
 		$this->requireCsrf();
 		$recordId = $this->id($id);
 		try {
@@ -396,6 +434,33 @@ class ClinicController
 		if ($this->role() !== 'gestionnaire') {
 			$this->app->halt(403, 'Action réservée au gestionnaire.');
 		}
+	}
+
+	/**
+	 * Suppression définitive depuis la corbeille : administrateur uniquement.
+	 */
+	private function requireAdministrateur(): void
+	{
+		if ($this->role() !== 'administrateur') {
+			$this->app->halt(403, 'La suppression définitive est réservée à l’administrateur.');
+		}
+	}
+
+	/**
+	 * Charge une commande modifiable par l'utilisateur courant.
+	 * Un utilisateur ne peut modifier que ses propres commandes ; le
+	 * gestionnaire peut modifier toutes les commandes.
+	 */
+	private function orderForEditor(string $id): array
+	{
+		$order = $this->orders->find($this->id($id));
+		if ($order === null) {
+			$this->app->halt(404, 'Commande introuvable.');
+		}
+		if ($this->role() !== 'gestionnaire' && (int) $order['utilisateur_id'] !== (int) $this->user()['id']) {
+			$this->app->halt(403, 'Vous ne pouvez modifier que vos propres commandes.');
+		}
+		return $order;
 	}
 
 	private function requireCsrf(): void
@@ -467,8 +532,8 @@ class ClinicController
 		return [
 			'client_id' => trim((string) ($_POST['client_id'] ?? '')),
 			'nom' => trim((string) ($_POST['nom'] ?? '')),
-			'espece' => trim((string) ($_POST['espece'] ?? '')),
-			'race' => trim((string) ($_POST['race'] ?? '')),
+			'id_espece' => trim((string) ($_POST['id_espece'] ?? '')),
+			'id_race' => trim((string) ($_POST['id_race'] ?? '')),
 			'date_naissance' => trim((string) ($_POST['date_naissance'] ?? '')),
 			'sexe' => (string) ($_POST['sexe'] ?? 'inconnu'),
 			'poids_kg' => trim((string) ($_POST['poids_kg'] ?? '')),
@@ -485,9 +550,22 @@ class ClinicController
 		if ($data['nom'] === '' || $this->textLength($data['nom']) > 100) {
 			$errors['nom'] = 'Le nom est obligatoire (100 caractères maximum).';
 		}
-		if ($data['espece'] === '' || $this->textLength($data['espece']) > 100) {
-			$errors['espece'] = 'L’espèce est obligatoire (100 caractères maximum).';
+
+		$especeId = filter_var($data['id_espece'], FILTER_VALIDATE_INT);
+		if ($especeId === false || $especeId < 1 || !$this->animals->especeExists((int) $especeId)) {
+			$errors['id_espece'] = 'Sélectionnez une espèce valide.';
+			$especeId = false;
 		}
+
+		if ($data['id_race'] !== '') {
+			$raceId = filter_var($data['id_race'], FILTER_VALIDATE_INT);
+			if ($raceId === false || $raceId < 1) {
+				$errors['id_race'] = 'Sélectionnez une race valide.';
+			} elseif ($especeId !== false && !$this->animals->raceBelongsToEspece((int) $raceId, (int) $especeId)) {
+				$errors['id_race'] = 'La race sélectionnée ne correspond pas à l’espèce.';
+			}
+		}
+
 		if (!in_array($data['sexe'], ['male', 'femelle', 'inconnu'], true)) {
 			$errors['sexe'] = 'Sélectionnez une valeur valide.';
 		}
@@ -532,6 +610,18 @@ class ClinicController
 	{
 		$parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
 		return $parsed !== false && $parsed->format('Y-m-d') === $date && $date <= date('Y-m-d');
+	}
+
+	/**
+	 * Vérifie le format d'une date utilisée dans un filtre.
+	 */
+	private function validDateInput(string $date): string
+	{
+		if ($date === '') {
+			return '';
+		}
+		$parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		return $parsed !== false && $parsed->format('Y-m-d') === $date ? $date : '';
 	}
 
 	private function textLength(string $value): int

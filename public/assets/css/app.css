@@ -872,6 +872,39 @@ tbody tr:hover {
 	font-weight: 600;
 }
 
+.auth-card .password-input {
+	position: relative;
+}
+
+.auth-card .password-input > input {
+	padding-right: 7rem;
+}
+
+.auth-card .password-toggle {
+	position: absolute;
+	top: 50%;
+	right: 0.55rem;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0.3rem;
+	border-radius: 5px;
+	color: #667487;
+	font-size: 0.72rem;
+	font-weight: 600;
+	cursor: pointer;
+	user-select: none;
+}
+
+.auth-card .field .password-toggle input {
+	width: 0.95rem;
+	height: 0.95rem;
+	min-height: 0;
+	margin: 0;
+	accent-color: var(--bleu-clinique);
+}
+
 .auth-card .field input {
 	min-height: 2.65rem;
 	border-color: #cbd4e4;
@@ -2850,6 +2883,14 @@ tbody tr:hover {
 .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .actions a { color: #0f6b43; font-weight: 600; text-decoration: none; font-size: 0.82rem; }
 .actions a:hover { text-decoration: underline; }
+.actions a.button,
+.actions a.btn { color: #fff; text-decoration: none; }
+.actions a.button:hover,
+.actions a.btn:hover { color: #fff; }
+.actions a.button-secondary,
+.actions a.btn-secondary { color: var(--bleu-clinique); }
+.actions a.button-secondary:hover,
+.actions a.btn-secondary:hover { color: var(--vert-900); }
 
 .filters { margin: 1rem 0; }
 .filters label { display: block; margin-bottom: 0.4rem; font-size: 0.82rem; font-weight: 600; color: #304653; }
@@ -3657,4 +3698,54 @@ tbody tr:hover {
 .clinic-content .table-wrap th,
 .clinic-content > table th {
 	font-size: 0.75rem;
+}
+
+/* Tableau de bord : période et cinq indicateurs */
+.dashboard-kpis {
+	grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+}
+
+.dashboard-period-form {
+	display: flex;
+	align-items: end;
+	gap: 0.4rem;
+	padding: 0.3rem 0.45rem;
+	border: 1px solid #d5dce8;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.dashboard-period-form label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.dashboard-period-form select {
+	min-height: 2rem;
+	padding: 0.3rem 0.5rem;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	color: var(--encre);
+	background: #fff;
+}
+
+@media (max-width: 1050px) {
+	.dashboard-kpis {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 680px) {
+	.dashboard-period-form {
+		width: 100%;
+	}
+
+	.dashboard-period-form select,
+	.dashboard-period-form .btn {
+		flex: 1;
+	}
 }

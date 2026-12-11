@@ -6,6 +6,7 @@ require __DIR__ . '/../layouts/header.php';
 $action = $estEdition ? '/categories/' . (int) $categorie['id'] : '/categories';
 ?>
 
+<p class="breadcrumb"><a href="/categories">Catégories</a> / <?= $estEdition ? 'Modifier' : 'Nouvelle' ?></p>
 <div class="page-heading">
 	<div>
 		<p class="eyebrow">Catalogue</p>

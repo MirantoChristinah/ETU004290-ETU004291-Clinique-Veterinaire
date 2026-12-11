@@ -47,3 +47,37 @@ function libelle_type_produit(string $type): string
 {
 	return $type === 'service' ? 'Service' : 'Produit';
 }
+
+/**
+ * Libellé français d'un statut de commande.
+ */
+function libelle_statut_commande(string $statut): string
+{
+	return [
+		'draft' => 'Brouillon',
+		'validated' => 'Validée',
+		'delivered' => 'Livrée',
+		'cancelled' => 'Annulée',
+	][$statut] ?? ucfirst($statut);
+}
+
+/**
+ * Classe CSS associée à un statut de commande.
+ */
+function classe_statut_commande(string $statut): string
+{
+	return [
+		'draft' => 'is-pending',
+		'validated' => 'is-paid',
+		'delivered' => 'is-paid',
+		'cancelled' => 'is-cancelled',
+	][$statut] ?? 'is-pending';
+}
+
+/**
+ * Indique si un statut de commande est final (plus modifiable).
+ */
+function statut_commande_final(string $statut): bool
+{
+	return in_array($statut, ['delivered', 'cancelled'], true);
+}

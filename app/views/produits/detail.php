@@ -3,6 +3,7 @@ $titre = $produit['nom'];
 require __DIR__ . '/../layouts/header.php';
 ?>
 
+<p class="breadcrumb"><a href="/produits">Produits &amp; Services</a> / Fiche</p>
 <div class="page-heading">
 	<div>
 		<p class="eyebrow">Catalogue · <?= e(libelle_type_produit((string) $produit['type'])) ?></p>

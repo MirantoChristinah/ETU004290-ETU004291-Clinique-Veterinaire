@@ -43,13 +43,25 @@ CREATE TABLE clients (
     date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
     date_modification DATETIME NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE espece (
+    id_espece INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL UNIQUE COLLATE NOCASE
+);
+
+CREATE TABLE race (
+    id_race INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_espece INTEGER NOT NULL,
+    nom TEXT NOT NULL COLLATE NOCASE,
+    UNIQUE (id_espece, nom),
+    FOREIGN KEY (id_espece) REFERENCES espece(id_espece) ON DELETE RESTRICT
+);
 
 CREATE TABLE animaux (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
     nom TEXT NOT NULL,
-    espece TEXT NOT NULL,
-    race TEXT,
+    id_espece INTEGER NOT NULL,
+    id_race INTEGER,
     date_naissance DATE,
     sexe TEXT NOT NULL DEFAULT 'inconnu' CHECK (sexe IN ('male','femelle','inconnu')),
     poids_kg REAL CHECK (poids_kg > 0),
@@ -58,7 +70,9 @@ CREATE TABLE animaux (
     date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
     date_modification DATETIME NOT NULL DEFAULT (datetime('now')),
     UNIQUE (id, client_id),
-    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
+    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT,
+    FOREIGN KEY (id_espece) REFERENCES espece(id_espece) ON DELETE RESTRICT,
+    FOREIGN KEY (id_race) REFERENCES race(id_race) ON DELETE RESTRICT
 );
 
 CREATE TABLE categories (
@@ -91,8 +105,8 @@ CREATE TABLE commandes (
     animal_id INTEGER,
     utilisateur_id INTEGER NOT NULL,
     date_commande DATETIME NOT NULL DEFAULT (datetime('now')),
-    statut TEXT NOT NULL DEFAULT 'en_attente'
-        CHECK (statut IN ('en_attente','payee','annulee')),
+    statut TEXT NOT NULL DEFAULT 'draft'
+        CHECK (statut IN ('draft','validated','delivered','cancelled')),
     montant_total INTEGER NOT NULL DEFAULT 0 CHECK (montant_total >= 0),
     notes TEXT,
     date_suppression DATETIME,
@@ -130,6 +144,9 @@ CREATE TABLE journaux_actions (
 CREATE UNIQUE INDEX uq_clients_email ON clients(email) WHERE date_suppression IS NULL;
 CREATE INDEX idx_clients_nom ON clients(nom, prenom);
 CREATE INDEX idx_animaux_client ON animaux(client_id);
+CREATE INDEX idx_animaux_espece ON animaux(id_espece);
+CREATE INDEX idx_animaux_race ON animaux(id_race);
+CREATE INDEX idx_race_espece ON race(id_espece);
 CREATE INDEX idx_produits_categorie ON produits(categorie_id);
 CREATE INDEX idx_produits_nom ON produits(nom);
 CREATE INDEX idx_commandes_client ON commandes(client_id);

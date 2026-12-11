@@ -49,13 +49,24 @@ require __DIR__ . '/../layouts/header.php';
 					<label for="mot_de_passe">Mot de passe</label>
 					<a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
 				</div>
-				<input
-					type="password"
-					id="mot_de_passe"
-					name="mot_de_passe"
-					autocomplete="current-password"
-					required
-				>
+				<div class="password-input">
+					<input
+						type="password"
+						id="mot_de_passe"
+						name="mot_de_passe"
+						autocomplete="current-password"
+						required
+					>
+					<label class="password-toggle" for="afficher_mot_de_passe">
+						<input
+							type="checkbox"
+							id="afficher_mot_de_passe"
+							data-password-toggle="mot_de_passe"
+							aria-controls="mot_de_passe"
+						>
+						<span data-password-toggle-label>Afficher</span>
+					</label>
+				</div>
 			</div>
 
 			<button type="submit" class="btn btn-primary btn-block">Ouvrir ma session</button>

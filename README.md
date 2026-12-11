@@ -4,110 +4,101 @@ Application web de gestion d'une clinique vétérinaire réalisée dans le cadre
 d'un projet étudiant en binôme.
 
 - **Membres** : fandresenaloic4-web (ETU004291) et MirantoChristinah (ETU004290)
-- **Technologies** : PHP, FlightPHP v3, SQLite 3, PDO, HTML/CSS, JavaScript
+- **Technologies** : PHP 8, FlightPHP v3, SQLite 3, PDO, HTML/CSS, JavaScript
 - **Interface** : français
+- **Dépôt** : https://github.com/MirantoChristinah/ETU004290-ETU004291-Clinique-Veterinaire
 
-## Fonctionnalités disponibles
+## Fonctionnalités
 
-- Redirection de `/` vers la page de connexion.
-- Inscription publique : le rôle `utilisateur` est imposé par le serveur.
-- Connexion avec `password_verify`, régénération de session et refus des comptes
+### Authentification et comptes
+
+- Inscription publique avec rôle `utilisateur` imposé côté serveur.
+- Connexion avec `password_verify`, session régénérée et refus des comptes
   désactivés.
 - Déconnexion uniquement en POST, protégée par un jeton CSRF.
-- Middleware d'authentification et middleware de rôle.
-- Espace administrateur :
-  - gestion des comptes (création, modification, activation/désactivation) ;
-  - gestion des rôles (les rôles système ne peuvent être ni renommés ni supprimés) ;
-  - consultation du journal des actions.
-- Première administration créée uniquement en ligne de commande, sans route web.
+- Profil : modification du nom et du mot de passe.
+- Protection des routes par authentification et par rôle.
 - Pages 403 et 404 personnalisées.
-- Helpers partagés : CSRF, validation, messages flash, échappement HTML,
-  journalisation.
 
-Les routes historiques du squelette FlightPHP sont conservées :
+### Gestion de la clinique
 
-| Route | Accès | Remarque |
+- **Clients** : liste avec recherche, tri et pagination ; fiche détaillée avec
+  animaux et commandes ; création et modification ; mise à la corbeille.
+- **Animaux** : liste avec recherche, tri et pagination ; fiche détaillée ;
+  création et modification ; rattachement à un client, une espèce et une race.
+- **Produits et services** : catalogue avec recherche, filtres par catégorie et
+  type, tri, pagination ; fiche détaillée ; création et modification ; stock et
+  état actif/inactif ; catégories.
+- **Commandes** : création et modification avec plusieurs lignes ; prix
+  unitaire recopié au moment de la commande ; total recalculé à chaque
+  modification ; filtres par statut et par date ; tri côté serveur ; détail.
+- **Statuts de commande** : `draft` (brouillon), `validated` (validée),
+  `delivered` (livrée), `cancelled` (annulée). Les transitions sont contrôlées :
+  - `draft` → `validated` ou `cancelled` ;
+  - `validated` → `delivered` ou `cancelled` ;
+  - `delivered` et `cancelled` sont des états finaux.
+- **Annulation** : le gestionnaire peut annuler une commande. Un utilisateur ne
+  peut modifier que ses propres commandes.
+- **Corbeille** : suppression logique avec `date_suppression` (équivalent de
+  `deleted_at`). Le gestionnaire restaure les fiches. L'administrateur effectue
+  la suppression définitive.
+- **Historique** : journal des actions consultable par le gestionnaire.
+- **Tableau de bord** : choix de la période, commandes de la période, chiffre
+  d'affaires, commandes en attente, clients actifs, alertes de stock, graphique
+  des sept derniers jours et commandes récentes.
+
+### Administration
+
+- Gestion des comptes : création, modification, activation/désactivation.
+- Gestion des rôles : les rôles système ne peuvent être ni renommés ni supprimés.
+- Consultation du journal d'audit.
+- Première administration créée uniquement en ligne de commande, sans route web.
+
+## Rôles et droits
+
+| Rôle | Droits principaux |
+|---|---|
+| Visiteur | inscription, connexion, mot de passe oublié |
+| `utilisateur` | consulter les clients, animaux, produits et commandes ; créer et modifier ses clients, animaux et commandes ; gérer son profil |
+| `gestionnaire` | droits de l'utilisateur + tableau de bord, produits, catégories, suppression/restauration, historique et corbeille |
+| `administrateur` | tableau de bord, lecture des données métier, gestion des comptes et des rôles, journal d'audit, suppression définitive dans la corbeille |
+
+Un utilisateur ne peut modifier que les commandes dont il est l'auteur. Le
+gestionnaire peut modifier toutes les commandes. Les contrôles sont effectués
+côté serveur.
+
+## Comptes de démonstration
+
+La base de démonstration se recrée avec `php bin/init-db.php --reset`.
+
+| Rôle | E-mail | Mot de passe |
 |---|---|---|
-| `GET /hello-world/@name` | public | démonstration conservée |
-| `GET /produit/@id` | public | utilise maintenant la table `produits` |
-| `GET /api/produits` | public | JSON des produits actifs |
-| `GET /api/users` | administrateur | JSON des comptes |
-| `GET /api/users/@id` | administrateur | JSON d'un compte |
-| `POST /api/users/@id` | administrateur + CSRF | endpoint de démonstration |
+| Administrateur | `admin@vetcare.test` | `Admin1234!` |
+| Gestionnaire | `gestion@vetcare.test` | `Admin1234!` |
+| Utilisateur | `utilisateur@vetcare.test` | `Admin1234!` |
+| Administrateur test | `admin@test.clinic` | `Admin1234!` |
+| Client test | `user@test.clinic` | `Admin1234!` |
 
-La page d'accueil est disponible sur `/accueil` et affiche le catalogue des
-produits et services.
-
-## Structure
-
-```text
-app/
-  config/
-    bootstrap.php
-    config.php
-    services.php
-    routes.php          # routes historiques + chargement des modules
-    routes/
-      accueil.php
-      auth.php
-      admin.php
-      journal.php
-  controllers/
-    AccueilController.php
-    ApiExampleController.php
-    AuthController.php
-    BaseController.php
-    admin/
-  helpers/
-    auth.php
-    csrf.php
-    flash.php
-    html.php
-    journal.php
-    validation.php
-  middlewares/
-    AuthMiddleware.php
-    RoleMiddleware.php
-    SecurityHeadersMiddleware.php
-  models/
-    UtilisateurModel.php
-    RoleModel.php
-    JournalModel.php
-    ProduitModel.php
-  views/
-    layouts/
-    auth/
-    admin/
-    errors/
-bin/
-  init-db.php
-  creer-admin.php
-database/
-  schema.sql
-  seed.sql
-  clinique.db        # généré localement, ignoré par Git
-public/
-  index.php
-  router.php
-  .htaccess
-  assets/
-```
-
-## Prérequis
-
-- PHP 8.1 ou plus récent recommandé (extension `pdo_sqlite` activée) ;
-- Composer ;
-- SQLite 3.
+Ces comptes sont réservés à la démonstration locale.
 
 ## Installation
 
+### Prérequis
+
+- PHP 8.1 ou plus récent avec l'extension `pdo_sqlite` ;
+- Composer ;
+- SQLite 3.
+
+### Mise en route
+
 ```bash
 composer install
-php bin/init-db.php
-php bin/creer-admin.php --email=admin@clinique.test --nom="Admin Principal"
+php bin/init-db.php --reset
 composer start
 ```
 
+`composer start` lance le serveur de développement FlightPHP. L'application est
+alors accessible sur l'adresse indiquée dans le terminal.
 
 ### Initialiser ou réinitialiser la base
 
@@ -117,78 +108,114 @@ php bin/init-db.php --reset
 ```
 
 `--reset` supprime la base locale puis la recrée à partir de
-`database/schema.sql` et exécute `database/seed.sql` s'il contient des données.
+`database/schema.sql` et exécute `database/seed.sql`.
 
-### Créer le premier administrateur
+### Créer un administrateur
 
-Aucune route web ne permet de devenir administrateur. Le script CLI est le seul
-moyen prévu :
+Aucune route web ne permet de devenir administrateur.
 
 ```bash
 php bin/creer-admin.php --email=admin@clinique.test --nom="Admin Principal"
 ```
 
-Le mot de passe est demandé sans écho. Il peut aussi être fourni par la variable
-d'environnement `VETCARE_ADMIN_PASSWORD` ou par `--password=...` (déconseillé en
-production, car visible dans l'historique du shell).
-
-Pour promouvoir un compte existant :
+Le mot de passe est demandé sans écho. Il peut aussi être fourni par
+`VETCARE_ADMIN_PASSWORD`. Pour promouvoir un compte existant :
 
 ```bash
 php bin/creer-admin.php --email=compte@example.test --nom="Compte" --promouvoir
 ```
 
-## Droits
+## Débogage
 
-- **Visiteur** : inscription, connexion, réinitialisation du mot de passe.
-- **Utilisateur** : consultation des clients, produits et commandes ; création
-  et modification des clients, animaux et commandes ; profil et mot de passe.
-- **Gestionnaire** : droits de l'utilisateur + tableau de bord, création /
-  modification / suppression des produits et catégories, suppression des
-  clients et commandes, historique et corbeille.
-- **Administrateur** : tableau de bord, consultation en lecture seule des
-  clients, produits et commandes, gestion des comptes (création, désactivation,
-  suppression) et des rôles, journal d'audit. Il ne crée, ne modifie et ne
-  supprime aucune donnée métier.
+Par défaut, l'application n'affiche pas de trace technique au visiteur. Les
+erreurs sont journalisées dans `app/log/`.
 
-Les droits sont vérifiés côté serveur par `AuthMiddleware` et `RoleMiddleware`.
-Les modules clients, animaux, produits, commandes, tableau de bord et corbeille
-seront ajoutés dans les prochaines étapes ; les pages d'administration des
-comptes, des rôles et du journal sont déjà opérationnelles.
+Pour activer la barre Tracy en développement :
 
-## Règles de sécurité appliquées
+```bash
+VETCARE_DEBUG=1 php -S localhost:8000 -t public
+```
 
-- Requêtes SQL préparées, SQL applicatif uniquement dans les modèles
-  (les scripts d'initialisation exécutent le schéma).
-- `htmlspecialchars` dans les vues via le helper `e()`.
+## Sécurité
+
+- Requêtes SQL préparées.
+- Échappement HTML via le helper `e()`.
 - Jeton CSRF sur chaque formulaire POST.
-- Redirection après POST (patron PRG), y compris en cas d'erreur de validation.
+- Redirection après POST (patron PRG), y compris après une erreur de validation.
 - Messages d'erreur sans détail technique.
 - Mots de passe hachés avec `password_hash`.
-- Session régénérée à la connexion et à la déconnexion.
 - Cookie de session `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS.
-- Compte inactif refusé à la connexion et vérifié à chaque requête protégée.
-- Impossible de désactiver son propre compte ou de retirer son propre rôle
-  administrateur.
-- Impossible de supprimer ou de renommer un rôle système.
-- Impossible de supprimer le dernier administrateur actif.
-- Journalisation des actions dans `journaux_actions`.
+- Contrôle du rôle et de la propriété des commandes côté serveur.
+- Protection générale contre le double envoi des formulaires côté navigateur.
+- Suppression logique des données métier.
 
-## Tests manuels conseillés
+## Tests manuels
 
-1. `GET /` → redirection vers `/connexion`.
+1. `GET /` redirige vers `/connexion`.
 2. Créer un compte via `/inscription`, vérifier en base que le rôle est
    `utilisateur`.
 3. Se connecter, puis se déconnecter via le bouton POST.
 4. Tenter d'accéder à `/admin/comptes` avec un compte utilisateur → 403.
-5. Se connecter en administrateur, créer un compte, le modifier, le désactiver,
-   puis vérifier qu'il ne peut plus se connecter.
-6. Tenter de désactiver son propre compte administrateur → refus.
-7. Tenter de renommer ou supprimer un rôle système → refus.
-8. Tenter d'accéder à `/admin/comptes/999/modifier` → 404.
-9. Envoyer un POST sans jeton CSRF → redirection avec message d'erreur.
-10. Vérifier `/hello-world/Bob`, `/api/produits` et, après avoir inséré un
-    produit, `/produit/<id>`. Vérifier aussi `/api/users` en administrateur.
+5. Avec un utilisateur, tenter de modifier la commande d'un autre compte → 403.
+6. Créer une commande, modifier ses lignes, vérifier le recalcul du total.
+7. Changer le statut d'une commande et vérifier les transitions autorisées.
+8. En gestionnaire, annuler une commande, puis la restaurer depuis la corbeille.
+9. En administrateur, supprimer définitivement une fiche de la corbeille.
+10. Vérifier les filtres de statut et de date sur `/commandes`.
+11. Changer la période du tableau de bord et vérifier les indicateurs.
+12. Tester `/hello-world/Bob`, `/api/produits` et `/produit/<id>`.
+
+## Structure
+
+```text
+app/
+  config/
+    bootstrap.php
+    config.php
+    services.php
+    routes.php
+    routes/
+  controllers/
+  helpers/
+  middlewares/
+  models/
+  views/
+bin/
+  init-db.php
+  creer-admin.php
+database/
+  schema.sql
+  seed.sql
+  clinique.db        # généré localement, ignoré par Git
+docs/
+  charte.md          # charte graphique
+  maquettes.md       # maquettes textuelles
+  note-recherche.md  # recherche et sources
+public/
+  index.php
+  router.php
+  .htaccess
+  assets/
+```
+
+## Documentation
+
+- [Cahier des charges](cahier_des_charges_application.md)
+- [Dix besoins fondamentaux](dix_besoins_fondamentaux.md)
+- [Charte graphique](docs/charte.md)
+- [Maquettes](docs/maquettes.md)
+- [Note de recherche](docs/note-recherche.md)
+
+## Routes historiques du squelette FlightPHP
+
+| Route | Accès | Remarque |
+|---|---|---|
+| `GET /hello-world/@name` | public | démonstration conservée |
+| `GET /produit/@id` | public | utilise la table `produits` |
+| `GET /api/produits` | public | JSON des produits actifs |
+| `GET /api/users` | administrateur | JSON des comptes |
+| `GET /api/users/@id` | administrateur | JSON d'un compte |
+| `POST /api/users/@id` | administrateur + CSRF | endpoint de démonstration |
 
 ## Déploiement Apache
 
@@ -202,3 +229,4 @@ Le schéma ne contient pas de trigger. Les modèles mettent explicitement à jou
 `date_modification` lors des modifications. Le calcul de `montant_total` des
 commandes devra être effectué par le modèle des commandes lors de l'ajout ou de
 la suppression d'une ligne de commande.
+,,,

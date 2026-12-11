@@ -10,24 +10,45 @@ use PDO;
 
 class DashboardModel
 {
+	/** Périodes proposées sur le tableau de bord. */
+	public const PERIODES = [
+		'jour' => 'Aujourd’hui',
+		'semaine' => '7 derniers jours',
+		'mois' => 'Ce mois',
+		'annee' => 'Cette année',
+		'tout' => 'Toute la période',
+	];
+
 	public function __construct(private PDO $db)
 	{
 	}
 
 	/**
-	 * Indicateurs pour le tableau de bord VetCare.
+	 * Indicateurs du tableau de bord pour une période donnée.
 	 *
-	 * @return array{commandes_jour:int,revenue_mois:int,clients_actifs:int,alertes_stock:int}
+	 * @return array<string, mixed>
 	 */
-	public function statistiques(): array
+	public function statistiques(string $periode = 'jour'): array
 	{
+		$periode = array_key_exists($periode, self::PERIODES) ? $periode : 'jour';
+		$condition = $this->periodeCondition($periode, 'o.date_commande');
+		[$debut, $fin] = $this->datesPeriode($periode);
+
 		$requete = $this->db->query(
 			"SELECT
-				(SELECT COUNT(*) FROM commandes
-				 WHERE date_suppression IS NULL AND date(date_commande) = date('now')) AS commandes_jour,
-				(SELECT COALESCE(SUM(montant_total), 0) FROM commandes
-				 WHERE date_suppression IS NULL AND statut = 'payee'
-				 AND strftime('%Y-%m', date_commande) = strftime('%Y-%m', 'now')) AS revenue_mois,
+				(SELECT COUNT(*) FROM commandes o
+				 JOIN clients c ON c.id = o.client_id
+				 WHERE o.date_suppression IS NULL AND c.date_suppression IS NULL
+				 AND $condition) AS commandes_periode,
+				(SELECT COALESCE(SUM(o.montant_total), 0) FROM commandes o
+				 JOIN clients c ON c.id = o.client_id
+				 WHERE o.date_suppression IS NULL AND c.date_suppression IS NULL
+				 AND o.statut IN ('validated', 'delivered')
+				 AND $condition) AS revenue_periode,
+				(SELECT COUNT(*) FROM commandes o
+				 JOIN clients c ON c.id = o.client_id
+				 WHERE o.date_suppression IS NULL AND c.date_suppression IS NULL
+				 AND o.statut IN ('draft', 'validated')) AS commandes_en_attente,
 				(SELECT COUNT(*) FROM clients WHERE date_suppression IS NULL) AS clients_actifs,
 				(SELECT COUNT(*) FROM produits
 				 WHERE est_actif = 1 AND date_suppression IS NULL
@@ -36,8 +57,13 @@ class DashboardModel
 		$ligne = $requete ? ($requete->fetch(PDO::FETCH_ASSOC) ?: []) : [];
 
 		return [
-			'commandes_jour' => (int) ($ligne['commandes_jour'] ?? 0),
-			'revenue_mois' => (int) ($ligne['revenue_mois'] ?? 0),
+			'periode' => $periode,
+			'libelle_periode' => self::PERIODES[$periode],
+			'date_debut' => $debut,
+			'date_fin' => $fin,
+			'commandes_periode' => (int) ($ligne['commandes_periode'] ?? 0),
+			'revenue_periode' => (int) ($ligne['revenue_periode'] ?? 0),
+			'commandes_en_attente' => (int) ($ligne['commandes_en_attente'] ?? 0),
 			'clients_actifs' => (int) ($ligne['clients_actifs'] ?? 0),
 			'alertes_stock' => (int) ($ligne['alertes_stock'] ?? 0),
 		];
@@ -65,11 +91,12 @@ class DashboardModel
 		}
 
 		$requete = $this->db->query(
-			"SELECT date(date_commande) AS jour, COUNT(*) AS total
-			 FROM commandes
-			 WHERE date_suppression IS NULL
-			 AND date(date_commande) BETWEEN date('now', '-6 days') AND date('now')
-			 GROUP BY date(date_commande)"
+			"SELECT date(o.date_commande) AS jour, COUNT(*) AS total
+			 FROM commandes o
+			 JOIN clients c ON c.id = o.client_id
+			 WHERE o.date_suppression IS NULL AND c.date_suppression IS NULL
+			 AND date(o.date_commande) BETWEEN date('now', '-6 days') AND date('now')
+			 GROUP BY date(o.date_commande)"
 		);
 
 		if ($requete) {
@@ -85,24 +112,39 @@ class DashboardModel
 	}
 
 	/**
-	 * Dernières commandes.
+	 * Dernières commandes de la période sélectionnée.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function commandesRecentes(): array
+	public function commandesRecentes(string $periode = 'tout'): array
 	{
-		$requete = $this->db->query(
-			"SELECT c.id, cl.prenom || ' ' || cl.nom AS client, a.nom AS animal,
-				c.date_commande, c.statut, c.montant_total
-			 FROM commandes c
-			 INNER JOIN clients cl ON cl.id = c.client_id
-			 LEFT JOIN animaux a ON a.id = c.animal_id
-			 WHERE c.date_suppression IS NULL
-			 ORDER BY c.date_commande DESC, c.id DESC
+		$periode = array_key_exists($periode, self::PERIODES) ? $periode : 'tout';
+		[$debut, $fin] = $this->datesPeriode($periode);
+		$conditions = ['cl.date_suppression IS NULL', 'o.date_suppression IS NULL'];
+		$params = [];
+
+		if ($debut !== '') {
+			$conditions[] = 'date(o.date_commande) >= date(:date_debut)';
+			$params['date_debut'] = $debut;
+		}
+		if ($fin !== '') {
+			$conditions[] = 'date(o.date_commande) <= date(:date_fin)';
+			$params['date_fin'] = $fin;
+		}
+
+		$requete = $this->db->prepare(
+			"SELECT o.id, cl.prenom || ' ' || cl.nom AS client, a.nom AS animal,
+				o.date_commande, o.statut, o.montant_total
+			 FROM commandes o
+			 INNER JOIN clients cl ON cl.id = o.client_id
+			 LEFT JOIN animaux a ON a.id = o.animal_id
+			 WHERE " . implode(' AND ', $conditions) . "
+			 ORDER BY o.date_commande DESC, o.id DESC
 			 LIMIT 5"
 		);
+		$requete->execute($params);
 
-		return $requete ? $requete->fetchAll(PDO::FETCH_ASSOC) : [];
+		return $requete->fetchAll(PDO::FETCH_ASSOC);
 	}
 
 	/**
@@ -137,9 +179,9 @@ class DashboardModel
 				(SELECT COUNT(*) FROM clients WHERE date_suppression IS NULL) AS clients,
 				(SELECT COUNT(*) FROM animaux WHERE date_suppression IS NULL) AS animaux,
 				(SELECT COUNT(*) FROM commandes WHERE date_suppression IS NULL) AS commandes,
-				(SELECT COUNT(*) FROM commandes WHERE date_suppression IS NULL AND statut = 'en_attente') AS en_attente,
+				(SELECT COUNT(*) FROM commandes WHERE date_suppression IS NULL AND statut IN ('draft', 'validated')) AS en_attente,
 				(SELECT COALESCE(SUM(montant_total), 0) FROM commandes
-					WHERE date_suppression IS NULL AND statut = 'payee'
+					WHERE date_suppression IS NULL AND statut IN ('validated', 'delivered')
 					AND date(date_commande) >= date('now', 'start of month')) AS revenus_mois"
 		);
 		$countsRow = $counts ? ($counts->fetch(PDO::FETCH_ASSOC) ?: []) : [];
@@ -154,7 +196,7 @@ class DashboardModel
 		$monthly = $this->db->query(
 			"SELECT strftime('%Y-%m', date_commande) AS mois,
 				COALESCE(SUM(montant_total), 0) AS total
-			FROM commandes WHERE date_suppression IS NULL AND statut = 'payee'
+			FROM commandes WHERE date_suppression IS NULL AND statut IN ('validated', 'delivered')
 				AND date(date_commande) >= date('now', '-5 months', 'start of month')
 			GROUP BY strftime('%Y-%m', date_commande) ORDER BY mois"
 		);
@@ -164,5 +206,37 @@ class DashboardModel
 			'recent' => $recent ? $recent->fetchAll(PDO::FETCH_ASSOC) : [],
 			'monthly' => $monthly ? $monthly->fetchAll(PDO::FETCH_ASSOC) : [],
 		];
+	}
+
+	/**
+	 * Condition SQL d'une période.
+	 */
+	private function periodeCondition(string $periode, string $colonne): string
+	{
+		return match ($periode) {
+			'jour' => "date($colonne) = date('now')",
+			'semaine' => "date($colonne) BETWEEN date('now', '-6 days') AND date('now')",
+			'mois' => "strftime('%Y-%m', $colonne) = strftime('%Y-%m', 'now')",
+			'annee' => "strftime('%Y', $colonne) = strftime('%Y', 'now')",
+			default => '1 = 1',
+		};
+	}
+
+	/**
+	 * Bornes de dates d'une période.
+	 *
+	 * @return array{0:string,1:string}
+	 */
+	private function datesPeriode(string $periode): array
+	{
+		$aujourdhui = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+
+		return match ($periode) {
+			'jour' => [$aujourdhui->format('Y-m-d'), $aujourdhui->format('Y-m-d')],
+			'semaine' => [$aujourdhui->modify('-6 days')->format('Y-m-d'), $aujourdhui->format('Y-m-d')],
+			'mois' => [$aujourdhui->modify('first day of this month')->format('Y-m-d'), $aujourdhui->format('Y-m-d')],
+			'annee' => [$aujourdhui->format('Y') . '-01-01', $aujourdhui->format('Y-m-d')],
+			default => ['', ''],
+		};
 	}
 }

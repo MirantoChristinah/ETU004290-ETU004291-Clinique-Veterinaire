@@ -34,8 +34,8 @@ $workspaceInitials = strtoupper(implode('', array_slice($workspaceInitials[1] ??
 				<p class="profile-nav-heading">Administration</p>
 				<?php if ($workspaceRole === 'gestionnaire'): ?>
 					<a class="profile-nav-link<?= $sectionActive === 'history' ? ' is-active' : '' ?>" href="/historique"<?= $sectionActive === 'history' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">▧</span> Historique</a>
-					<a class="profile-nav-link<?= $sectionActive === 'trash' ? ' is-active' : '' ?>" href="/corbeille"<?= $sectionActive === 'trash' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">▣</span> Corbeille</a>
 				<?php endif; ?>
+				<a class="profile-nav-link<?= $sectionActive === 'trash' ? ' is-active' : '' ?>" href="/corbeille"<?= $sectionActive === 'trash' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">▣</span> Corbeille</a>
 				<?php if ($workspaceAdminRole): ?>
 					<a class="profile-nav-link<?= $sectionActive === 'admin-users' ? ' is-active' : '' ?>" href="/admin/comptes"<?= $sectionActive === 'admin-users' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">♙</span> Utilisateurs</a>
 					<a class="profile-nav-link<?= $sectionActive === 'admin-roles' ? ' is-active' : '' ?>" href="/admin/roles"<?= $sectionActive === 'admin-roles' ? ' aria-current="page"' : '' ?>><span aria-hidden="true">⚙</span> Gestion des rôles</a>
