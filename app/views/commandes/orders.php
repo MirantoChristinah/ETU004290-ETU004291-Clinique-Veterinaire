@@ -63,7 +63,7 @@ $indicateurTri = function (string $colonne) use ($filters): string {
 </tr></thead><tbody><?php foreach ($result['items'] as $order): ?><tr>
 	<td><?= $e($order['date_commande']) ?></td><td><?= $e($order['client_prenom'] . ' ' . $order['client_nom']) ?></td>
 	<td><?= $e($order['animal_nom'] ?: '—') ?></td><td><span class="dashboard-status <?= e(classe_statut_commande((string) $order['statut'])) ?>"><?= e(libelle_statut_commande((string) $order['statut'])) ?></span></td>
-	<td><?= $e(number_format((int) $order['montant_total'], 0, ',', ' ')) ?></td><td><a href="/commandes/<?= $e($order['id']) ?>">#<?= $e($order['id']) ?></a></td>
+	<td><?= $e(number_format((int) $order['montant_total'], 0, ',', ' ')) ?></td><td><a href="/commandes/<?= $e($order['id']) ?>">CMD-<?= $e($order['id']) ?></a></td>
 </tr><?php endforeach; ?></tbody></table></div>
 <?php endif; ?>
 <?php require __DIR__ . '/../pagination/pagination.php'; ?>
