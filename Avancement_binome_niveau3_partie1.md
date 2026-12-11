@@ -29,7 +29,7 @@
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** aucun point bloquant identifié après les tests du 2026-12-11 (parcours des rôles, commandes, corbeille, formulaires).
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
 ---
 
@@ -139,14 +139,14 @@ L'utilisateur peut modifier le contenu de ses propres commandes, mais le statut 
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | 404 (jeton expiré) |
-| Jeton de réinitialisation déjà utilisé | Refusé | 404 après utilisation |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Message identique vérifié |
-| Plusieurs demandes rapprochées | Limite appliquée | 3 jetons maximum par 15 minutes |
-| Accès au journal avec un compte non administrateur | Refus (403) | 403 |
-| Changement de statut non autorisé par un utilisateur | Refus | 403 sur la route de statut ; statut inchangé |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
+| Jeton de réinitialisation déjà utilisé | Refusé | … |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
+| Plusieurs demandes rapprochées | Limite appliquée | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | … |
+| Changement de statut non autorisé par un utilisateur | Refus | … |
 
-**Autres tests réalisés :** parcours des quatre rôles sans erreur PHP ; création/modification de commande et recalcul du total ; corbeille, restauration et suppression définitive ; changement d'adresse e-mail avec confirmation ; injection d'un rôle dans le profil ignorée.
+**Autres tests réalisés :** …
 
 ---
 
@@ -157,7 +157,7 @@ L'utilisateur peut modifier le contenu de ses propres commandes, mais le statut 
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit :** voir `git log -1 --oneline`.
+**Adresse du dernier commit : …**
 
 ---
 
