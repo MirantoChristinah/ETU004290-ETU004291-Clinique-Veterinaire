@@ -202,4 +202,3 @@ Le schéma ne contient pas de trigger. Les modèles mettent explicitement à jou
 `date_modification` lors des modifications. Le calcul de `montant_total` des
 commandes devra être effectué par le modèle des commandes lors de l'ajout ou de
 la suppression d'une ligne de commande.
-,,,
