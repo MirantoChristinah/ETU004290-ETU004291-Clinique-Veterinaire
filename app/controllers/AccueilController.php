@@ -43,7 +43,7 @@ class AccueilController extends BaseController
 			'periode' => $periode,
 			'periodes' => DashboardModel::PERIODES,
 			'statistiques' => $tableau->statistiques($periode),
-			'activite' => $tableau->activiteDesSeptDerniersJours(),
+			'activite' => $tableau->activite($periode),
 			'commandesRecentes' => $tableau->commandesRecentes($periode),
 			'produitsParCategorie' => $tableau->produitsParCategorie(),
 		]);

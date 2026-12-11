@@ -225,7 +225,10 @@ class ClinicController
 		if (!$order) {
 			$this->app->halt(404, 'Commande introuvable.');
 		}
-		$this->render('order-detail', ['order' => $order]);
+		$this->render('order-detail', [
+			'order' => $order,
+			'historique' => $this->orders->historique((int) $order['id']),
+		]);
 	}
 
 	public function orderForm(?string $id = null): void
@@ -282,6 +285,11 @@ class ClinicController
 			'notes' => trim((string) ($_POST['notes'] ?? '')),
 			'lignes' => $this->orderLines(),
 		];
+
+		// Seul le gestionnaire pilote le statut ; l'utilisateur modifie le contenu.
+		if ($this->role() !== 'gestionnaire') {
+			$data['statut'] = (string) ($existante['statut'] ?? 'draft');
+		}
 		$errors = [];
 		if (!filter_var($data['client_id'], FILTER_VALIDATE_INT) || !$this->activeClientExists((int) $data['client_id'])) {
 			$errors['client_id'] = 'Sélectionnez un client actif.';
@@ -316,7 +324,7 @@ class ClinicController
 		}
 		try {
 			if ($existante !== null) {
-				$this->orders->update((int) $existante['id'], $data);
+				$this->orders->update((int) $existante['id'], $data, (int) $this->user()['id']);
 				$orderId = (int) $existante['id'];
 				$action = 'modification';
 				$message = 'Commande modifiée.';
@@ -340,7 +348,7 @@ class ClinicController
 
 	public function changeOrderStatus(string $id): void
 	{
-		$this->requireBusinessEditor();
+		$this->requireGestionnaire();
 		$this->requireCsrf();
 		$order = $this->orderForEditor($id);
 		$statut = (string) ($_POST['statut'] ?? '');
@@ -361,7 +369,7 @@ class ClinicController
 			return;
 		}
 
-		$this->orders->changerStatut((int) $order['id'], $statut);
+		$this->orders->changerStatut((int) $order['id'], $statut, (int) $this->user()['id']);
 		$this->log('changement_statut', 'commande', (int) $order['id']);
 		$this->flash('success', 'Le statut de la commande est maintenant « ' . libelle_statut_commande($statut) . ' ».');
 		$this->app->redirect('/commandes/' . (int) $order['id']);

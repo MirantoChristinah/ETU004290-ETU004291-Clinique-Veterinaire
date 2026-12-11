@@ -22,7 +22,7 @@ class UtilisateurModel
 	{
 		$requete = $this->db->prepare(
 			'SELECT u.id, u.nom_complet, u.email, u.mot_de_passe_hache, u.role_id,
-			        u.est_actif, u.date_creation, u.date_modification, r.nom AS role
+			        u.est_actif, u.date_verification_email, u.date_creation, u.date_modification, r.nom AS role
 			 FROM utilisateurs u
 			 INNER JOIN roles r ON r.id = u.role_id
 			 WHERE u.email = :email
@@ -42,7 +42,7 @@ class UtilisateurModel
 	{
 		$requete = $this->db->prepare(
 			'SELECT u.id, u.nom_complet, u.email, u.mot_de_passe_hache, u.role_id,
-			        u.est_actif, u.date_creation, u.date_modification, r.nom AS role
+			        u.est_actif, u.date_verification_email, u.date_creation, u.date_modification, r.nom AS role
 			 FROM utilisateurs u
 			 INNER JOIN roles r ON r.id = u.role_id
 			 WHERE u.id = :id
@@ -93,13 +93,15 @@ class UtilisateurModel
 		string $email,
 		string $motDePasseHache,
 		int $roleId,
-		int $estActif = 1
+		int $estActif = 1,
+		bool $emailVerifie = true
 	): int {
+		$verification = $emailVerifie ? "datetime('now')" : 'NULL';
 		$requete = $this->db->prepare(
 			'INSERT INTO utilisateurs
-			 (nom_complet, email, mot_de_passe_hache, role_id, est_actif, date_creation, date_modification)
+			 (nom_complet, email, mot_de_passe_hache, role_id, est_actif, date_verification_email, date_creation, date_modification)
 			 VALUES
-			 (:nom_complet, :email, :mot_de_passe, :role_id, :est_actif, datetime(\'now\'), datetime(\'now\'))'
+			 (:nom_complet, :email, :mot_de_passe, :role_id, :est_actif, ' . $verification . ', datetime(\'now\'), datetime(\'now\'))'
 		);
 		$requete->execute([
 			':nom_complet' => $nomComplet,
@@ -167,20 +169,125 @@ class UtilisateurModel
 	/**
 	 * Met à jour les informations personnelles depuis la page profil.
 	 */
-	public function mettreAJourProfil(int $id, string $nomComplet, string $email): void
+	public function mettreAJourNom(int $id, string $nomComplet): void
 	{
 		$requete = $this->db->prepare(
 			'UPDATE utilisateurs
 			 SET nom_complet = :nom_complet,
-			     email = :email,
 			     date_modification = datetime(\'now\')
 			 WHERE id = :id'
 		);
 		$requete->execute([
 			':nom_complet' => $nomComplet,
-			':email' => $email,
 			':id' => $id,
 		]);
+	}
+
+	/**
+	 * Marque l'adresse comme vérifiée et applique éventuellement la nouvelle adresse.
+	 * L'ancienne adresse n'est remplacée qu'à cette étape.
+	 */
+	public function marquerEmailVerifie(int $id, string $email): void
+	{
+		$requete = $this->db->prepare(
+			'UPDATE utilisateurs
+			 SET email = :email,
+			     date_verification_email = datetime(\'now\'),
+			     date_modification = datetime(\'now\')
+			 WHERE id = :id'
+		);
+		$requete->execute([':email' => $email, ':id' => $id]);
+	}
+
+	/**
+	 * Dernière adresse en attente de vérification, ou null.
+	 */
+	public function emailEnAttente(int $id): ?string
+	{
+		$requete = $this->db->prepare(
+			'SELECT email_cible
+			 FROM jetons_verification_email
+			 WHERE utilisateur_id = :id
+			   AND date_utilisation IS NULL
+			   AND date_expiration > datetime(\'now\')
+			 ORDER BY id DESC
+			 LIMIT 1'
+		);
+		$requete->execute([':id' => $id]);
+		$valeur = $requete->fetchColumn();
+
+		return $valeur === false ? null : (string) $valeur;
+	}
+
+	/**
+	 * Crée un jeton de vérification d'adresse (inscription ou changement).
+	 * Retourne null si trop de demandes ont été faites récemment.
+	 */
+	public function genererTokenVerificationEmail(int $utilisateurId, string $emailCible): ?string
+	{
+		$recent = $this->db->prepare(
+			'SELECT COUNT(*) FROM jetons_verification_email
+			 WHERE utilisateur_id = :id AND date_creation >= datetime(\'now\', \'-15 minutes\')'
+		);
+		$recent->execute([':id' => $utilisateurId]);
+		if ((int) $recent->fetchColumn() >= 3) {
+			return null;
+		}
+
+		$this->db->prepare(
+			'UPDATE jetons_verification_email SET date_utilisation = datetime(\'now\')
+			 WHERE utilisateur_id = :id AND date_utilisation IS NULL'
+		)->execute([':id' => $utilisateurId]);
+
+		$jeton = random_bytes(32);
+		$requete = $this->db->prepare(
+			'INSERT INTO jetons_verification_email
+			 (utilisateur_id, jeton_hache, email_cible, date_expiration)
+			 VALUES (:utilisateur_id, :jeton_hache, :email_cible, datetime(\'now\', \'+24 hours\'))'
+		);
+		$requete->execute([
+			':utilisateur_id' => $utilisateurId,
+			':jeton_hache' => hash('sha256', $jeton),
+			':email_cible' => $emailCible,
+		]);
+
+		return bin2hex($jeton);
+	}
+
+	/**
+	 * @return array{jeton_id: int, utilisateur_id: int, email_cible: string, email_actuel: string}|null
+	 */
+	public function verifierTokenVerificationEmail(string $jetonHash): ?array
+	{
+		$requete = $this->db->prepare(
+			'SELECT j.id AS jeton_id, j.utilisateur_id, j.email_cible,
+			        j.date_expiration, j.date_utilisation, u.email AS email_actuel
+			 FROM jetons_verification_email j
+			 INNER JOIN utilisateurs u ON u.id = j.utilisateur_id
+			 WHERE j.jeton_hache = :jeton_hache'
+		);
+		$requete->execute([':jeton_hache' => $jetonHash]);
+		$ligne = $requete->fetch();
+
+		if ($ligne === false
+			|| $ligne['date_utilisation'] !== null
+			|| strtotime((string) $ligne['date_expiration']) < time()) {
+			return null;
+		}
+
+		return [
+			'jeton_id' => (int) $ligne['jeton_id'],
+			'utilisateur_id' => (int) $ligne['utilisateur_id'],
+			'email_cible' => (string) $ligne['email_cible'],
+			'email_actuel' => (string) $ligne['email_actuel'],
+		];
+	}
+
+	public function marquerTokenVerificationUtilise(int $jetonId): void
+	{
+		$this->db->prepare(
+			'UPDATE jetons_verification_email SET date_utilisation = datetime(\'now\') WHERE id = :id'
+		)->execute([':id' => $jetonId]);
 	}
 
 	/**
@@ -189,13 +296,31 @@ class UtilisateurModel
      * avec une expiration d'1 heure. La fonction renvoie le jeton en clair
      * pour pouvoir l'inclure dans l'e-mail envoyé à l'utilisateur.
 	 *
-	 * @return string le jeton en clair (à inclure dans le lien de réinitialisation)
+	 * @return string|null le jeton en clair, ou null si la limite est atteinte
 	 */
-	public function genererTokenReinitialisation(string $email): string
+	public function genererTokenReinitialisation(string $email): ?string
 	{
+		// Limite : 3 demandes par adresse et par tranche de 15 minutes.
+		$recent = $this->db->prepare(
+			'SELECT COUNT(*) FROM jetons_reinitialisation j
+			 INNER JOIN utilisateurs u ON u.id = j.utilisateur_id
+			 WHERE u.email = :email AND j.date_creation >= datetime(\'now\', \'-15 minutes\')'
+		);
+		$recent->execute([':email' => $email]);
+		if ((int) $recent->fetchColumn() >= 3) {
+			return null;
+		}
+
+		// Un seul lien actif à la fois : les anciens jetons non utilisés sont invalidés.
+		$this->db->prepare(
+			'UPDATE jetons_reinitialisation SET date_utilisation = datetime(\'now\')
+			 WHERE date_utilisation IS NULL
+			   AND utilisateur_id = (SELECT id FROM utilisateurs WHERE email = :email)'
+		)->execute([':email' => $email]);
+
 		$jeton = random_bytes(32);
 		$jetonHash = hash('sha256', $jeton);
-	 $expiration = date('Y-m-d H:i:s', strtotime('+1 hour'));
+		$expiration = date('Y-m-d H:i:s', strtotime('+1 hour'));
 
 		$requete = $this->db->prepare(
 			'INSERT INTO jetons_reinitialisation (utilisateur_id, jeton_hache, date_expiration)
@@ -209,7 +334,7 @@ class UtilisateurModel
 			':email' => $email,
 		]);
 
-		return bin2hex($jeton);
+		return $requete->rowCount() === 1 ? bin2hex($jeton) : null;
 	}
 
 	/**

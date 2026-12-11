@@ -6,6 +6,7 @@ namespace app\controllers\admin;
 
 use app\controllers\BaseController;
 use app\models\JournalModel;
+use app\models\UtilisateurModel;
 
 class JournalController extends BaseController
 {
@@ -21,6 +22,9 @@ class JournalController extends BaseController
 			}
 			if (isset($_GET['entite']) && is_string($_GET['entite'])) {
 				$filtres['entite'] = $_GET['entite'];
+			}
+			if (isset($_GET['utilisateur_id']) && $_GET['utilisateur_id'] !== '') {
+				$filtres['utilisateur_id'] = (int) $_GET['utilisateur_id'];
 			}
 			if (isset($_GET['debut']) && is_string($_GET['debut'])) {
 				$filtres['debut'] = $_GET['debut'];
@@ -51,6 +55,9 @@ class JournalController extends BaseController
 			'page' => $page,
 			'pages' => $pages,
 			'filtres' => $filtres,
+			'actions' => $modele->actionsDistinctes(),
+			'entites' => $modele->entitesDistinctes(),
+			'utilisateurs' => (new UtilisateurModel($this->app->db()))->listerAvecRole(),
 		]);
 	}
 }

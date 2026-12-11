@@ -16,6 +16,8 @@ CREATE TABLE utilisateurs (
     mot_de_passe_hache TEXT NOT NULL,
     role_id INTEGER NOT NULL,
     est_actif INTEGER NOT NULL DEFAULT 1 CHECK (est_actif IN (0,1)),
+    -- NULL = adresse non vérifiée ; date = adresse vérifiée à cet instant
+    date_verification_email DATETIME,
     date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
     date_modification DATETIME NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE RESTRICT
@@ -25,6 +27,20 @@ CREATE TABLE jetons_reinitialisation (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id INTEGER NOT NULL,
     jeton_hache TEXT NOT NULL UNIQUE,
+    date_expiration DATETIME NOT NULL,
+    date_utilisation DATETIME,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
+-- Vérification de l'adresse e-mail (inscription et changement d'adresse).
+-- email_cible conserve la nouvelle adresse jusqu'à confirmation ; l'ancienne
+-- adresse reste dans utilisateurs.email tant que le jeton n'est pas utilisé.
+CREATE TABLE jetons_verification_email (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    jeton_hache TEXT NOT NULL UNIQUE,
+    email_cible TEXT NOT NULL COLLATE NOCASE,
     date_expiration DATETIME NOT NULL,
     date_utilisation DATETIME,
     date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
@@ -130,6 +146,18 @@ CREATE TABLE lignes_commande (
     FOREIGN KEY (produit_id) REFERENCES produits(id) ON DELETE RESTRICT
 );
 
+-- Historique des changements de statut d'une commande.
+CREATE TABLE historique_statuts_commandes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commande_id INTEGER NOT NULL,
+    ancien_statut TEXT,
+    nouveau_statut TEXT NOT NULL,
+    utilisateur_id INTEGER,
+    date_creation DATETIME NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
 CREATE TABLE journaux_actions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id INTEGER,
@@ -156,4 +184,6 @@ CREATE INDEX idx_commandes_statut ON commandes(statut);
 CREATE INDEX idx_lignes_commande ON lignes_commande(commande_id);
 CREATE INDEX idx_lignes_produit ON lignes_commande(produit_id);
 CREATE INDEX idx_jetons_utilisateur ON jetons_reinitialisation(utilisateur_id);
+CREATE INDEX idx_jetons_verification_utilisateur ON jetons_verification_email(utilisateur_id);
+CREATE INDEX idx_historique_statuts_commande ON historique_statuts_commandes(commande_id);
 CREATE INDEX idx_journal_utilisateur ON journaux_actions(utilisateur_id);

@@ -17,6 +17,13 @@ if (($statistiques['date_fin'] ?? '') !== '') {
 $lienListe = '/commandes' . ($parametresListe !== [] ? '?' . http_build_query($parametresListe) : '');
 $libelleCommandes = $periode === 'jour' ? 'Commandes du jour' : 'Commandes sur la période';
 $libelleRevenu = $periode === 'jour' ? 'Chiffre d’affaires du jour' : 'Chiffre d’affaires de la période';
+$libelleActivite = [
+	'jour' => 'Activité du jour',
+	'semaine' => 'Activité des 7 derniers jours',
+	'mois' => 'Activité du mois',
+	'annee' => 'Activité de l’année',
+	'tout' => 'Activité sur toute la période',
+][$periode] ?? 'Activité';
 ?>
 
 <div class="dashboard-shell">
@@ -76,12 +83,12 @@ $libelleRevenu = $periode === 'jour' ? 'Chiffre d’affaires du jour' : 'Chiffre
 				<div class="dashboard-panel dashboard-activity">
 					<div class="dashboard-panel-heading">
 						<div>
-							<h2>Activité des 7 derniers jours</h2>
-							<p>Nombre de commandes enregistrées par jour</p>
+							<h2><?= e($libelleActivite) ?></h2>
+							<p>Nombre de commandes enregistrées sur la période</p>
 						</div>
 						<span class="dashboard-legend"><i aria-hidden="true"></i> Commandes</span>
 					</div>
-					<div class="dashboard-chart" role="img" aria-label="Commandes par jour sur les sept derniers jours">
+					<div class="dashboard-chart" role="img" aria-label="<?= e($libelleActivite) ?>">
 						<?php foreach ($activite as $jour): ?>
 							<?php $niveau = $maxActivite > 0 ? (int) round(((int) $jour['total'] / $maxActivite) * 5) : 0; ?>
 							<div class="dashboard-day" aria-label="<?= e($jour['label']) ?> : <?= e((string) $jour['total']) ?> commandes">

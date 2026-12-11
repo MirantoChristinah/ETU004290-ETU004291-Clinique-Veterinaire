@@ -13,10 +13,12 @@ class ProfilController extends BaseController
 	{
 		$compte = $this->compteCourant();
 		$anciennes = anciennes_donnees();
+		$modele = new UtilisateurModel($this->app->db());
 
 		$this->rendre('profil/index', [
 			'compte' => $compte,
 			'erreurs' => erreurs_formulaire(),
+			'emailEnAttente' => $modele->emailEnAttente((int) $compte['id']),
 			'valeurs' => [
 				'nom_complet' => ancienne_valeur($anciennes, 'nom_complet', (string) $compte['nom_complet']),
 				'email' => ancienne_valeur($anciennes, 'email', (string) $compte['email']),
@@ -73,36 +75,71 @@ class ProfilController extends BaseController
 		}
 
 		try {
-			$modele->mettreAJourProfil($identifiant, $nomComplet, $email);
+			$modele->mettreAJourNom($identifiant, $nomComplet);
 		} catch (PDOException $exception) {
 			error_log('Mise à jour du profil impossible : ' . $exception->getMessage());
 			if ($isAjax) {
 				http_response_code(500);
-				echo json_encode(['error' => 'Impossible de mettre à jour le profil. L’adresse e-mail est peut-être déjà utilisée.']);
+				echo json_encode(['error' => 'Impossible de mettre à jour le profil.']);
 				exit;
 			}
-			flash('error', 'Impossible de mettre à jour le profil. L’adresse e-mail est peut-être déjà utilisée.');
+			flash('error', 'Impossible de mettre à jour le profil.');
 			$this->app->redirect('/profil');
 			exit;
 		}
 
-		journaliser(
-			'modification',
-			'utilisateurs',
-			$identifiant,
-			'Mise à jour du profil (' . $email . ').'
-		);
+		$message = 'Vos informations ont été mises à jour.';
+
+		if ($emailChange) {
+			$jeton = $modele->genererTokenVerificationEmail($identifiant, $email);
+
+			if ($jeton === null) {
+				if ($isAjax) {
+					http_response_code(429);
+					echo json_encode(['error' => 'Trop de demandes de vérification. Réessayez dans quelques minutes.']);
+					exit;
+				}
+				flash('error', 'Trop de demandes de vérification. Réessayez dans quelques minutes.');
+				$this->app->redirect('/profil');
+				exit;
+			}
+
+			$lien = '/verifier-email/' . $jeton;
+			envoyer_mail(
+				$email,
+				'Vérifiez votre nouvelle adresse e-mail',
+				"Une demande de changement d'adresse a été faite sur votre compte VetCare.\n"
+				. "Pour confirmer la nouvelle adresse, ouvrez ce lien :\n" . $lien . "\n\n"
+				. "L'ancienne adresse reste active jusqu'à la confirmation. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
+			);
+
+			journaliser(
+				'modification',
+				'utilisateurs',
+				$identifiant,
+				'Demande de changement d’adresse e-mail.'
+			);
+
+			$message = 'Un lien de vérification a été envoyé à la nouvelle adresse. L’ancienne adresse reste active jusqu’à confirmation.';
+		} else {
+			journaliser(
+				'modification',
+				'utilisateurs',
+				$identifiant,
+				'Mise à jour du profil.'
+			);
+		}
 
 		$this->rafraichirSession($modele, $identifiant);
 
 		if ($isAjax) {
 			echo json_encode([
 				'success' => true,
-				'message' => 'Vos informations ont été mises à jour.',
+				'message' => $message,
 				'redirect' => '/profil',
 			]);
 		} else {
-			flash('success', 'Vos informations ont été mises à jour.');
+			flash('success', $message);
 			$this->app->redirect('/profil');
 		}
 		exit;

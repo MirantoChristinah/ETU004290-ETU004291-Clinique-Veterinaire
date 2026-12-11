@@ -84,7 +84,8 @@ class AuthController extends BaseController
 				$email,
 				password_hash($motDePasse, PASSWORD_DEFAULT),
 				(int) $role['id'],
-				1
+				1,
+				false
 			);
 		} catch (PDOException $exception) {
 			error_log('Inscription impossible : ' . $exception->getMessage());
@@ -98,11 +99,29 @@ class AuthController extends BaseController
 			exit;
 		}
 
-		if ($isAjax) {
-			echo json_encode(['success' => true, 'message' => 'Votre compte a été créé. Vous pouvez maintenant vous connecter.']);
+		journaliser('inscription', 'utilisateurs', $id, 'Inscription via le formulaire public.');
+
+		// Envoi du lien de vérification : l'adresse doit être confirmée avant la connexion.
+		$jetonVerification = $modele->genererTokenVerificationEmail($id, $email);
+		if ($jetonVerification !== null) {
+			envoyer_mail(
+				$email,
+				'Vérifiez votre adresse e-mail',
+				"Bienvenue sur VetCare.\n"
+				. "Pour activer votre compte, ouvrez ce lien :\n"
+				. '/verifier-email/' . $jetonVerification . "\n\n"
+				. "Ce lien expire dans 24 heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail."
+			);
 		} else {
-			journaliser('inscription', 'utilisateurs', $id, 'Inscription via le formulaire public.');
-			flash('success', 'Votre compte a été créé. Vous pouvez maintenant vous connecter.');
+			error_log('Limite de demandes de vérification atteinte pour ' . $email);
+		}
+
+		$message = 'Votre compte a été créé. Vérifiez votre adresse e-mail avant de vous connecter.';
+
+		if ($isAjax) {
+			echo json_encode(['success' => true, 'message' => $message]);
+		} else {
+			flash('success', $message);
 			$this->app->redirect('/connexion');
 		}
 		exit;
@@ -144,6 +163,12 @@ class AuthController extends BaseController
 		$passwordOk = $compte !== null && password_verify($motDePasse, (string) $compte['mot_de_passe_hache']);
 
 		if ($compte === null || $passwordOk === false) {
+			journaliser(
+				'connexion_echouee',
+				'utilisateurs',
+				$compte === null ? null : (int) $compte['id'],
+				'E-mail ou mot de passe incorrect.'
+			);
 			if ($isAjax) {
 				http_response_code(401);
 				echo json_encode(['error' => 'E-mail ou mot de passe incorrect.']);
@@ -156,6 +181,7 @@ class AuthController extends BaseController
 
 		// Compte inactif
 		if ($compte['est_actif'] !== 1) {
+			journaliser('connexion_refusee', 'utilisateurs', (int) $compte['id'], 'Compte inactif.');
 			if ($isAjax) {
 				http_response_code(403);
 				echo json_encode(['error' => 'Votre compte est inactif. Veuillez contacter un administrateur.']);
@@ -163,6 +189,19 @@ class AuthController extends BaseController
 			}
 			flash('error', 'Votre compte est inactif. Veuillez contacter un administrateur.');
 			$this->app->redirect('/connexion');
+			exit;
+		}
+
+		// Adresse e-mail non vérifiée : la connexion est refusée.
+		if ($compte['date_verification_email'] === null) {
+			journaliser('connexion_refusee', 'utilisateurs', (int) $compte['id'], 'Adresse e-mail non vérifiée.');
+			if ($isAjax) {
+				http_response_code(403);
+				echo json_encode(['error' => 'Votre adresse e-mail n’est pas encore vérifiée. Consultez le lien reçu ou demandez-en un nouveau.']);
+				exit;
+			}
+			flash('error', 'Votre adresse e-mail n’est pas encore vérifiée. Consultez le lien reçu ou demandez-en un nouveau.');
+			$this->app->redirect('/verifier-email');
 			exit;
 		}
 
@@ -248,9 +287,18 @@ class AuthController extends BaseController
 		if ($utilisateur !== null) {
 			try {
 				$jeton = $modele->genererTokenReinitialisation($email);
-				// Aucun serveur SMTP n'est configuré en développement :
-				// le lien est journalisé pour permettre les tests.
-				error_log('Lien de réinitialisation pour ' . $email . ' : /reset-mot-de-passe/' . $jeton);
+				if ($jeton !== null) {
+					envoyer_mail(
+						$email,
+						'Réinitialisation de votre mot de passe',
+						"Une demande de réinitialisation a été faite pour votre compte VetCare.\n"
+						. "Ouvrez ce lien pour choisir un nouveau mot de passe :\n"
+						. '/reset-mot-de-passe/' . $jeton . "\n\n"
+						. "Ce lien expire dans 1 heure et ne peut être utilisé qu'une fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
+					);
+				} else {
+					error_log('Limite de demandes de réinitialisation atteinte pour ' . $email);
+				}
 			} catch (Throwable $exception) {
 				error_log('Génération du lien de réinitialisation impossible : ' . $exception->getMessage());
 			}
@@ -346,6 +394,113 @@ class AuthController extends BaseController
 			flash('success', 'Votre mot de passe a été mis à jour. Vous pouvez vous connecter.');
 			$this->app->redirect('/connexion');
 		}
+		exit;
+	}
+
+	public function afficherVerificationEmail(): void
+	{
+		$this->rendre('auth/verifier-email', [
+			'erreurs' => erreurs_formulaire(),
+			'valeurs' => anciennes_donnees(),
+		]);
+	}
+
+	public function renvoyerVerificationEmail(): void
+	{
+		verifier_csrf('/verifier-email');
+
+		$email = champ_post('email');
+		$erreurs = [];
+		if (email_valide($email) === false) {
+			$erreurs['email'] = 'Veuillez saisir une adresse e-mail valide.';
+		}
+
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+
+		if ($erreurs !== []) {
+			if ($isAjax) {
+				http_response_code(400);
+				echo json_encode(['errors' => $erreurs]);
+				exit;
+			}
+			rediriger_avec_erreurs('/verifier-email', $erreurs, ['email' => $email]);
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+		$utilisateur = $modele->trouverParEmail($email);
+
+		// Même message que le compte existe ou non (pas d'énumération).
+		$message = 'Si cette adresse est enregistrée et non vérifiée, un nouveau lien vous a été envoyé.';
+
+		if ($utilisateur !== null && $utilisateur['date_verification_email'] === null) {
+			$jeton = $modele->genererTokenVerificationEmail((int) $utilisateur['id'], (string) $utilisateur['email']);
+			if ($jeton !== null) {
+				envoyer_mail(
+					$email,
+					'Vérifiez votre adresse e-mail',
+					"Voici un nouveau lien pour vérifier votre adresse :\n"
+					. '/verifier-email/' . $jeton . "\n\n"
+					. "Ce lien expire dans 24 heures."
+				);
+			}
+		}
+
+		if ($isAjax) {
+			echo json_encode(['success' => true, 'message' => $message]);
+		} else {
+			flash('info', $message);
+			$this->app->redirect('/verifier-email');
+		}
+		exit;
+	}
+
+	public function verifierEmail(string $jeton): void
+	{
+		if ($jeton === '' || strlen($jeton) % 2 !== 0 || !ctype_xdigit($jeton)) {
+			$this->introuvable();
+		}
+
+		$brut = hex2bin($jeton);
+		if ($brut === false) {
+			$this->introuvable();
+		}
+
+		$modele = new UtilisateurModel($this->app->db());
+		$validation = $modele->verifierTokenVerificationEmail(hash('sha256', $brut));
+
+		if ($validation === null) {
+			$this->rendre('auth/verifier-email', [
+				'erreurs' => ['token' => 'Ce lien de vérification est invalide ou expiré.'],
+				'valeurs' => [],
+			]);
+			return;
+		}
+
+		try {
+			$modele->marquerEmailVerifie($validation['utilisateur_id'], $validation['email_cible']);
+			$modele->marquerTokenVerificationUtilise($validation['jeton_id']);
+		} catch (PDOException $exception) {
+			$modele->marquerTokenVerificationUtilise($validation['jeton_id']);
+			error_log('Vérification e-mail impossible : ' . $exception->getMessage());
+			$this->rendre('auth/verifier-email', [
+				'erreurs' => ['token' => 'Cette adresse e-mail est déjà utilisée par un autre compte.'],
+				'valeurs' => [],
+			]);
+			return;
+		}
+
+		journaliser('verification_email', 'utilisateurs', $validation['utilisateur_id'], 'Adresse e-mail vérifiée.');
+
+		$connecte = utilisateur_connecte();
+		if ($connecte !== null && (int) $connecte['id'] === $validation['utilisateur_id']) {
+			$compte = $modele->trouverParId($validation['utilisateur_id']);
+			if ($compte !== null) {
+				$_SESSION['utilisateur'] = session_utilisateur_depuis_ligne($compte);
+			}
+		}
+
+		flash('success', 'Votre adresse e-mail a été vérifiée.');
+		$this->app->redirect($connecte !== null ? '/profil' : '/connexion');
 		exit;
 	}
 

@@ -20,7 +20,12 @@
 			</div>
 			<div class="clinic-field">
 				<label for="statut">Statut</label>
-				<select id="statut" name="statut"><?php foreach (\app\models\CommandeModel::STATUTS as $value => $label): ?><option value="<?= $e($value) ?>" <?= $order['statut'] === $value ? 'selected' : '' ?>><?= $e($label) ?></option><?php endforeach; ?></select>
+				<?php if ($role === 'gestionnaire'): ?>
+					<select id="statut" name="statut"><?php foreach (\app\models\CommandeModel::STATUTS as $value => $label): ?><option value="<?= $e($value) ?>" <?= $order['statut'] === $value ? 'selected' : '' ?>><?= $e($label) ?></option><?php endforeach; ?></select>
+				<?php else: ?>
+					<p class="field-help">Statut actuel : <strong><?= $e(libelle_statut_commande((string) $order['statut'])) ?></strong>. Seul un gestionnaire peut le modifier.</p>
+					<input type="hidden" name="statut" value="<?= $e((string) $order['statut']) ?>">
+				<?php endif; ?>
 				<?php if (isset($errors['statut'])): ?><p class="field-error"><?= $e($errors['statut']) ?></p><?php endif; ?>
 			</div>
 		</div>

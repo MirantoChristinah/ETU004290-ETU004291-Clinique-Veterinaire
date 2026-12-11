@@ -103,6 +103,19 @@ INSERT INTO lignes_commande (id, commande_id, produit_id, quantite, prix_unitair
 	(6, 4, 4, 2,  5000, datetime('now','-10 days')),
 	(7, 5, 6, 1, 35000, datetime('now','-5 days'));
 
+-- Historique des statuts (exemples)
+INSERT INTO historique_statuts_commandes (commande_id, ancien_statut, nouveau_statut, utilisateur_id, date_creation) VALUES
+	(1, NULL,      'draft',     2, datetime('now','-2 days')),
+	(1, 'draft',   'validated', 2, datetime('now','-1 day')),
+	(2, NULL,      'draft',     2, datetime('now','-1 day')),
+	(3, NULL,      'draft',     1, datetime('now','-4 days')),
+	(3, 'draft',   'validated', 1, datetime('now','-3 days')),
+	(3, 'validated','delivered',1, datetime('now','-3 days')),
+	(4, NULL,      'draft',     2, datetime('now','-10 days')),
+	(4, 'draft',   'cancelled', 2, datetime('now','-10 days')),
+	(5, NULL,      'draft',     1, datetime('now','-5 days')),
+	(5, 'draft',   'validated', 1, datetime('now','-4 days'));
+
 -- Journal d'actions (exemples)
 INSERT INTO journaux_actions (id, utilisateur_id, action, entite, entite_id, details, date_creation) VALUES
 	(1, 1, 'connexion',     'utilisateurs', 1, 'Connexion administrateur.',            datetime('now','-2 hours')),
@@ -140,6 +153,9 @@ INSERT INTO utilisateurs (nom_complet, email, mot_de_passe_hache, role_id, est_a
 -- Utilisateur regular
 INSERT INTO utilisateurs (nom_complet, email, mot_de_passe_hache, role_id, est_actif, date_creation, date_modification) VALUES
   ('Client Teste', 'user@test.clinic', '$2y$12$wXQuygC9gQV931S/QVwffOXFGBkGu8jQ2b2BOuhv3vsQyJFIvWcbO', 1, 1, datetime('now'), datetime('now'));
+
+-- Les comptes de démonstration ont une adresse e-mail considérée comme vérifiée.
+UPDATE utilisateurs SET date_verification_email = datetime('now');
 
 -- 4. Quelques entrées de journal (optionnel, test du journaliser)
 -- Ces entrées simulent ce que les contrôleurs existants auraient journalisés

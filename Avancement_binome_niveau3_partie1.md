@@ -23,13 +23,13 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** aucun point bloquant identifié après les tests du 2026-12-11 (parcours des rôles, commandes, corbeille, formulaires).
 
 ---
 
@@ -37,12 +37,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | `Terminé` | … |
-| 2 | Vérification de l'adresse e-mail | `Terminé` | … |
-| 3 | Journal des actions sensibles | `Terminé` | … |
-| 4 | Historique des changements de statut des commandes | `Terminé` | … |
-| 5 | Tests de sécurité de la partie 1 | `Terminé` | … |
-| 6 | Jalon de la partie 1 | `Terminé` | … |
+| 1 | Mot de passe oublié | `Terminé` | 2026-12-11 |
+| 2 | Vérification de l'adresse e-mail | `Terminé` | 2026-12-11 |
+| 3 | Journal des actions sensibles | `Terminé` | 2026-12-11 |
+| 4 | Historique des changements de statut des commandes | `Terminé` | 2026-12-11 |
+| 5 | Tests de sécurité de la partie 1 | `Terminé` | 2026-12-11 |
+| 6 | Jalon de la partie 1 | `Terminé` | 2026-12-11 |
 
 ---
 
@@ -50,23 +50,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 2026-12-11 | … |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-11 | … |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-11 | … |
+| Page de saisie du nouveau mot de passe | [x] | 2026-12-11 | … |
+| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-11 | … |
+| Message identique que le compte existe ou non | [x] | 2026-12-11 | … |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-11 | … |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 1 heure pour la réinitialisation du mot de passe (fenêtre courte, usage immédiat) et 24 heures pour la vérification d'adresse (l'utilisateur peut consulter sa boîte plus tard).
+- Jeton stocké en clair ou haché, avec la raison : haché en SHA-256 en base. Le jeton en clair n'existe que dans le lien envoyé ; une fuite de la base ne permet donc pas de réutiliser les liens.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : simulé par défaut dans `app/log/mail.log` (transport `log`) ; envoi réel possible avec `mail()` en passant `mail.transport` à `mail`.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Un jeton sans expiration reste exploitable indéfiniment si le lien fuite. Un jeton à usage unique empêche de réutiliser le même lien après la première réinitialisation. La date d'expiration et la date d'utilisation sont donc contrôlées côté serveur avant toute modification.
 
 ---
 
@@ -74,16 +74,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-11 | … |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | … |
+| Renvoi possible du lien | [x] | 2026-12-11 | … |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | … |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-11 | … |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-11 | … |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+La connexion est refusée tant que l'adresse n'est pas vérifiée ; l'utilisateur peut seulement consulter la page de renvoi du lien. Ce choix évite d'utiliser un compte avec une adresse non maîtrisée, sans empêcher la récupération du mot de passe. Pour un changement d'adresse, l'ancienne adresse reste active jusqu'à la confirmation de la nouvelle : une erreur de saisie ne bloque donc pas le compte.
 
 ---
 
@@ -91,19 +91,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 2026-12-11 | … |
+| Connexions échouées enregistrées | [x] | 2026-12-11 | … |
+| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | … |
+| Changements de rôle enregistrés | [x] | 2026-12-11 | … |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | … |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | … |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | … |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `connexion`, `déconnexion` | Tracer l'accès au compte. |
+| `connexion_echouee`, `connexion_refusee` | Détecter les tentatives abusives, les comptes inactifs ou non vérifiés. |
+| `inscription`, `verification_email` | Suivre la création et l'activation des comptes. |
+| `modification` (profil, mot de passe) | Garder une trace des actions sensibles sur le compte. |
+| `creation`, `modification`, `mise_en_corbeille`, `suppression_definitive` | Retracer les changements sur les fiches métier. |
+| `changement_statut` | Retracer l'évolution d'une commande. |
+| `creation`, `modification`, `suppression` sur les rôles et comptes | Vérifier les changements de droits. |
 
 ---
 
@@ -111,16 +117,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 2026-12-11 | … |
+| Enregistrement automatique à chaque changement de statut | [x] | 2026-12-11 | … |
+| Affichage chronologique dans le détail d'une commande | [x] | 2026-12-11 | … |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 2026-12-11 | … |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| `draft` | `validated`, `cancelled` | gestionnaire |
+| `validated` | `delivered`, `cancelled` | gestionnaire |
+| `delivered` | aucun (état final) | — |
+| `cancelled` | aucun (état final) | — |
+
+L'utilisateur peut modifier le contenu de ses propres commandes, mais le statut est ignoré côté serveur : seul le gestionnaire le pilote.
 
 ---
 
@@ -128,25 +139,25 @@
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | 404 (jeton expiré) |
+| Jeton de réinitialisation déjà utilisé | Refusé | 404 après utilisation |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Message identique vérifié |
+| Plusieurs demandes rapprochées | Limite appliquée | 3 jetons maximum par 15 minutes |
+| Accès au journal avec un compte non administrateur | Refus (403) | 403 |
+| Changement de statut non autorisé par un utilisateur | Refus | 403 sur la route de statut ; statut inchangé |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** parcours des quatre rôles sans erreur PHP ; création/modification de commande et recalcul du total ; corbeille, restauration et suppression définitive ; changement d'adresse e-mail avec confirmation ; injection d'un rôle dans le profil ignorée.
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** voir `git log -1 --oneline`.
 
 ---
 

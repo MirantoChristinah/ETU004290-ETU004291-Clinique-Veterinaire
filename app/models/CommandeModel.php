@@ -153,6 +153,7 @@ class CommandeModel
 				WHERE id = :id'
 			);
 			$total->execute(['id' => $orderId]);
+			$this->enregistrerHistorique($orderId, null, (string) $data['statut'], $userId);
 			$this->db->commit();
 			return $orderId;
 		} catch (Throwable $error) {
@@ -165,7 +166,7 @@ class CommandeModel
 	 * Modifie une commande et remplace ses lignes.
 	 * Le prix unitaire d'un produit déjà présent est conservé.
 	 */
-	public function update(int $id, array $data): void
+	public function update(int $id, array $data, ?int $userId = null): void
 	{
 		$ancienne = $this->find($id);
 		if ($ancienne === null) {
@@ -227,6 +228,9 @@ class CommandeModel
 				WHERE id = :id'
 			);
 			$total->execute(['id' => $id]);
+			if ((string) $ancienne['statut'] !== (string) $data['statut']) {
+				$this->enregistrerHistorique($id, (string) $ancienne['statut'], (string) $data['statut'], $userId);
+			}
 			$this->db->commit();
 		} catch (\Throwable $error) {
 			$this->db->rollBack();
@@ -235,17 +239,68 @@ class CommandeModel
 	}
 
 	/**
-	 * Change uniquement le statut d'une commande.
+	 * Change uniquement le statut d'une commande et conserve l'historique.
 	 */
-	public function changerStatut(int $id, string $statut): bool
+	public function changerStatut(int $id, string $statut, ?int $userId = null): bool
+	{
+		$ancienne = $this->find($id);
+		if ($ancienne === null || (string) $ancienne['statut'] === $statut) {
+			return false;
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$stmt = $this->db->prepare(
+				'UPDATE commandes
+				 SET statut = :statut, date_modification = datetime("now")
+				 WHERE id = :id AND date_suppression IS NULL'
+			);
+			$stmt->execute(['statut' => $statut, 'id' => $id]);
+			if ($stmt->rowCount() !== 1) {
+				$this->db->rollBack();
+				return false;
+			}
+			$this->enregistrerHistorique($id, (string) $ancienne['statut'], $statut, $userId);
+			$this->db->commit();
+			return true;
+		} catch (\Throwable $error) {
+			$this->db->rollBack();
+			throw $error;
+		}
+	}
+
+	/**
+	 * Historique chronologique des statuts d'une commande.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function historique(int $commandeId): array
 	{
 		$stmt = $this->db->prepare(
-			'UPDATE commandes
-			 SET statut = :statut, date_modification = datetime("now")
-			 WHERE id = :id AND date_suppression IS NULL'
+			'SELECT h.id, h.ancien_statut, h.nouveau_statut, h.date_creation,
+			        h.utilisateur_id, u.nom_complet AS utilisateur_nom
+			 FROM historique_statuts_commandes h
+			 LEFT JOIN utilisateurs u ON u.id = h.utilisateur_id
+			 WHERE h.commande_id = :id
+			 ORDER BY h.date_creation, h.id'
 		);
-		$stmt->execute(['statut' => $statut, 'id' => $id]);
-		return $stmt->rowCount() === 1;
+		$stmt->execute(['id' => $commandeId]);
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	private function enregistrerHistorique(int $commandeId, ?string $ancien, string $nouveau, ?int $utilisateurId): void
+	{
+		$stmt = $this->db->prepare(
+			'INSERT INTO historique_statuts_commandes
+			 (commande_id, ancien_statut, nouveau_statut, utilisateur_id)
+			 VALUES (:commande_id, :ancien, :nouveau, :utilisateur_id)'
+		);
+		$stmt->execute([
+			'commande_id' => $commandeId,
+			'ancien' => $ancien,
+			'nouveau' => $nouveau,
+			'utilisateur_id' => $utilisateurId,
+		]);
 	}
 
 	public function transitionAutorisee(string $actuel, string $nouveau): bool

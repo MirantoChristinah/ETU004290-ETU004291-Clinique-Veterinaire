@@ -56,4 +56,12 @@ return [
 	'application' => [
 		'nom' => 'VetCare',
 	],
+
+	// Envoi des e-mails (réinitialisation, vérification d'adresse).
+	// transport = 'log' : écrit dans app/log/mail.log (développement).
+	// transport = 'mail' : utilise mail() de PHP (nécessite un serveur SMTP).
+	'mail' => [
+		'transport' => 'log',
+		'from' => 'no-reply@vetcare.test',
+	],
 ];
