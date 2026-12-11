@@ -62,7 +62,7 @@ la gestion des roles et la securisation des routes
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 cles etrangere du categorie dans le produit 
-…
+
 
 ---
 

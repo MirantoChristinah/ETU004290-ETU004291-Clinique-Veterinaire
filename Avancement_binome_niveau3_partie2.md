@@ -36,9 +36,9 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | `Terminé`  | 08/12/2026|
-| 2 | Alertes du tableau de bord | `Terminé` | 2026-12-11 |
-| 3 | Préférences de l'utilisateur | `Terminé` | 2026-12-11 |
-| 4 | Gestion de la perte de connexion | `Terminé` | 2026-12-11 |
+| 2 | Alertes du tableau de bord | `Terminé` | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | `Terminé` | 11/12/2026 |
+| 4 | Gestion de la perte de connexion | `Terminé` | 11/12/2026 |
 | 5 | Contrôle qualité final | `En cours` | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -222,12 +222,14 @@ Une ligne par séance de travail.
 
 ## Bilan final du projet
 
-**Points réussis :**  la selection des langues 
+**Points réussis :**… 
 
-**Difficultés principales du projet :** le 
+**Difficultés principales du projet :** Gestion de la perte de connexion  
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+utilisations d' un framework , creation des groupes de routes , utilisation des model , controller pour les envoie des donnes , utilisations des seeders 
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :**
+Entre le niveau 1 et le niveau 3, nous avons appris à mieux utiliser l'IA. Elle nous a permis de découvrir de nouvelles syntaxes et de nouvelles fonctionnalités, comme la traduction des langues.
 
 **Points à reprendre avec l'enseignant :** …
