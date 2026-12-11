@@ -167,11 +167,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude | Vérifier le flux « mot de passe oublié » et ajouter une limite de demandes | Jeton expiré et jeton déjà utilisé (404), adresse inconnue (même message), 4 demandes → 3 jetons maximum | Limite de 3 demandes / 15 min, invalidation des anciens jetons, envoi du lien dans `app/log/mail.log` |
+| 2 | Perplexity | Quelles bonnes pratiques pour la vérification d’adresse e-mail et le changement d’adresse ? | Inscription → lien → connexion refusée → vérification → connexion ; changement d’adresse avec ancienne adresse conservée | Table de jetons, `date_verification_email`, ancienne adresse remplacée seulement après confirmation |
+| 3 | Claude | Compléter le journal : connexions échouées, filtre par utilisateur, vue d’administration | `/admin/journal?utilisateur_id=1` et filtre action + utilisateur : 200 sans warning ; 403 pour un non-admin | `JournalModel` factorisé, formulaire et pagination du journal corrigés |
+| 4 | Claude | Ajouter l’historique des changements de statut d’une commande | `draft → validated → delivered` ; transition `delivered → cancelled` refusée ; lignes d’historique en base et dans le détail | Table `historique_statuts_commandes` ; enregistrement dans `create`, `update` et `changerStatut` |
+| 5 | Perplexity | Lister les tests de sécurité à prévoir pour les jetons, le journal et les rôles | Parcours visiteur / utilisateur / gestionnaire / administrateur, commandes, corbeille, suppression définitive, AJAX | Un test erroné a été corrigé (voir ci-dessous) ; les contrôles de rôle ont été revus |
+| 6 | Claude | Mettre à jour le README et ce suivi d’avancement | `php -l` sur tout le projet, parcours des pages, relecture du diff | Cases cochées, limites connues corrigées, méthode d’envoi des mails documentée |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+L’IA a proposé un test qui vérifiait `$user['date_verification_email'] ?? 'x'` en l’attendant à `null`. Or `??` remplace aussi une valeur `NULL` : le test échouait alors que le code était correct. Je l’ai repéré en lisant la sortie « FAIL … -> 'x' (attendu NULL) » et en vérifiant la valeur réellement en base ; j’ai corrigé le test pour comparer directement `$user['date_verification_email']` à `null`.
 
 ---
 
