@@ -29,7 +29,7 @@
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** aucun point bloquant identifié après les tests du 2026-12-11 (parcours des rôles, commandes, corbeille, formulaires).
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
 ---
 
@@ -139,14 +139,14 @@ L'utilisateur peut modifier le contenu de ses propres commandes, mais le statut 
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | 404 (jeton expiré) |
-| Jeton de réinitialisation déjà utilisé | Refusé | 404 après utilisation |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Message identique vérifié |
-| Plusieurs demandes rapprochées | Limite appliquée | 3 jetons maximum par 15 minutes |
-| Accès au journal avec un compte non administrateur | Refus (403) | 403 |
-| Changement de statut non autorisé par un utilisateur | Refus | 403 sur la route de statut ; statut inchangé |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
+| Jeton de réinitialisation déjà utilisé | Refusé | … |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
+| Plusieurs demandes rapprochées | Limite appliquée | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | … |
+| Changement de statut non autorisé par un utilisateur | Refus | … |
 
-**Autres tests réalisés :** parcours des quatre rôles sans erreur PHP ; création/modification de commande et recalcul du total ; corbeille, restauration et suppression définitive ; changement d'adresse e-mail avec confirmation ; injection d'un rôle dans le profil ignorée.
+**Autres tests réalisés :** …
 
 ---
 
@@ -157,7 +157,7 @@ L'utilisateur peut modifier le contenu de ses propres commandes, mais le statut 
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit :** voir `git log -1 --oneline`.
+**Adresse du dernier commit : …**
 
 ---
 
@@ -167,16 +167,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 1 | OpenCode (IA) | Vérifier le flux « mot de passe oublié » et ajouter une limite de demandes | Jeton expiré et jeton déjà utilisé (404), adresse inconnue (même message), 4 demandes → 3 jetons maximum | Limite de 3 demandes / 15 min, invalidation des anciens jetons, envoi du lien dans `app/log/mail.log` |
-| 2 | OpenCode (IA) | Concevoir la vérification d’adresse à l’inscription et au changement d’e-mail | Inscription → lien → connexion refusée → vérification → connexion ; changement d’adresse avec ancienne adresse conservée | Ajout de `date_verification_email` et d’une table de jetons ; l’ancienne adresse n’est remplacée qu’après confirmation |
-| 3 | OpenCode (IA) | Compléter le journal : connexions échouées, filtre par utilisateur, vue d’administration | `/admin/journal?utilisateur_id=1` et filtre action + utilisateur : 200 sans warning ; 403 pour un non-admin | `JournalModel` factorisé, formulaire et pagination du journal corrigés |
-| 4 | OpenCode (IA) | Ajouter l’historique des changements de statut d’une commande | `draft → validated → delivered` ; transition `delivered → cancelled` refusée ; lignes d’historique en base et dans le détail | Table `historique_statuts_commandes` ; enregistrement dans `create`, `update` et `changerStatut` |
-| 5 | OpenCode (IA) | Écrire des tests pour les droits et les parcours | Parcours visiteur / utilisateur / gestionnaire / administrateur, commandes, corbeille, suppression définitive, AJAX | Un test erroné a été corrigé (voir ci-dessous) ; les contrôles de rôle ont été revus |
-| 6 | OpenCode (IA) | Mettre à jour le README et ce suivi d’avancement | `php -l` sur tout le projet, parcours des pages, relecture du diff | Cases cochées, limites connues corrigées, méthode d’envoi des mails documentée |
+| … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-L’IA a proposé un test qui vérifiait `$user['date_verification_email'] ?? 'x'` en l’attendant à `null`. Or `??` remplace aussi une valeur `NULL` : le test échouait alors que le code était correct. Je l’ai repéré en lisant la sortie « FAIL … -> 'x' (attendu NULL) » et en vérifiant la valeur réellement en base ; j’ai corrigé le test pour comparer directement `$user['date_verification_email']` à `null`.
+…
 
 ---
 
