@@ -68,7 +68,7 @@ class CommandeModel
 			return null;
 		}
 		$lines = $this->db->prepare(
-			'SELECT l.quantite, l.prix_unitaire, l.total_ligne, p.nom AS produit_nom
+			'SELECT l.produit_id, l.quantite, l.prix_unitaire, l.total_ligne, p.nom AS produit_nom
 			FROM lignes_commande l JOIN produits p ON p.id = l.produit_id
 			WHERE l.commande_id = :id ORDER BY l.id'
 		);
@@ -116,6 +116,63 @@ class CommandeModel
 			$total->execute(['id' => $orderId]);
 			$this->db->commit();
 			return $orderId;
+		} catch (Throwable $error) {
+			$this->db->rollBack();
+			throw $error;
+		}
+	}
+
+	public function update(int $id, array $data): void
+	{
+		$this->db->beginTransaction();
+		try {
+			$exists = $this->db->prepare(
+				'SELECT 1 FROM commandes WHERE id = :id AND date_suppression IS NULL'
+			);
+			$exists->execute(['id' => $id]);
+			if (!$exists->fetchColumn()) {
+				throw new \DomainException('Commande introuvable ou déjà supprimée.');
+			}
+
+			$update = $this->db->prepare(
+				'UPDATE commandes SET client_id = :client_id, animal_id = :animal_id,
+					statut = :statut, notes = :notes, date_modification = datetime("now")
+				WHERE id = :id'
+			);
+			$update->execute([
+				'client_id' => (int) $data['client_id'],
+				'animal_id' => $data['animal_id'] === '' ? null : (int) $data['animal_id'],
+				'statut' => $data['statut'],
+				'notes' => trim($data['notes']) ?: null,
+				'id' => $id,
+			]);
+
+			$delete = $this->db->prepare('DELETE FROM lignes_commande WHERE commande_id = :id');
+			$delete->execute(['id' => $id]);
+
+			$line = $this->db->prepare(
+				'INSERT INTO lignes_commande (commande_id, produit_id, quantite, prix_unitaire)
+				SELECT :commande_id, id, :quantite, prix_unitaire
+				FROM produits WHERE id = :produit_id AND date_suppression IS NULL AND est_actif = 1'
+			);
+			foreach ($data['lignes'] as $entry) {
+				$line->execute([
+					'commande_id' => $id,
+					'produit_id' => (int) $entry['produit_id'],
+					'quantite' => (int) $entry['quantite'],
+				]);
+				if ($line->rowCount() !== 1) {
+					throw new \DomainException('Un produit sélectionné est indisponible.');
+				}
+			}
+
+			$total = $this->db->prepare(
+				'UPDATE commandes SET montant_total =
+					(SELECT COALESCE(SUM(total_ligne), 0) FROM lignes_commande WHERE commande_id = :id)
+				WHERE id = :id'
+			);
+			$total->execute(['id' => $id]);
+			$this->db->commit();
 		} catch (Throwable $error) {
 			$this->db->rollBack();
 			throw $error;
