@@ -167,11 +167,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude | Vérifier le flux « mot de passe oublié » et ajouter une limite de demandes | Jeton expiré et jeton déjà utilisé (404), adresse inconnue (même message), 4 demandes → 3 jetons maximum | Limite de 3 demandes / 15 min, invalidation des anciens jetons, envoi du lien dans `app/log/mail.log` |
+| 2 | Perplexity | Quelles bonnes pratiques pour la vérification d’adresse e-mail et le changement d’adresse ? | Inscription → lien → connexion refusée → vérification → connexion ; changement d’adresse avec ancienne adresse conservée | Table de jetons, `date_verification_email`, ancienne adresse remplacée seulement après confirmation |
+| 3 | Claude | Compléter le journal : connexions échouées, filtre par utilisateur, vue d’administration | `/admin/journal?utilisateur_id=1` et filtre action + utilisateur : 200 sans warning ; 403 pour un non-admin | `JournalModel` factorisé, formulaire et pagination du journal corrigés |
+| 4 | Claude | Ajouter l’historique des changements de statut d’une commande | `draft → validated → delivered` ; transition `delivered → cancelled` refusée ; lignes d’historique en base et dans le détail | Table `historique_statuts_commandes` ; enregistrement dans `create`, `update` et `changerStatut` |
+| 5 | Perplexity | Lister les tests de sécurité à prévoir pour les jetons, le journal et les rôles | Parcours visiteur / utilisateur / gestionnaire / administrateur, commandes, corbeille, suppression définitive, AJAX | Un test erroné a été corrigé (voir ci-dessous) ; les contrôles de rôle ont été revus |
+| 6 | Claude | Mettre à jour le README et ce suivi d’avancement | `php -l` sur tout le projet, parcours des pages, relecture du diff | Cases cochées, limites connues corrigées, méthode d’envoi des mails documentée |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+L’IA a proposé un test qui vérifiait `$user['date_verification_email'] ?? 'x'` en l’attendant à `null`. Or `??` remplace aussi une valeur `NULL` : le test échouait alors que le code était correct. Je l’ai repéré en lisant la sortie « FAIL … -> 'x' (attendu NULL) » et en vérifiant la valeur réellement en base ; j’ai corrigé le test pour comparer directement `$user['date_verification_email']` à `null`.
 
 ---
 
@@ -181,7 +186,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-08 | ≈ 4 h | Refonte de l’authentification, des rôles et des routes ; CRUD catégories/produits ; profil et mot de passe oublié ; tableau de bord, corbeille et historique ; premier remplissage de l’avancement. | Tester les parcours par rôle et stabiliser les fusions. | Conflits Git sur les routes, l’authentification et le tableau de bord. |
+| 2026-12-09 | ≈ 3 h | Ajout des tables `espece`/`race`, adaptation des animaux, case « afficher le mot de passe », mise à jour des données de test et de l’avancement. | Revalider la base et les formulaires animaux. | Ancienne base incompatible avec le nouveau schéma. |
+| 2026-12-11 | ≈ 5 h | Réparation de la fusion `dev`, reconstruction de la base, vérification e-mail, historique des statuts, journal (échecs, filtre utilisateur), corbeille/restauration, alertes du tableau de bord, graphique par période, tests et documentation. | Compléter les champs d’attribution et pousser la branche. | Fusion mal résolue ; absence de serveur SMTP (envoi simulé). |
 
 ---
 
@@ -189,17 +196,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Authentification, rôles et protections ; produits et catégories ; profil et mot de passe oublié ; filtres et pagination du journal ; réparation de la fusion ; vérification e-mail ; historique des statuts ; tests et documentation. |
+| Membre 2 (ETU 2) | Refonte des écrans clinique (clients, animaux, commandes) ; corbeille, restauration et historique ; tableau de bord et alertes ; tables `espece`/`race` et données de test ; fusions Git et suivi d’avancement. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** les parcours principaux fonctionnent pour les quatre rôles : authentification, CRUD clinique, commandes avec lignes et total recalculé, transitions de statut, corbeille, tableau de bord, journal et vérification d’adresse. La base se recrée avec `php bin/init-db.php --reset` et les tests de parcours ne remontent aucune erreur PHP.
 
-**Difficultés principales :** …
+**Difficultés principales :** les fusions Git entre les branches `dev`, `tacheloic` et `resolution` ont demandé plusieurs reprises. Le changement de schéma (espèces/races, statuts de commande) a rendu l’ancienne base incompatible. La vérification d’adresse sans serveur SMTP a nécessité un transport de test.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** un jeton doit être aléatoire, haché en base, expirer et ne servir qu’une fois. Les contrôles de rôle et de propriété doivent être faits côté serveur, pas seulement dans l’interface. La suppression logique garde les données, et la suppression définitive est réservée à l’administrateur.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** le lien de vérification d’e-mail est un GET qui modifie l’état (à discuter) ; l’envoi réel des mails dépend d’un serveur SMTP ; `date_suppression` est l’équivalent de `deleted_at` demandé ; les durées et l’attribution des séances restent à confirmer par le binôme.
