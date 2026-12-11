@@ -19,7 +19,8 @@ d'un projet étudiant en binôme.
 - Vérification de l'adresse e-mail : lien envoyé à l'inscription, renvoi
   possible, changement d'adresse confirmé avant remplacement (l'ancienne
   adresse reste active jusque-là).
-- Profil : modification du nom et du mot de passe.
+- Profil : modification du nom, changement d'adresse e-mail avec vérification
+  et modification du mot de passe.
 - Protection des routes par authentification et par rôle.
 - Pages 403 et 404 personnalisées.
 
@@ -49,7 +50,7 @@ d'un projet étudiant en binôme.
   historique des changements de statut affiché dans le détail d'une commande.
 - **Tableau de bord** : choix de la période, commandes de la période, chiffre
   d'affaires, commandes en attente, clients actifs, alertes de stock, graphique
-  des sept derniers jours et commandes récentes.
+  de la période choisie et commandes récentes.
 
 ### Administration
 
@@ -89,20 +90,41 @@ Ces comptes sont réservés à la démonstration locale.
 
 ### Prérequis
 
-- PHP 8.1 ou plus récent avec l'extension `pdo_sqlite` ;
+- PHP 8.1 ou plus récent (testé avec PHP 8.4) ;
+- extensions PHP : `pdo_sqlite`, `sqlite3`, `mbstring`, `json` ;
 - Composer ;
-- SQLite 3.
+- SQLite 3 (fourni avec PHP via `pdo_sqlite`).
 
-### Mise en route
+### Mise en route rapide
 
 ```bash
+# 1. Dépendances PHP
 composer install
+
+# 2. Configuration locale (si app/config/config.php n'existe pas)
+cp app/config/config_sample.php app/config/config.php
+
+# 3. Base SQLite + données de démonstration
 php bin/init-db.php --reset
+
+# 4. Serveur de développement
 composer start
 ```
 
-`composer start` lance le serveur de développement FlightPHP. L'application est
-alors accessible sur l'adresse indiquée dans le terminal.
+Ouvrir ensuite <http://localhost:8000>.
+
+`composer start` exécute :
+
+```bash
+php -S localhost:8000 -t public public/router.php
+```
+
+Le routeur `public/router.php` est indispensable pour les URL sans extension
+(`/clients`, `/commandes/1`, `/admin/journal`, …). Pour utiliser un autre port :
+
+```bash
+php -S localhost:8080 -t public public/router.php
+```
 
 ### Initialiser ou réinitialiser la base
 
@@ -111,8 +133,12 @@ php bin/init-db.php
 php bin/init-db.php --reset
 ```
 
-`--reset` supprime la base locale puis la recrée à partir de
-`database/schema.sql` et exécute `database/seed.sql`.
+- `php bin/init-db.php` crée `database/clinique.db` si elle n'existe pas.
+- `--reset` supprime la base locale puis la recrée à partir de
+  `database/schema.sql` et exécute `database/seed.sql`.
+
+La base générée est ignorée par Git. Les comptes de démonstration sont décrits
+plus haut.
 
 ### Créer un administrateur
 
@@ -123,11 +149,22 @@ php bin/creer-admin.php --email=admin@clinique.test --nom="Admin Principal"
 ```
 
 Le mot de passe est demandé sans écho. Il peut aussi être fourni par
-`VETCARE_ADMIN_PASSWORD`. Pour promouvoir un compte existant :
+`VETCARE_ADMIN_PASSWORD` ou `--password=...`. Pour promouvoir un compte existant :
 
 ```bash
 php bin/creer-admin.php --email=compte@example.test --nom="Compte" --promouvoir
 ```
+
+### Dépannage
+
+| Problème | Cause probable / solution |
+|---|---|
+| « Fichier de configuration introuvable » | Copier `app/config/config_sample.php` vers `app/config/config.php`. |
+| « Base de données introuvable » | Lancer `php bin/init-db.php --reset`. |
+| Les routes renvoient 404 | Démarrer avec `public/router.php` (ou activer `mod_rewrite` sous Apache). |
+| Erreur d'écriture | Donner les droits d'écriture sur `database/` et `app/log/`. |
+| Port 8000 déjà utilisé | Changer de port : `php -S localhost:8080 -t public public/router.php`. |
+| Les e-mails ne partent pas | En développement, ils sont écrits dans `app/log/mail.log` (`mail.transport = log`). |
 
 ## Débogage
 
@@ -137,7 +174,7 @@ erreurs sont journalisées dans `app/log/`.
 Pour activer la barre Tracy en développement :
 
 ```bash
-VETCARE_DEBUG=1 php -S localhost:8000 -t public
+VETCARE_DEBUG=1 php -S localhost:8000 -t public public/router.php
 ```
 
 ## Sécurité
