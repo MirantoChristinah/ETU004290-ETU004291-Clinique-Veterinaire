@@ -74,4 +74,9 @@ return [
 		'transport' => 'log',
 		'from' => 'no-reply@vetcare.test',
 	],
+
+	// Clé secrète utilisée pour signer les jetons (JWT).
+	'app' => [
+		'secret' => 'vetcare-dev-secret-change-me-2026',
+	],
 ];

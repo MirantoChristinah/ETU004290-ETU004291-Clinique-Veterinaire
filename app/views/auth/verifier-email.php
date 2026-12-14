@@ -4,6 +4,7 @@ require __DIR__ . '/../layouts/header.php';
 
 $erreurs = $erreurs ?? [];
 $valeurs = $valeurs ?? [];
+$dernierJeton = $dernier_jeton ?? null;
 ?>
 
 <div class="page-heading">
@@ -23,6 +24,21 @@ $valeurs = $valeurs ?? [];
 			<?php endforeach; ?>
 		</ul>
 	</div>
+<?php endif; ?>
+
+<?php if (is_array($dernierJeton) && !empty($dernierJeton['jeton'])): ?>
+	<section class="panel" aria-label="Jeton de vérification">
+		<h2>Jeton de vérification (JWT)</h2>
+		<p>Votre compte a été créé. Utilisez ce lien pour vérifier votre adresse e-mail :</p>
+		<p><a class="btn btn-primary" href="<?= e((string) $dernierJeton['lien']) ?>">Vérifier mon adresse e-mail</a></p>
+		<div class="field">
+			<label for="jeton_verification">Jeton</label>
+			<textarea id="jeton_verification" rows="4" readonly><?= e((string) $dernierJeton['jeton']) ?></textarea>
+		</div>
+		<?php if (!empty($dernierJeton['email'])): ?>
+			<p class="muted">Adresse : <?= e((string) $dernierJeton['email']) ?></p>
+		<?php endif; ?>
+	</section>
 <?php endif; ?>
 
 <section class="panel">

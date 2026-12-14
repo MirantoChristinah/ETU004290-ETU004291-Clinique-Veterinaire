@@ -105,24 +105,40 @@ class AuthController extends BaseController
 		journaliser('inscription', 'utilisateurs', $id, 'Inscription via le formulaire public.');
 
 		// Envoi du lien de vérification : l'adresse doit être confirmée avant la connexion.
-		$jetonVerification = $modele->genererTokenVerificationEmail($id, $email);
-		if ($jetonVerification !== null) {
-			envoyer_mail(
-				$email,
-				'Vérifiez votre adresse e-mail',
-				"Bienvenue sur VetCare.\n"
-				. "Pour activer votre compte, ouvrez ce lien :\n"
-				. '/verifier-email/' . $jetonVerification . "\n\n"
-				. "Ce lien expire dans 24 heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail."
-			);
-		} else {
-			error_log('Limite de demandes de vérification atteinte pour ' . $email);
-		}
+		$jetonVerification = jwt_generer([
+			'sub' => $id,
+			'email' => $email,
+			'purpose' => 'verification_email',
+		], 86400);
 
-		$message = 'Votre compte a été créé. Vérifiez votre adresse e-mail avant de vous connecter.';
+		$lienVerification = '/verifier-email?jeton=' . rawurlencode($jetonVerification);
+
+		envoyer_mail(
+			$email,
+			'Vérifiez votre adresse e-mail',
+			"Bienvenue sur VetCare.\n"
+			. "Pour activer votre compte, ouvrez ce lien :\n"
+			. $lienVerification . "\n\n"
+			. "Ce lien expire dans 24 heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail."
+		);
+
+		// Le jeton est aussi mis à disposition sur la page /verifier-email.
+		$_SESSION['dernier_jeton_verification'] = [
+			'email' => $email,
+			'jeton' => $jetonVerification,
+			'lien' => $lienVerification,
+		];
+
+		$message = 'Votre compte a été créé. Un jeton de vérification (JWT) a été généré. Consultez la page /verifier-email pour récupérer votre jeton, puis connectez-vous.';
 
 		if ($isAjax) {
-			echo json_encode(['success' => true, 'message' => $message]);
+			echo json_encode([
+				'success' => true,
+				'message' => $message,
+				'redirect' => '/connexion',
+				'verification_token' => $jetonVerification,
+				'verification_url' => $lienVerification,
+			]);
 		} else {
 			flash('success', $message);
 			$this->app->redirect('/connexion');
@@ -419,9 +435,18 @@ class AuthController extends BaseController
 
 	public function afficherVerificationEmail(): void
 	{
+		$jeton = trim((string) ($_GET['jeton'] ?? ''));
+		if ($jeton !== '') {
+			$this->verifierEmail($jeton);
+			return;
+		}
+
+		$dernierJeton = $_SESSION['dernier_jeton_verification'] ?? null;
+
 		$this->rendre('auth/verifier-email', [
 			'erreurs' => erreurs_formulaire(),
 			'valeurs' => anciennes_donnees(),
+			'dernier_jeton' => $dernierJeton,
 		]);
 	}
 
@@ -453,16 +478,28 @@ class AuthController extends BaseController
 		$message = 'Si cette adresse est enregistrée et non vérifiée, un nouveau lien vous a été envoyé.';
 
 		if ($utilisateur !== null && $utilisateur['date_verification_email'] === null) {
-			$jeton = $modele->genererTokenVerificationEmail((int) $utilisateur['id'], (string) $utilisateur['email']);
-			if ($jeton !== null) {
-				envoyer_mail(
-					$email,
-					'Vérifiez votre adresse e-mail',
-					"Voici un nouveau lien pour vérifier votre adresse :\n"
-					. '/verifier-email/' . $jeton . "\n\n"
-					. "Ce lien expire dans 24 heures."
-				);
-			}
+			$jeton = jwt_generer([
+				'sub' => (int) $utilisateur['id'],
+				'email' => (string) $utilisateur['email'],
+				'purpose' => 'verification_email',
+			], 86400);
+
+			$lienVerification = '/verifier-email?jeton=' . rawurlencode($jeton);
+
+			envoyer_mail(
+				$email,
+				'Vérifiez votre adresse e-mail',
+				"Voici un nouveau lien pour vérifier votre adresse :\n"
+				. $lienVerification . "\n\n"
+				. "Ce lien expire dans 24 heures."
+			);
+
+			// Jeton mis à disposition sur /verifier-email.
+			$_SESSION['dernier_jeton_verification'] = [
+				'email' => (string) $utilisateur['email'],
+				'jeton' => $jeton,
+				'lien' => $lienVerification,
+			];
 		}
 
 		if ($isAjax) {
@@ -476,40 +513,71 @@ class AuthController extends BaseController
 
 	public function verifierEmail(string $jeton): void
 	{
-		if ($jeton === '' || strlen($jeton) % 2 !== 0 || !ctype_xdigit($jeton)) {
-			$this->introuvable();
-		}
-
-		$brut = hex2bin($jeton);
-		if ($brut === false) {
-			$this->introuvable();
-		}
-
 		$modele = new UtilisateurModel($this->app->db());
-		$validation = $modele->verifierTokenVerificationEmail(hash('sha256', $brut));
+		$validation = null;
+
+		// Nouveau format : JWT (reçu lors de l'inscription / page de vérification).
+		if (substr_count($jeton, '.') === 2) {
+			$payload = jwt_verifier_token($jeton);
+			if (
+				is_array($payload)
+				&& ($payload['purpose'] ?? '') === 'verification_email'
+				&& isset($payload['sub'], $payload['email'])
+			) {
+				$utilisateurId = (int) $payload['sub'];
+				$emailCible = (string) $payload['email'];
+				$compte = $modele->trouverParId($utilisateurId);
+				if ($compte !== null && strcasecmp((string) $compte['email'], $emailCible) === 0) {
+					$validation = [
+						'utilisateur_id' => $utilisateurId,
+						'email_cible' => $emailCible,
+						'jeton_id' => null,
+					];
+				}
+			}
+		} else {
+			// Ancien format : jeton hexadécimal stocké en base.
+			if ($jeton === '' || strlen($jeton) % 2 !== 0 || !ctype_xdigit($jeton)) {
+				$this->introuvable();
+			}
+
+			$brut = hex2bin($jeton);
+			if ($brut === false) {
+				$this->introuvable();
+			}
+
+			$validation = $modele->verifierTokenVerificationEmail(hash('sha256', $brut));
+		}
 
 		if ($validation === null) {
 			$this->rendre('auth/verifier-email', [
 				'erreurs' => ['token' => 'Ce lien de vérification est invalide ou expiré.'],
 				'valeurs' => [],
+				'dernier_jeton' => $_SESSION['dernier_jeton_verification'] ?? null,
 			]);
 			return;
 		}
 
 		try {
 			$modele->marquerEmailVerifie($validation['utilisateur_id'], $validation['email_cible']);
-			$modele->marquerTokenVerificationUtilise($validation['jeton_id']);
+			if (!empty($validation['jeton_id'])) {
+				$modele->marquerTokenVerificationUtilise((int) $validation['jeton_id']);
+			}
 		} catch (PDOException $exception) {
-			$modele->marquerTokenVerificationUtilise($validation['jeton_id']);
+			if (!empty($validation['jeton_id'])) {
+				$modele->marquerTokenVerificationUtilise((int) $validation['jeton_id']);
+			}
 			error_log('Vérification e-mail impossible : ' . $exception->getMessage());
 			$this->rendre('auth/verifier-email', [
 				'erreurs' => ['token' => 'Cette adresse e-mail est déjà utilisée par un autre compte.'],
 				'valeurs' => [],
+				'dernier_jeton' => $_SESSION['dernier_jeton_verification'] ?? null,
 			]);
 			return;
 		}
 
 		journaliser('verification_email', 'utilisateurs', $validation['utilisateur_id'], 'Adresse e-mail vérifiée.');
+		unset($_SESSION['dernier_jeton_verification']);
 
 		$connecte = utilisateur_connecte();
 		if ($connecte !== null && (int) $connecte['id'] === $validation['utilisateur_id']) {
@@ -519,7 +587,7 @@ class AuthController extends BaseController
 			}
 		}
 
-		flash('success', 'Votre adresse e-mail a été vérifiée.');
+		flash('success', 'Votre adresse e-mail a été vérifiée. Vous pouvez vous connecter.');
 		$this->app->redirect($connecte !== null ? '/profil' : '/connexion');
 		exit;
 	}
