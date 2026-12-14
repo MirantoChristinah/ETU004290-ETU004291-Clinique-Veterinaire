@@ -1,5 +1,4 @@
 <?php $editionAnimal = !empty($animal['id']); ?>
-<p class="breadcrumb"><a href="/animaux">Animaux</a> / <?= $editionAnimal ? 'Modifier ' . $e($animal['nom']) : 'Nouvel animal' ?></p>
 <?php if (!$clients): ?><p class="notice notice-error">Créez d’abord un client avant d’enregistrer un animal.</p><?php endif; ?>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <form class="clinic-form" method="post" action="<?= !empty($animal['id']) ? '/animaux/' . $e($animal['id']) : '/animaux' ?>">

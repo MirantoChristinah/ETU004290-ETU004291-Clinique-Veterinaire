@@ -108,14 +108,19 @@ $nonceCsp = class_exists(\Flight::class) ? (string) \Flight::get('csp_nonce') : 
 				<div class="dashboard-content clinic-content">
 					<?php
 					$breadcrumbs = [];
+					$isEditForm = ($view === 'client-form' && !empty($client['id']))
+						|| ($view === 'animal-form' && !empty($animal['id']))
+						|| ($view === 'order-form' && !empty($order['id']));
 					$breadcrumbMap = [
 						'client-detail' => [['label' => 'Clients', 'href' => '/clients'], ['label' => $pageTitle, 'href' => null]],
-						'client-form' => [['label' => 'Clients', 'href' => '/clients'], ['label' => $pageTitle, 'href' => null]],
 						'animal-detail' => [['label' => 'Animaux', 'href' => '/animaux'], ['label' => $pageTitle, 'href' => null]],
-						'animal-form' => [['label' => 'Animaux', 'href' => '/animaux'], ['label' => $pageTitle, 'href' => null]],
 						'order-detail' => [['label' => 'Commandes', 'href' => '/commandes'], ['label' => $pageTitle, 'href' => null]],
-						'order-form' => [['label' => 'Commandes', 'href' => '/commandes'], ['label' => $pageTitle, 'href' => null]],
 					];
+					if ($isEditForm) {
+						$breadcrumbMap['client-form'] = [['label' => 'Clients', 'href' => '/clients'], ['label' => $pageTitle, 'href' => null]];
+						$breadcrumbMap['animal-form'] = [['label' => 'Animaux', 'href' => '/animaux'], ['label' => $pageTitle, 'href' => null]];
+						$breadcrumbMap['order-form'] = [['label' => 'Commandes', 'href' => '/commandes'], ['label' => $pageTitle, 'href' => null]];
+					}
 					$breadcrumbs = $breadcrumbMap[$view] ?? [];
 					?>
 					<?php if ($breadcrumbs !== []): ?>

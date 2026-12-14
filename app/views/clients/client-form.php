@@ -1,5 +1,4 @@
 <?php $editionClient = !empty($client['id']); ?>
-<p class="breadcrumb"><a href="/clients">Clients</a> / <?= $editionClient ? 'Modifier ' . $e($client['prenom'] . ' ' . $client['nom']) : 'Nouveau client' ?></p>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <form class="clinic-form" method="post" action="<?= !empty($client['id']) ? '/clients/' . $e($client['id']) : '/clients' ?>">
 	<input type="hidden" name="csrf_token" value="<?= $e($csrf) ?>">

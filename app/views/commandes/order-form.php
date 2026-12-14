@@ -1,5 +1,4 @@
 <?php $isEdition = !empty($order['id']); ?>
-<p class="breadcrumb"><a href="/commandes">Commandes</a> / <?= $isEdition ? 'Modifier #' . (int) $order['id'] : 'Nouvelle commande' ?></p>
 <?php if (!$clients): ?><p class="notice notice-error">Créez d’abord un client pour enregistrer une commande.</p><?php endif; ?>
 <?php if (!$products): ?><p class="notice notice-error">Aucun produit ou service actif n’est disponible dans le catalogue.</p><?php endif; ?>
 <?php if ($errors): ?><div class="notice notice-error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= $e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
