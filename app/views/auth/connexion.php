@@ -2,6 +2,9 @@
 $titre = 'Connexion';
 $pageAuth = true;
 require __DIR__ . '/../layouts/header.php';
+
+$anciennes = $anciennes ?? [];
+$erreurs = $erreurs ?? [];
 ?>
 
 <div class="auth-shell">
@@ -29,7 +32,18 @@ require __DIR__ . '/../layouts/header.php';
 			<h2 id="auth-title">Se connecter à VetCare</h2>
 			<p class="auth-subtitle">Entrez vos identifiants professionnels.</p>
 
-		<form method="post" action="/connexion" novalidate>
+		<?php if ($erreurs !== []): ?>
+			<div class="alert alert-error" role="alert">
+				<strong>Veuillez corriger les champs suivants :</strong>
+				<ul>
+					<?php foreach ($erreurs as $message): ?>
+						<li><?= e($message) ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		<?php endif; ?>
+
+		<form method="post" action="/connexion" novalidate data-ajax="true">
 			<?= csrf_field() ?>
 
 			<div class="field">
@@ -38,10 +52,15 @@ require __DIR__ . '/../layouts/header.php';
 					type="email"
 					id="email"
 					name="email"
+					value="<?= e(ancienne_valeur($anciennes, 'email')) ?>"
 					autocomplete="email"
 					maxlength="190"
 					required
+					aria-describedby="erreur-email"
 				>
+				<?php if (isset($erreurs['email'])): ?>
+					<p class="field-error" id="erreur-email"><?= e($erreurs['email']) ?></p>
+				<?php endif; ?>
 			</div>
 
 			<div class="field">
@@ -56,6 +75,7 @@ require __DIR__ . '/../layouts/header.php';
 						name="mot_de_passe"
 						autocomplete="current-password"
 						required
+						aria-describedby="erreur-mot-de-passe"
 					>
 					<label class="password-toggle" for="afficher_mot_de_passe">
 						<input
@@ -67,6 +87,9 @@ require __DIR__ . '/../layouts/header.php';
 						<span data-password-toggle-label>Afficher</span>
 					</label>
 				</div>
+				<?php if (isset($erreurs['mot_de_passe'])): ?>
+					<p class="field-error" id="erreur-mot-de-passe"><?= e($erreurs['mot_de_passe']) ?></p>
+				<?php endif; ?>
 			</div>
 
 			<button type="submit" class="btn btn-primary btn-block">Ouvrir ma session</button>

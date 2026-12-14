@@ -15,7 +15,10 @@ class AuthController extends BaseController
 	{
 		$this->redirigerSiConnecte();
 
-		$this->rendre('auth/inscription');
+		$this->rendre('auth/inscription', [
+			'erreurs' => erreurs_formulaire(),
+			'anciennes' => anciennes_donnees(),
+		]);
 	}
 
 	public function inscrire(): void
@@ -131,7 +134,10 @@ class AuthController extends BaseController
 	{
 		$this->redirigerSiConnecte();
 
-		$this->rendre('auth/connexion');
+		$this->rendre('auth/connexion', [
+			'erreurs' => erreurs_formulaire(),
+			'anciennes' => anciennes_donnees(),
+		]);
 	}
 
 	public function connecter(): void
@@ -142,24 +148,31 @@ class AuthController extends BaseController
 
 		$email = champ_post('email');
 		$motDePasse = champ_post_brut('mot_de_passe');
+		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
 
-		if ($email === '' || $motDePasse === '') {
-			$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
+		$erreurs = [];
+		if ($email === '') {
+			$erreurs['email'] = 'Veuillez renseigner votre adresse e-mail.';
+		} elseif (email_valide($email) === false) {
+			$erreurs['email'] = 'Veuillez saisir une adresse e-mail valide.';
+		}
+		if ($motDePasse === '') {
+			$erreurs['mot_de_passe'] = 'Veuillez renseigner votre mot de passe.';
+		}
+
+		if ($erreurs !== []) {
 			if ($isAjax) {
 				http_response_code(400);
-				echo json_encode(['error' => 'Veuillez renseigner votre adresse e-mail et votre mot de passe.']);
+				echo json_encode(['errors' => $erreurs]);
 				exit;
 			}
-			flash('error', 'Veuillez renseigner votre adresse e-mail et votre mot de passe.');
-			$this->app->redirect('/connexion');
-			exit;
+			rediriger_avec_erreurs('/connexion', $erreurs, ['email' => $email]);
 		}
 
 		$modele = new UtilisateurModel($this->app->db());
 		$compte = $modele->trouverParEmail($email);
 
 		// Message volontairement identique dans les deux cas (pas d'énumération de comptes).
-		$isAjax = strpos($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') !== false;
 		$passwordOk = $compte !== null && password_verify($motDePasse, (string) $compte['mot_de_passe_hache']);
 
 		if ($compte === null || $passwordOk === false) {
@@ -171,12 +184,10 @@ class AuthController extends BaseController
 			);
 			if ($isAjax) {
 				http_response_code(401);
-				echo json_encode(['error' => 'E-mail ou mot de passe incorrect.']);
+				echo json_encode(['errors' => ['mot_de_passe' => 'E-mail ou mot de passe incorrect.']]);
 				exit;
 			}
-			flash('error', 'E-mail ou mot de passe incorrect.');
-			$this->app->redirect('/connexion');
-			exit;
+			rediriger_avec_erreurs('/connexion', ['mot_de_passe' => 'E-mail ou mot de passe incorrect.'], ['email' => $email]);
 		}
 
 		// Compte inactif

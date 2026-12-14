@@ -97,17 +97,19 @@ function initAjaxForms() {
 					}
 				} else if (data.errors) {
 					setSubmitting(form, false);
+					clearPasswordFields(form);
 					showFormErrors(form, data.errors);
 				} else {
 					setSubmitting(form, false);
+					clearPasswordFields(form);
 					showFormMessage(form, 'error', data.error || 'Une erreur est survenue.', true);
 				}
 				return;
 			}
 
 			setSubmitting(form, false);
-			if (data && data.errors) { showFormErrors(form, data.errors); return; }
-			if (data && data.error) { showFormMessage(form, 'error', data.error, true); return; }
+			if (data && data.errors) { clearPasswordFields(form); showFormErrors(form, data.errors); return; }
+			if (data && data.error) { clearPasswordFields(form); showFormMessage(form, 'error', data.error, true); return; }
 			showFormMessage(form, 'error', 'Une erreur est survenue. Veuillez réessayer.', true);
 		};
 
@@ -216,11 +218,19 @@ function setSubmitting(form, actif) {
 function clearMessages(form) {
 	var container = form.parentElement;
 	container.querySelectorAll('.form-ajax-message, .form-errors-summary').forEach(function (node) { node.remove(); });
+	// Nettoie aussi l'éventuel résumé d'erreurs rendu côté serveur.
+	container.querySelectorAll('.alert.alert-error').forEach(function (node) {
+		if (!node.closest('#network-banner')) node.remove();
+	});
 }
 
 function clearFieldErrors(form) {
 	form.querySelectorAll('.is-invalid').forEach(function (field) { field.classList.remove('is-invalid'); });
-	form.querySelectorAll('.invalid-feedback').forEach(function (node) { node.remove(); });
+	form.querySelectorAll('.invalid-feedback, .field-error').forEach(function (node) { node.remove(); });
+}
+
+function clearPasswordFields(form) {
+	form.querySelectorAll('input[type="password"]').forEach(function (input) { input.value = ''; });
 }
 
 function showFormMessage(form, type, message, withRetry) {
@@ -243,8 +253,12 @@ function showFormMessage(form, type, message, withRetry) {
 		});
 		alertElement.appendChild(retry);
 	}
-	var container = form.parentElement;
-	container.insertBefore(alertElement, form);
+	var submit = form.querySelector('[type="submit"]');
+	if (submit && submit.parentElement === form) {
+		form.insertBefore(alertElement, submit);
+	} else {
+		form.appendChild(alertElement);
+	}
 }
 
 function showFormErrors(form, errors) {
@@ -257,7 +271,11 @@ function showFormErrors(form, errors) {
 			var feedback = document.createElement('div');
 			feedback.className = 'invalid-feedback';
 			feedback.textContent = message;
-			field.parentElement.appendChild(feedback);
+			var target = field.parentElement;
+			if (target && target.classList && target.classList.contains('password-input')) {
+				target = target.parentElement;
+			}
+			target.appendChild(feedback);
 		}
 		var item = document.createElement('li');
 		item.textContent = message;
