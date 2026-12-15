@@ -5,6 +5,23 @@ namespace app\models;
 use PDO;
 use Throwable;
 
+/**
+ * === Méthodes documentées ===
+ *
+ * Pour référence interface — les implémentations complètes existent
+ * plus bas dans la classe CommandeModel.
+ *
+ * public static function lister(): array
+ * public static function trouver(int $id): ?array
+ * public static function creer(array $data): int
+ * public static function modifier(int $id, array $data): bool
+ * public static function supprimer(int $id): bool
+ */
+
+/**
+ * Statuts officiels d'une commande.
+ */
+
 class CommandeModel
 {
 	/** Statuts officiels d'une commande. */
