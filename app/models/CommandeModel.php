@@ -437,4 +437,33 @@ class CommandeModel
 		$stmt->execute(['id' => $id]);
 		return $stmt->rowCount() === 1;
 	}
+
+	/**
+	 * Validation commune d'une commande (API et formulaire web).
+	 *
+	 * @return array<string, string> Erreurs indexées par champ, vide si valide.
+	 */
+	public static function valider(array $data): array
+	{
+		$erreurs = [];
+		if (empty($data['client'])) {
+			$erreurs['client'] = 'obligatoire';
+		}
+		if (!isset($data['montant']) || !is_numeric($data['montant']) || $data['montant'] < 0) {
+			$erreurs['montant'] = 'entier positif attendu';
+		}
+		if (array_key_exists('statut', $data) && $data['statut'] !== ''
+			&& !array_key_exists((string) $data['statut'], self::STATUTS)) {
+			$erreurs['statut'] = 'statut invalide';
+		}
+		$date = $data['date_cmd'] ?? $data['date_commande'] ?? null;
+		if ($date !== null && $date !== '') {
+			$objet = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) $date);
+			if ($objet === false || $objet->format('Y-m-d') !== (string) $date) {
+				$erreurs['date_cmd'] = 'date au format AAAA-MM-JJ attendue';
+			}
+		}
+		return $erreurs;
+	}
+
 }

@@ -22,11 +22,31 @@ class CommandeControllerV1
         Reponse::ok($commande);
     }
 
+    /**
+     * Valide les données avec la règle commune du modèle.
+     * Retourne le message d'erreur v1 (« champ : message ») ou null si valide.
+     */
+    private static function erreurValidation(array $data): ?string
+    {
+        $erreurs = CommandeModel::valider($data);
+        if ($erreurs === []) {
+            return null;
+        }
+        $champ = array_key_first($erreurs);
+        return $champ . ' : ' . $erreurs[$champ];
+    }
+
     public static function creer(): void
     {
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+
+        $message = self::erreurValidation($data);
+        if ($message !== null) {
+            Reponse::erreur($message, 400);
             return;
         }
 
@@ -53,6 +73,12 @@ class CommandeControllerV1
         $existant = CommandeModel::trouver($id);
         if ($existant === null) {
             Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
+
+        $message = self::erreurValidation($data);
+        if ($message !== null) {
+            Reponse::erreur($message, 400);
             return;
         }
 
