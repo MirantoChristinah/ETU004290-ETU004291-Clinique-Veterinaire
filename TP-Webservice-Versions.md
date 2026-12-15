@@ -204,8 +204,7 @@ Contrôle (d'après votre curl) : OK — statut 200, en-tête Content-Type: appl
     - Format : la page web est du HTML rendu (vue) ; l'API renvoie du JSON brut lisible par une machine.  
     - Contenu/enrichissement : la page affiche des infos jointes et lisibles (nom/prénom du client, nom de l'animal, libellés/badges de statut, montants formatés) ; le JSON renvoie les colonnes brutes de la table (utilisateur_id, date_suppression, timestamps…) sans jointure.  
     - Filtrage/pagination : la page applique pagination/tri/filtres et exclut les supprimées (date_suppression IS NULL) ; le JSON renvoie toutes les lignes (SELECT * FROM commandes ...) y compris les supprimées logiquement (ex. id 5), sans pagination.
-**Commit** : `feat(api): GET /api/v1/commandes`
-
+**Commit** : `feat(api): GET /api/v1/commandes` 687568eb0276c4973ec92327f62ea9d7b0444174
 ---
 
 ## Partie 3 — Codes HTTP et ressource introuvable 

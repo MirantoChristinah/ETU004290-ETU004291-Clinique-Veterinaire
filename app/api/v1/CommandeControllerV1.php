@@ -7,7 +7,7 @@ class CommandeControllerV1
     public static function lister(): void
     {
         $liste = CommandeModel::lister();
-        Flight::json($liste);
+        Reponse::ok($liste);
     }
 
     public static function lire(int $id): void
@@ -15,10 +15,10 @@ class CommandeControllerV1
         $commande = CommandeModel::trouver($id);
 
         if ($commande === null) {
-            Flight::json(['erreur' => 'Commande introuvable'], 404);
+            Reponse::erreur('Commande introuvable', 404);
             return;
         }
 
-        Flight::json($commande, 200);
+        Reponse::ok($commande);
     }
 }

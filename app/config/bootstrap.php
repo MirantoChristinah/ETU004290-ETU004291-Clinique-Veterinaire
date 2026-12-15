@@ -81,7 +81,15 @@ require __DIR__ . $ds . 'routes.php';
 /**********************************************
  *              Page introuvable              *
  **********************************************/
+require_once __DIR__ . $ds . '..' . $ds . 'api' . $ds . 'Reponse.php';
+
 $app->map('notFound', function () use ($app): void {
+	$url = Flight::request()->url;
+	if (is_string($url) && str_starts_with($url, '/api')) {
+		Reponse::erreur('Route introuvable', 404);
+		return;
+	}
+
 	http_response_code(404);
 	$app->response()->status(404);
 	$app->render('errors/404');
