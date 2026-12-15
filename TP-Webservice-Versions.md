@@ -261,7 +261,7 @@ curl -i http://localhost:8000/api/v1/commandes/99999     # 404 + JSON
 curl -i http://localhost:8000/api/v1/inconnu             # 404 + JSON
 ```
 
-**Commit** : `feat(api): réponses d'erreur JSON`
+**Commit** : `feat(api): réponses d'erreur JSON` e8578818c72c7c63d4d34a205c9929567a03d5c4
 
 ---
 
