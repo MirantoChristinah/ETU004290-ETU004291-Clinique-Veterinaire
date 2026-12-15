@@ -1,0 +1,322 @@
+# Suivi — TP Webservices REST avec versions
+
+**Binôme** : ETU004291 / ETU004290
+**Classe / promotion** : L3 / P18
+**Dépôt Git** : https://github.com/MirantoChristinah/ETU004290-ETU004291-Clinique-Veterinaire
+
+> Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
+> Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`
+
+---
+
+## 1. Avancement
+
+| Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
+|--------|----------|--------|-------------------|---------------------|
+| 0 | Préparation | `Fait` | 15min | 5c0f284 |
+| 1 | Isoler le modèle | `Fait` | 15min | 5c0f284 |
+| 2 | Première route API v1 | `Fait` | 17min | 687568eb0276c4973ec92327f62ea9d7b0444174 |
+| 3 | Codes HTTP et erreurs JSON | `Fait` | 19min | e8578818c72c7c63d4d34a205c9929567a03d5c4 |
+| 4 | POST, PUT, DELETE | À faire |`Fait` |15min|920ef00a5e63d1ae5a47330df5f21cd9bc029dd9
+| 5 | Validation et format d'erreur v1 | À faire | | |
+| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 7 | Version 2 | À faire | | |
+| 8 | Dépréciation de la v1 | À faire | | |
+| 9 | Documentation | À faire | | |
+| 10 | Facultatif | À faire | | |
+
+---
+
+## 2. Preuves de fonctionnement
+
+Collez, pour chaque partie terminée, la commande `curl` utilisée et les premières lignes de la réponse (code de statut compris).
+
+### Partie 2 — `GET /api/v1/commandes`
+
+```
+(commande + réponse)
+
+commande : curl -i http://localhost:8000/api/v1/commandes
+reponse : HTTP/1.1 200 OK
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$  curl -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:41:12 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=cmn5dd151qdi3nr7f8kc9of8h4; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-d7a1b87011aede77f0ce9aa58998c3e1' 'strict-dynamic'; style-src 'self' 'nonce-d7a1b87011aede77f0ce9aa58998c3e1'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+[{"id":1,"client_id":1,"animal_id":1,"utilisateur_id":2,"date_commande":"2026-12-11 06:45:51","statut5000,"notes":"Consultation + antiparasitaire.","date_suppression":null,"date_creation":"2026-12-11 0626-12-11 06:45:51"},{"id":2,"client_id":2,"animal_id":3,"utilisateur_id":2,"date_commande":"2026-12-1ontant_total":8000,"notes":"Vermifuge \u00e0 r\u00e9cup\u00e9rer.","date_suppression":null,"date_create_modification":"2026-12-10 06:45:51"},{"id":3,"client_id":3,"animal_id":4,"utilisateur_id":1,"date_,"statut":"delivered","montant_total":47000,"notes":"Toilettage et alimentation.","date_suppression":8 06:45:51","date_modification":"2026-12-08 06:45:51"},{"id":4,"client_id":1,"animal_id":2,"utilisate12-01 06:45:51","statut":"cancelled","montant_total":10000,"notes":"Commande annul\u00e9e par le clieate_creation":"2026-12-01 06:45:51","date_modification":"2026-12-01 06:45:51"},{"id":5,"client_id":2,d":1,"date_commande":"2026-12-06 06:45:51","statut":"validated","montant_total":35000,"notes":"Comman.","date_suppression":"2026-12-10 06:45:51","date_creation":"2026-12-06 06:45:51","date_modification","client_id":5,"animal_id":6,"utilisateur_id":2,"date_commande":"2026-12-14 08:54:36","statut":"valides":null,"date_suppression":null,"date_creation":"2026-12-14 08:54:36","date_modification":"2026-12-1
+
+```
+
+### Partie 3 — 404 JSON
+
+```
+(commande + réponse)
+
+commande : curl -i http://localhost:8000/api/v1/commandes/99999 
+repinse :  HTTP/1.1 404 Not Found
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i http://localhost:8000/api/v1/commandes/99999 
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:07:41 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=bj04533j2ljku4959n4gd296e7; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-fc063b58eeda5569e6a615d399be0ab8' 'strict-dynamic'; style-src 'self' 'nonce-fc063b58eeda5569e6a615d399be0ab8'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+{"erreur":"Commande introuvable"}
+
+
+commande : curl -i http://localhost:8000/api/v1/inconnu
+reponse : HTTP/1.1 404 Not Found
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:29:39 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=od4utkrs2fj0a63edvo1tumjsl; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-ebcbf380e8ed7d7dcecbf9a99b30790d' 'strict-dynamic'; style-src 'self' 'nonce-ebcbf380e8ed7d7dcecbf9a99b30790d'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
+```
+
+### Partie 4 — POST / PUT / DELETE
+
+```
+(commandes + codes de statut obtenus)
+
+commande : curl -i -X POST http://localhost:8000/api/v1/commandes \
+reponse :  HTTP/1.1 201 Created
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"animal_id":1,"utilisateur_id":1,"statut":"draft","notes":"Test API"}'
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:40:46 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=725jo6o1o8fgdgdkgh7fmmtv02; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-fceadd3e51cd7bfc08659b976116957e' 'strict-dynamic'; style-src 'self' 'nonce-fceadd3e51cd7bfc08659b976116957e'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Location: /api/v1/commandes/8
+Content-Type: application/json
+
+{"id":8,"client_id":1,"animal_id":1,"utilisateur_id":1,"date_commande":"2026-12-15 08:40:46","statut":"draft","montant_total":0,"notes":"Test API","date_suppression":null,"date_creation":"2026-12-15 08:40:46","date_modification":"2026-12-15 08:40:46"}
+
+
+commande :
+curl -i -X PUT http://localhost:8000/api/v1/commandes/3 \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"animal_id":1,"statut":"validated","notes":"Modifiee"}'
+reponse : HTTP/1.1 200 OK
+
+miranto@hp:~/L3/MrRojo/ETU004290curl -i -X PUT http://localhost:8000/api/v1/commandes/3 \alhost:8000/api/v1/commandes/2 \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"animal_id":1,"statut":"validated","notes":"Modifiee"}'
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:44:03 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=suumdvv0sf7e69ndbq3f2vlb6u; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-a95b0b1f3366a2b645f86c14453dbcca' 'strict-dynamic'; style-src 'self' 'nonce-a95b0b1f3366a2b645f86c14453dbcca'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+{"id":3,"client_id":1,"animal_id":1,"utilisateur_id":1,"date_commande":"2026-12-08 06:45:51","statut":"validated","montant_total":47000,"notes":"Modifiee","date_suppression":null,"date_creation":"2026-12-08 06:45:51","date_modification":"2026-12-08 06:45:51"}miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ 
+
+
+commande :  curl -i -X DELETE http://localhost:8000/api/v1/commandes/2
+reponse : HTTP/1.1 204 No Content
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i -X DELETE http://localhost:8000/api/v1/commandes/2
+HTTP/1.1 204 No Content
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:33:15 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=8lvogsl3k6q0tie5tlfltkk1st; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-5d267874385ed181e4c36fa6f075cbd2' 'strict-dynamic'; style-src 'self' 'nonce-5d267874385ed181e4c36fa6f075cbd2'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-type: text/html; charset=UTF-8
+
+ 
+```
+
+### Partie 5 — Validation (400)
+
+```
+(commande + réponse)
+```
+
+### Partie 7 — Liste v2 avec pagination et filtre
+
+```
+(commande + réponse)
+```
+
+### Partie 8 — En-têtes de dépréciation sur la v1
+
+```
+(commande + en-têtes reçus)
+```
+
+---
+
+## 3. Exercice de la partie 6 : classement des changements
+
+| # | Changement | Compatible ou cassant | Justification (1 phrase) |
+|---|------------|-----------------------|--------------------------|
+| 1 | Ajouter le champ `email` | | |
+| 2 | Renommer `date_cmd` en `date_commande` | | |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
+| 4 | Ajouter le paramètre facultatif `?statut=` | | |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
+| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+
+---
+
+## 4. Questions de réflexion
+
+**Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
+    CommandeModel::lister() fait SELECT * FROM commandes ORDER BY id puis fetchAll(PDO::FETCH_ASSOC), qui renvoie [] s'il n'y a aucune ligne. Flight::json($liste) renvoie donc un corps [] avec 200 et Content-Type: application/json. Oui, c'est du JSON valide (un tableau vide).
+
+…
+
+**Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
+
+…
+
+**Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
+
+…
+
+**Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
+
+…
+
+---
+
+## 5. Test de non-régression de la v1
+
+| Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
+|-------------|-----------------------------------------------|-----------------------------|
+| Liste | | |
+| Un élément | | |
+| Élément inexistant (404) | | |
+| Création | | |
+| Validation (400) | | |
+| Suppression | | |
+
+---
+
+## 6. Difficultés rencontrées
+
+| Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
+|--------|------------|-----------------------------------------------|
+| | | |
+| | | |
+| | | |
+
+---
+
+## 7. Usage de l'IA
+
+L'IA est autorisée. Notez chaque usage significatif.
+
+| Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
+|--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
+|partie 3|claude code |peux tu me dire pourqoui cette curl retourne 404 or que ca devrais etre 200| | |
+| | | | | |
+| | | | | |
+
+Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
+
+…
+
+---
+
+## 8. Répartition du travail dans le binôme
+
+| Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
+|--------|----------------------------------|----------------------------------------|
+| | | |
+| | | |
+
+---
+
+## 9. Bilan
+
+**Trois notions retenues :**
+
+1. …
+2. …
+3. …
+
+**Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
+
+…
+
+

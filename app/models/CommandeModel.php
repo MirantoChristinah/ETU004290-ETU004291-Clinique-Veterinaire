@@ -2,8 +2,26 @@
 
 namespace app\models;
 
+use Flight;
 use PDO;
 use Throwable;
+
+/**
+ * === Méthodes documentées ===
+ *
+ * Pour référence interface — les implémentations complètes existent
+ * plus bas dans la classe CommandeModel.
+ *
+ * public static function lister(): array
+ * public static function trouver(int $id): ?array
+ * public static function creer(array $data): int
+ * public static function modifier(int $id, array $data): bool
+ * public static function supprimer(int $id): bool
+ */
+
+/**
+ * Statuts officiels d'une commande.
+ */
 
 class CommandeModel
 {
@@ -355,5 +373,68 @@ class CommandeModel
 			'SELECT id, nom, prix_unitaire FROM produits
 			WHERE date_suppression IS NULL AND est_actif = 1 ORDER BY nom'
 		)->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public static function lister(): array
+	{
+		$pdo = Flight::db();
+		return $pdo->query('SELECT * FROM commandes ORDER BY id')
+				   ->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public static function trouver(int $id): ?array
+	{
+		$pdo = Flight::db();
+		$stmt = $pdo->prepare('SELECT * FROM commandes WHERE id = :id');
+		$stmt->execute(['id' => $id]);
+		return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+	}
+
+	public static function creer(array $data): int
+	{
+		$pdo = Flight::db();
+		$stmt = $pdo->prepare(
+			'INSERT INTO commandes (client_id, animal_id, utilisateur_id, statut, notes)
+			VALUES (:client_id, :animal_id, :utilisateur_id, :statut, :notes)'
+		);
+		$stmt->execute([
+			'client_id' => $data['client_id'] ?? 0,
+			'animal_id' => $data['animal_id'] ?? null,
+			'utilisateur_id' => $data['utilisateur_id'] ?? 0,
+			'statut' => $data['statut'] ?? 'draft',
+			'notes' => $data['notes'] ?? '',
+		]);
+		return (int) $pdo->lastInsertId();
+	}
+
+
+	
+	public static function modifier(int $id, array $data): bool
+	{
+		$pdo = Flight::db();
+		$stmt = $pdo->prepare(
+			'UPDATE commandes
+			 SET client_id = :client_id,
+			     animal_id = :animal_id,
+			     statut = :statut,
+			     notes = :notes
+			 WHERE id = :id'
+		);
+		$stmt->execute([
+			'client_id' => $data['client_id'] ?? 0,
+			'animal_id' => $data['animal_id'] ?? null,
+			'statut' => $data['statut'] ?? 'draft',
+			'notes' => $data['notes'] ?? '',
+			'id' => $id,
+		]);
+		return $stmt->rowCount() === 1;
+	}
+
+	public static function supprimer(int $id): bool
+	{
+		$pdo = Flight::db();
+		$stmt = $pdo->prepare('DELETE FROM commandes WHERE id = :id');
+		$stmt->execute(['id' => $id]);
+		return $stmt->rowCount() === 1;
 	}
 }

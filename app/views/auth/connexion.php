@@ -22,8 +22,9 @@ $erreurs = $erreurs ?? [];
 		</div>
 		<p class="auth-brand-note">Sessions sécurisées · Journal des actions actif</p>
 	</section>
-
 	<section class="auth-content" aria-labelledby="auth-title">
+			<a href="/accueil">Retour à l'accueil</a>
+
 		<div class="panel auth-card">
 			<nav class="auth-tabs" aria-label="Accès au compte">
 				<a href="/connexion" aria-current="page">Connexion</a>
