@@ -46,7 +46,7 @@ la gestion des roles et la securisation des routes
 | 7 | Profil et paramètres | `Terminé`  | 08/12/2026|
 | 8 | Navigation et retours à l'utilisateur | `Terminé`  | 08/12/2026|
 | 9 | Design finalisé | 11/12/26  |  `Terminé`  |
-| 10 | Jalon final et démonstration | À faire | … |
+| 10 | Jalon final et démonstration | `Terminé` | 10/12/2026 |
 
 ---
 
@@ -62,7 +62,7 @@ la gestion des roles et la securisation des routes
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 cles etrangere du categorie dans le produit 
-
+…
 
 ---
 
@@ -74,7 +74,7 @@ cles etrangere du categorie dans le produit
 | Création d'une commande avec plusieurs lignes | [x] | 08/12/2026 |ETU 2 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 07/12/2026 | ETU 2|
 | Total de la commande recalculé à chaque modification des lignes | [x] | 08/12/2026| ETU 2 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 2026-12-08 | ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 08/12/2026 | ETU 2|
 | Un utilisateur ne modifie que ses propres commandes | [x] | 08/12/2026| ETU 2 |
 | Annulation d'une commande par le gestionnaire | [x] |09/12/2026| ETU 2 |
@@ -96,7 +96,7 @@ Tentative d’accès/modification/suppression avec un rôle non autorisé (ou co
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08/12/2026 | ETU 1 |
 | Recherche textuelle avec délai de déclenchement | [x] | 08/12/2026| ETU 1 et ETU 2|
 | Filtres (statut, date, catégorie) | [x] | 08/12/2026 |ETU 1 et ETU 2|
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 2026-12-11 | les deux |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 10/12/2026 | ETU 1 |
 | Message clair quand aucun résultat ne correspond | [x] | 08/12/2026 | ETU 1 et ETU 2|
 
 **Explication en 3 lignes : chemin d'un filtre jusqu'à la requête SQL :**
@@ -124,19 +124,21 @@ Test manuel effectué avec les données locales. Aucun test de charge avec un gr
 | Produit/service | Nom requis, type produit/service, prix >= 0, stock requis pour produit (NULL pour service), catégorie existante si choisie | Erreurs de champ affichées près du champ + résumé d’erreurs |
 | Connexion/inscription/profil | E-mail valide, mot de passe requis (règles de longueur), confirmation identique, ancien mot de passe requis pour changement | Messages près des champs / message global clair |
 
+
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [x] Champ `deleted_at` présent sur les entités concernées (implémenté sous le nom `date_suppression`)
-- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne (remplit `date_suppression`)
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
 - [x] Suppression définitive réservée à l'administrateur
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-Suppression logique sans cascade : un client ne peut pas être mis en corbeille s’il a des animaux/commandes actifs (blocage). Les commandes/animaux supprimés restent liés à leurs données ; la restauration est refusée si le parent (client/animal) est encore en corbeille. La suppression définitive est réservée à l’administrateur et peut être bloquée par les contraintes FK si des données liées existent.
+
+Suppression logique sans cascade : un client ne peut pas être mis en corbeille s’il a des animaux/commandes actifs (blocage). Les commandes/animaux supprimés restent liés à leurs données ; la restauration est refusée si le parent (client/animal) est encore en corbeille. La suppression définitive est réservée à l’administrateur et peut être bloquée par les contraintes
 
 ---
 
@@ -182,17 +184,16 @@ Suppression logique sans cascade : un client ne peut pas être mis en corbeille 
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Listes clients/animaux/commandes/produits (filtres/tri en GET conservés dans l’URL), détails commande/client/animal, formulaires avec erreur (saisie conservée).
-
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Listes clients/animaux/commandes/produits (filtres/tri en GET conservés dans l’URL), détails commande/
 ---
 
 ## Étape 9 : Design finalisé
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [x] Affichage correct sur téléphone
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -202,26 +203,27 @@ Suppression logique sans cascade : un client ne peut pas être mis en corbeille 
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** 287e6d5 (2026-12-11, « ajoustement avancement niveau2 »)
 
 ---
+
 
 ## Usage de l'IA
 
@@ -229,45 +231,51 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| génération de code| chat gpt | creer moi ce fichier qui contient ces list de fonctionnalites | oui  | la page marche |
+|correction d'erreur | chat gpt | corrige moi cette erreur | oui | l erreur marche |
+|explication | chat gpt | a qoui ca sert | oui | rien |
+|idée de conception | chat gpt | est ce que cette table fonctionne | oui | ca marche| 
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
+les routes ne coincide pas 
 
-…
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
-
+on connait des variables qu on ignorer completemnt l ' existance  
 ---
+
 
 ## Journal de séance
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| 07/12/2026 | 45 min | Création des tables des produits, catégories, commandes et lignes de commande. Mise en place de la base de données. | Terminer les fonctionnalités principales. | Quelques difficultés de configuration. |
-| 08/12/2026 | 45 min | Réalisation des produits, catégories, commandes, lignes de commande, tri, recherche, filtres, formulaires et suppression logique. Début du tableau de bord. | Terminer les paramètres, la navigation et le design. | Difficultés avec certaines fonctionnalités et les droits d'accès. |
-| 09/12/2026 | 45 min| Finalisation du tableau de bord, des profils, des paramètres et des messages de navigation. | Finaliser le design et vérifier l'ensemble du projet. | Quelques corrections et vérifications nécessaires. |
-| 11/12/2026 | 45 min  | Finalisation des dernières améliorations du projet et vérification du fonctionnement général. | Terminer les tests, mettre à jour le README et préparer la démonstration. | Quelques ajustements de présentation. |
+| Date       | Durée | Réalisé | Reste à faire | Blocages |
+|------------|-------|---------|---------------|----------|
+| 08/12/2026 | 45min | Mise en place de la corbeille, de la restauration et de la suppression définitive des éléments. | Ajouter les règles de restauration des données liées. | Aucun blocage important. |
+| 09/12/2026 | 40min | Ajout de la traçabilité des restaurations et des suppressions dans le journal des actions. | Terminer les alertes du tableau de bord et les préférences. | Aucun blocage important. |
+| 11/12/2026 | 2h| Ajout des alertes de stock bas et des commandes en retard, gestion de la langue, des notifications et de la perte de connexion. | Terminer les tests, vérifier le projet et préparer la démonstration. | Quelques ajustements et vérifications à faire. |
 ---
 
-## Répartition globale du travail
+## Répartition du travail pour la partie 2
 
 | Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | Réalisation de la gestion des produits et des catégories, des droits d'accès associés, du tri et de la recherche. Participation au tableau de bord, aux formulaires, aux filtres et à la navigation. |
-| Membre 2 (ETU 2) | Réalisation de la gestion des commandes et des lignes de commande, du calcul des totaux, des statuts et de l'annulation des commandes. Participation au tri, à la recherche, aux filtres, aux formulaires et au tableau de bord. |
+|--------|---------------------------|
+| Membre 1 (ETU 1) | Ajout de la traçabilité des actions dans le journal, gestion des règles de restauration des données liées, participation aux alertes du tableau de bord, gestion des préférences et de la langue. Mise en place de la détection de la perte de connexion et du message d'erreur. |
+| Membre 2 (ETU 2) | Réalisation de la corbeille, de la restauration et de la suppression définitive. Ajout des alertes de stock bas et des commandes en retard. Gestion des liens vers les listes filtrées, conservation des formulaires après une perte de connexion et ajout du bouton pour réessayer. |
+
 ---
 
-## Bilan du binôme
+## Bilan final du projet
 
-**Points réussis :** filtre et formulaires
+**Points réussis :**… 
 
-**Difficultés principales du projet :**  
+**Difficultés principales du projet :** Gestion de la perte de connexion  
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 utilisations d' un framework , creation des groupes de routes , utilisation des model , controller pour les envoie des donnes , utilisations des seeders 
+
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :**
+Entre le niveau 1 et le niveau 3, nous avons appris à mieux utiliser l'IA. Elle nous a permis de découvrir de nouvelles syntaxes et de nouvelles fonctionnalités, comme la traduction des langues.
 
 **Points à reprendre avec l'enseignant :** …

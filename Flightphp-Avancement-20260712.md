@@ -208,10 +208,10 @@ aucun
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** 
 * `couleur` Une base lumineuse bleu glacé très pâle avec des cartes blanc pur pour réduire la fatigue visuelle. Le bleu clinique profond porte la navigation active et les actions principales, le vert clair menthe signale les validations, les statuts payés ou actifs et les actions secondaires positives, et l'ambre/rouge restent réservés aux alertes de stock, annulations et suppressions. Tous les couples texte/fond respectent un contraste minimum de 4,5:1.
@@ -227,7 +227,7 @@ aucun
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** d02aa67 (2026-12-11, « avancement »)
 
 ---
 

@@ -177,7 +177,7 @@ Si le serveur reçoit les données mais que la réponse est perdue, l'utilisateu
 - [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** 6f02898
 
 ---
 

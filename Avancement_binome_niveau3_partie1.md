@@ -157,7 +157,7 @@ L'utilisateur peut modifier le contenu de ses propres commandes, mais le statut 
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** 9f9ca44 (2026-12-11, « Complète le journal de séance, la répartition et le bilan de la partie 1 »)
 
 ---
 
@@ -179,7 +179,6 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 L’IA a proposé un test qui vérifiait `$user['date_verification_email'] ?? 'x'` en l’attendant à `null`. Or `??` remplace aussi une valeur `NULL` : le test échouait alors que le code était correct. Je l’ai repéré en lisant la sortie « FAIL … -> 'x' (attendu NULL) » et en vérifiant la valeur réellement en base ; j’ai corrigé le test pour comparer directement `$user['date_verification_email']` à `null`.
 
 ---
-
 ## Journal de séance
 
 Une ligne par séance de travail.
