@@ -440,19 +440,3 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 …
 
-
-
-
-
-### Ce qui a été mis en place
-
-| # | Changement v2 | Où |
-|---|---|---|
-| 1 | Enveloppe `{ "data": [...], "meta": {...} }` | `app/api/v2/CommandeControllerV2.php` |
-| 2 | `date_cmd` → `date_commande` | `app/api/v2/CommandePresenterV2.php` |
-| 3 | `montant` : `15000` → `{ "valeur": 15000, "devise": "MGA" }` | `app/api/v2/CommandePresenterV2.php` |
-| 4 | Pagination `?page=1&limite=10` + `meta` | contrôleur v2 + `CommandeModel::lister()` / `compter()` |
-| 5 | Filtre `?statut=...` | contrôleur v2 + `CommandeModel::lister()` / `compter()` |
-| 6 | Erreur `{ "erreur": { "code", "message", "champs" } }` | `Reponse::erreurDetail()` |
-
-

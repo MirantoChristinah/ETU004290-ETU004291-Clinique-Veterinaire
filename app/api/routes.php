@@ -11,6 +11,10 @@ Flight::group('/api/v1', function () {
     Flight::route('POST /commandes',     [CommandeControllerV1::class, 'creer']);
     Flight::route('PUT /commandes/@id',  [CommandeControllerV1::class, 'modifier']);
     Flight::route('DELETE /commandes/@id', [CommandeControllerV1::class, 'supprimer']);
+    Flight::group('/api/v1', function () {
+    // routes v1
+}, [new DeprecationMiddleware()]);
+
 });
 
 Flight::group('/api/v2', function () {
