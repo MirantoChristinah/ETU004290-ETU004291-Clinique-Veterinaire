@@ -241,6 +241,7 @@ Content-type: text/html; charset=UTF-8
 ## 4. Questions de réflexion
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
+    CommandeModel::lister() fait SELECT * FROM commandes ORDER BY id puis fetchAll(PDO::FETCH_ASSOC), qui renvoie [] s'il n'y a aucune ligne. Flight::json($liste) renvoie donc un corps [] avec 200 et Content-Type: application/json. Oui, c'est du JSON valide (un tableau vide).
 
 …
 
@@ -287,7 +288,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
+|partie 3|claude code |peux tu me dire pourqoui cette curl retourne 404 or que ca devrais etre 200| | |
 | | | | | |
 | | | | | |
 
