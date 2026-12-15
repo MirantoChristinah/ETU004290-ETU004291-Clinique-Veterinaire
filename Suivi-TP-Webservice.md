@@ -12,110 +12,86 @@ php -S 127.0.0.1:8123 -t public public/router.php
 
 ---
 
-## Partie 7 — Liste v2 avec pagination et filtre
+## 1. Avancement
 
-### Ce qui a été mis en place
+| Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
+|--------|----------|--------|-------------------|---------------------|
+| 0 | Préparation | `Fait` | 15min | 5c0f284 |
+| 1 | Isoler le modèle | `Fait` | 15min | 5c0f284 |
+| 2 | Première route API v1 | `Fait` | 17min | 687568eb0276c4973ec92327f62ea9d7b0444174 |
+| 3 | Codes HTTP et erreurs JSON | `Fait` | 19min | e8578818c72c7c63d4d34a205c9929567a03d5c4 |
+| 4 | POST, PUT, DELETE | À faire | | |
+| 5 | Validation et format d'erreur v1 | À faire | | |
+| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 7 | Version 2 | À faire | | |
+| 8 | Dépréciation de la v1 | À faire | | |
+| 9 | Documentation | À faire | | |
+| 10 | Facultatif | À faire | | |
 
-| # | Changement v2 | Où |
-|---|---|---|
-| 1 | Enveloppe `{ "data": [...], "meta": {...} }` | `app/api/v2/CommandeControllerV2.php` |
-| 2 | `date_cmd` → `date_commande` | `app/api/v2/CommandePresenterV2.php` |
-| 3 | `montant` : `15000` → `{ "valeur": 15000, "devise": "MGA" }` | `app/api/v2/CommandePresenterV2.php` |
-| 4 | Pagination `?page=1&limite=10` + `meta` | contrôleur v2 + `CommandeModel::lister()` / `compter()` |
-| 5 | Filtre `?statut=...` | contrôleur v2 + `CommandeModel::lister()` / `compter()` |
-| 6 | Erreur `{ "erreur": { "code", "message", "champs" } }` | `Reponse::erreurDetail()` |
+---
 
-Le modèle reste unique : `CommandeModel::lister(?string $statut = null, ?int $limite = null, int $decalage = 0)` et `compter(?string $statut = null)`. Sans paramètres, la v1 se comporte exactement comme avant.
+## 2. Preuves de fonctionnement
 
-### Commandes et réponses
+Collez, pour chaque partie terminée, la commande `curl` utilisée et les premières lignes de la réponse (code de statut compris).
 
-Toutes les commandes ci-dessous ont été lancées sur la base de démonstration (`database/clinique.db`). Les statuts réels de notre application sont `draft`, `validated`, `delivered` et `cancelled` (le `payee` de l'énoncé n'existe pas dans notre schéma).
+### Partie 2 — `GET /api/v1/commandes`
 
-**1. Liste v2 paginée et filtrée**
-
-```bash
-curl -s "$BASE/api/v2/commandes?page=1&limite=5&statut=validated"
+```
+(commande + réponse)
 ```
 
-```json
-{"data":[{"id":1,"client":"Client #1","montant":{"valeur":65000,"devise":"MGA"},"statut":"validated","date_commande":"2026-12-11"},{"id":5,"client":"Client #2","montant":{"valeur":35000,"devise":"MGA"},"statut":"validated","date_commande":"2026-12-06"}],"meta":{"page":1,"limite":5,"total":2}}
+### Partie 3 — 404 JSON
+
+```
+(commande + réponse)
 ```
 
-**2. Deuxième page, deux éléments**
+### Partie 4 — POST / PUT / DELETE
 
-```bash
-curl -s "$BASE/api/v2/commandes?page=2&limite=2"
+```
+(commandes + codes de statut obtenus)
 ```
 
-```json
-{"data":[{"id":3,"client":"Client #3","montant":{"valeur":47000,"devise":"MGA"},"statut":"delivered","date_commande":"2026-12-08"},{"id":4,"client":"Client #1","montant":{"valeur":10000,"devise":"MGA"},"statut":"cancelled","date_commande":"2026-12-01"}],"meta":{"page":2,"limite":2,"total":6}}
+### Partie 5 — Validation (400)
+
+```
+(commande + réponse)
 ```
 
-**3. Filtre sans résultat (`payee` n'existe pas chez nous)**
+### Partie 7 — Liste v2 avec pagination et filtre
 
-```bash
-curl -s "$BASE/api/v2/commandes?statut=payee"
+```
+(commande + réponse)
 ```
 
-```json
-{"data":[],"meta":{"page":1,"limite":10,"total":0}}
+### Partie 8 — En-têtes de dépréciation sur la v1
+
+```
+(commande + en-têtes reçus)
 ```
 
-**4. Ressource introuvable (format d'erreur v2)**
+---
 
-```bash
-curl -s -i "$BASE/api/v2/commandes/99999"
-```
+## 3. Exercice de la partie 6 : classement des changements
 
-```http
-HTTP/1.1 404 Not Found
-```
+| # | Changement | Compatible ou cassant | Justification (1 phrase) |
+|---|------------|-----------------------|--------------------------|
+| 1 | Ajouter le champ `email` | | |
+| 2 | Renommer `date_cmd` en `date_commande` | | |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
+| 4 | Ajouter le paramètre facultatif `?statut=` | | |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
+| 6 | Renvoyer 404 au lieu d'une liste vide | | |
 
-```json
-{"erreur":{"code":"INTROUVABLE","message":"Commande introuvable","champs":{}}}
-```
+---
 
-**5. Données invalides (validation avec détail par champ)**
+## 4. Questions de réflexion
 
-```bash
-curl -s -i -X POST "$BASE/api/v2/commandes" \
-  -H "Content-Type: application/json" -d '{"client":"","montant":-5}'
-```
+**Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-```http
-HTTP/1.1 400 Bad Request
-```
+…
 
-```json
-{"erreur":{"code":"VALIDATION","message":"Donn\u00e9es invalides","champs":{"client":"obligatoire","montant":"entier positif attendu"}}}
-```
-
-**6. La v1 n'a pas changé**
-
-```bash
-curl -s "$BASE/api/v1/commandes"
-```
-
-```json
-[{"id":1,"client_id":1,"animal_id":1,"utilisateur_id":2,"date_commande":"2026-12-11 06:21:08","statut":"validated","montant_total":65000,...}]
-```
-
-La v1 renvoie toujours les champs bruts de la base (aucune enveloppe, aucun renommage).
-
-### Test de non-régression
-
-`tests/v1.sh` enregistre 7 réponses v1 (liste, lecture, 404, route inconnue, validation, JSON invalide, PUT 404) dans un dossier. La référence est conservée dans `tests/reference-v1/`.
-
-```bash
-BASE=http://127.0.0.1:8123/api/v1 ./tests/v1.sh /tmp/v1-apres
-diff -r tests/reference-v1 /tmp/v1-apres
-```
-
-Résultat : `diff` vide → **la v1 est identique octet pour octet** après la partie 7.
-
-### Réponses aux questions
-
-**1. Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
+**Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
 Parce que les deux versions appellent les mêmes méthodes de `CommandeModel` (`lister`, `compter`, `trouver`, `creer`, `modifier`, `supprimer`). Le SQL vit à un seul endroit ; seuls les contrôleurs et les présentateurs changent la forme de la réponse (enveloppe, noms de champs, types).
 
@@ -131,11 +107,49 @@ Le filtre facultatif `?statut=...` (et la pagination facultative) : sans paramè
 
 ## Partie 6 — Compatible ou cassant ? (exercice)
 
-| # | Changement | Verdict | Justification |
-|---|---|---|---|
-| 1 | Ajouter le champ `email` | Compatible | Un client ignore les champs qu'il ne connaît pas. |
-| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui lit `date_cmd` ne trouve plus le champ. |
-| 3 | `montant` devient `{ "valeur": ..., "devise": ... }` | Cassant | Le type change (nombre → objet). |
-| 4 | Paramètre facultatif `?statut=payee` | Compatible | Sans le paramètre, la liste se comporte comme avant. |
-| 5 | Entourer la liste de `{ "data": [...] }` | Cassant | Le tableau n'est plus à la racine de la réponse. |
-| 6 | `404` au lieu de `200` + liste vide | Cassant | Le code de statut change ; le client doit gérer l'erreur. |
+| Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
+|--------|------------|-----------------------------------------------|
+| | | |
+| | | |
+| | | |
+
+---
+
+## 7. Usage de l'IA
+
+L'IA est autorisée. Notez chaque usage significatif.
+
+| Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
+|--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
+| | | | | |
+| | | | | |
+| | | | | |
+
+Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
+
+…
+
+---
+
+## 8. Répartition du travail dans le binôme
+
+| Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
+|--------|----------------------------------|----------------------------------------|
+| | | |
+| | | |
+
+---
+
+## 9. Bilan
+
+**Trois notions retenues :**
+
+1. …
+2. …
+3. …
+
+**Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
+
+…
+
+
