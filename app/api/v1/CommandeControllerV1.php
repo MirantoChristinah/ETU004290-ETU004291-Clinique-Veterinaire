@@ -7,7 +7,7 @@ class CommandeControllerV1
     public static function lister(): void
     {
         $liste = CommandeModel::lister();
-        Reponse::ok($liste);
+        Reponse::ok(array_map([CommandePresenterV1::class, 'presenter'], $liste));
     }
 
     public static function lire(int $id): void
@@ -19,7 +19,7 @@ class CommandeControllerV1
             return;
         }
 
-        Reponse::ok($commande);
+        Reponse::ok(CommandePresenterV1::presenter($commande));
     }
 
     /**

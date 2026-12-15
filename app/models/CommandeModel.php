@@ -375,11 +375,47 @@ class CommandeModel
 		)->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public static function lister(): array
+	/**
+	 * Liste les commandes, avec filtre et pagination facultatifs.
+	 * Sans paramètre, se comporte comme avant (toutes les lignes, tri par id).
+	 */
+	public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
 	{
 		$pdo = Flight::db();
-		return $pdo->query('SELECT * FROM commandes ORDER BY id')
-				   ->fetchAll(PDO::FETCH_ASSOC);
+		$sql = 'SELECT * FROM commandes';
+		$params = [];
+		if ($statut !== null && $statut !== '') {
+			$sql .= ' WHERE statut = :statut';
+			$params['statut'] = $statut;
+		}
+		$sql .= ' ORDER BY id';
+		if ($limite !== null) {
+			$sql .= ' LIMIT :limite OFFSET :decalage';
+		}
+		$stmt = $pdo->prepare($sql);
+		foreach ($params as $cle => $valeur) {
+			$stmt->bindValue(':' . $cle, $valeur, PDO::PARAM_STR);
+		}
+		if ($limite !== null) {
+			$stmt->bindValue(':limite', max(0, $limite), PDO::PARAM_INT);
+			$stmt->bindValue(':decalage', max(0, $decalage), PDO::PARAM_INT);
+		}
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	/**
+	 * Compte les commandes, éventuellement filtrées par statut.
+	 */
+	public static function compter(?string $statut = null): int
+	{
+		$pdo = Flight::db();
+		if ($statut !== null && $statut !== '') {
+			$stmt = $pdo->prepare('SELECT COUNT(*) FROM commandes WHERE statut = :statut');
+			$stmt->execute(['statut' => $statut]);
+			return (int) $stmt->fetchColumn();
+		}
+		return (int) $pdo->query('SELECT COUNT(*) FROM commandes')->fetchColumn();
 	}
 
 	public static function trouver(int $id): ?array

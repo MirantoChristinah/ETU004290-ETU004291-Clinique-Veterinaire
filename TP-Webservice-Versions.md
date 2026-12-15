@@ -383,6 +383,17 @@ Pour chacun, indiquez « compatible » ou « cassant » dans le fichier de suivi
 5. Entourer la liste d'un objet `{ "data": [...] }`.
 6. Faire renvoyer `404` au lieu de `200` avec une liste vide.
 
+**Réponses :**
+
+| # | Changement | Verdict | Justification |
+|---|---|---|---|
+| 1 | Ajout du champ `email` | Compatible | Un client ignore les champs qu'il ne connaît pas ; la réponse existante reste inchangée. |
+| 2 | `date_cmd` renommé en `date_commande` | Cassant | Un client qui lit `date_cmd` ne trouve plus le champ et obtient `null`/une erreur. |
+| 3 | `montant` devient `{ "valeur": 15000, "devise": "MGA" }` | Cassant | Le type change (nombre → objet) : un client qui additionne ou formate `montant` comme un nombre tombe en panne. |
+| 4 | Paramètre facultatif `?statut=payee` | Compatible | Sans le paramètre, le comportement de la liste ne change pas ; les clients existants continuent de fonctionner. |
+| 5 | Liste entourée de `{ "data": [...] }` | Cassant | La structure change : un client qui parcourt le tableau à la racine de la réponse ne le trouve plus. |
+| 6 | `404` au lieu de `200` + liste vide | Cassant | Le code de statut change : un client qui attend `200` avec une liste vide doit désormais gérer une erreur `404`. |
+
 ### Stratégies de versionnement
 
 | Stratégie | Exemple | Avantage | Inconvénient |

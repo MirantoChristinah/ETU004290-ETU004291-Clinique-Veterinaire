@@ -11,4 +11,19 @@ class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
+
+    /**
+     * Format d'erreur de la v2 :
+     * { "erreur": { "code": "...", "message": "...", "champs": {...} } }
+     */
+    public static function erreurDetail(string $code, string $message, int $codeHttp, array $champs = []): void
+    {
+        Flight::json([
+            'erreur' => [
+                'code' => $code,
+                'message' => $message,
+                'champs' => (object) $champs,
+            ],
+        ], $codeHttp);
+    }
 }
