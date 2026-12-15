@@ -54,6 +54,26 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ```
 (commande + réponse)
 ```
+fandresena-loic@fandresena-loic-HP-ZBook-Studio-G3:~/s5/projet/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i -X POST http://localhost:8000/api/v1/commandes   -H "Content-Type: application/json" -d '{"client":"","montant":-5}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:36:03 GMT
+Connection: close
+X-Powered-By: PHP/8.4.28
+Set-Cookie: vetcare_session=5993055e1aa84aeb0fe6eb10a74552e3; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-7b657fe890a77c6d8f20fdfb6f89bfe4' 'strict-dynamic'; style-src 'self' 'nonce-7b657fe890a77c6d8f20fdfb6f89bfe4'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+{"erreur":"client : obligatoire
 
 ### Partie 7 — Liste v2 avec pagination et filtre
 
