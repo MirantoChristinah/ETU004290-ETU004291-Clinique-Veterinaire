@@ -191,11 +191,19 @@ curl -i http://localhost:8000/api/v1/commandes
 
 Contrôlez : statut `200`, en-tête `Content-Type: application/json`, corps JSON valide.
 
+Contrôle (d'après votre curl) : OK — statut 200, en-tête Content-Type: application/json, corps JSON valide (tableau d'objets commandes). 
+
 ### Questions
 
 1. Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?
-2. Comparez la page `/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?
+    CommandeModel::lister() fait SELECT * FROM commandes ORDER BY id puis fetchAll(PDO::FETCH_ASSOC), qui renvoie [] s'il n'y a aucune ligne. Flight::json($liste) renvoie donc un corps [] avec 200 et Content-Type: application/json. Oui, c'est du JSON valide (un tableau vide).
 
+2. Comparez la page `/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?
+    - Identiques : les données métier de base des commandes (id, client_id/animal_id, statut, montant_total, date_commande, notes, etc.).  
+    - Différentes :  
+    - Format : la page web est du HTML rendu (vue) ; l'API renvoie du JSON brut lisible par une machine.  
+    - Contenu/enrichissement : la page affiche des infos jointes et lisibles (nom/prénom du client, nom de l'animal, libellés/badges de statut, montants formatés) ; le JSON renvoie les colonnes brutes de la table (utilisateur_id, date_suppression, timestamps…) sans jointure.  
+    - Filtrage/pagination : la page applique pagination/tri/filtres et exclut les supprimées (date_suppression IS NULL) ; le JSON renvoie toutes les lignes (SELECT * FROM commandes ...) y compris les supprimées logiquement (ex. id 5), sans pagination.
 **Commit** : `feat(api): GET /api/v1/commandes`
 
 ---

@@ -2,6 +2,7 @@
 
 namespace app\models;
 
+use Flight;
 use PDO;
 use Throwable;
 

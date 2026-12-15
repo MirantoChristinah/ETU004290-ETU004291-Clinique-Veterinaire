@@ -86,6 +86,3 @@ $app->map('notFound', function () use ($app): void {
 	$app->response()->status(404);
 	$app->render('errors/404');
 });
-
-// Démarrage de l'application
-$app->start();
