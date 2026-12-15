@@ -629,3 +629,69 @@ $decalage = ($page - 1) * $limite;
 | `PUT` renvoie 200 sur un identifiant inexistant | Existence non vérifiée avant la modification |
 | La v1 a changé après la v2 | Modification du format dans le modèle au lieu du présentateur |
 | Les en-têtes de dépréciation n'apparaissent pas | Middleware non passé en troisième argument du groupe |
+
+
+
+
+
+/****************************** */
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$  curl -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:41:12 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=cmn5dd151qdi3nr7f8kc9of8h4; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-d7a1b87011aede77f0ce9aa58998c3e1' 'strict-dynamic'; style-src 'self' 'nonce-d7a1b87011aede77f0ce9aa58998c3e1'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+[{"id":1,"client_id":1,"animal_id":1,"utilisateur_id":2,"date_commande":"2026-12-11 06:45:51","statut5000,"notes":"Consultation + antiparasitaire.","date_suppression":null,"date_creation":"2026-12-11 0626-12-11 06:45:51"},{"id":2,"client_id":2,"animal_id":3,"utilisateur_id":2,"date_commande":"2026-12-1ontant_total":8000,"notes":"Vermifuge \u00e0 r\u00e9cup\u00e9rer.","date_suppression":null,"date_create_modification":"2026-12-10 06:45:51"},{"id":3,"client_id":3,"animal_id":4,"utilisateur_id":1,"date_,"statut":"delivered","montant_total":47000,"notes":"Toilettage et alimentation.","date_suppression":8 06:45:51","date_modification":"2026-12-08 06:45:51"},{"id":4,"client_id":1,"animal_id":2,"utilisate12-01 06:45:51","statut":"cancelled","montant_total":10000,"notes":"Commande annul\u00e9e par le clieate_creation":"2026-12-01 06:45:51","date_modification":"2026-12-01 06:45:51"},{"id":5,"client_id":2,d":1,"date_commande":"2026-12-06 06:45:51","statut":"validated","montant_total":35000,"notes":"Comman.","date_suppression":"2026-12-10 06:45:51","date_creation":"2026-12-06 06:45:51","date_modification","client_id":5,"animal_id":6,"utilisateur_id":2,"date_commande":"2026-12-14 08:54:36","statut":"valides":null,"date_suppression":null,"date_creation":"2026-12-14 08:54:36","date_modification":"2026-12-1
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ clear 
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i http://localhost:8000/api/v1/commandes/99999 
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:07:41 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=bj04533j2ljku4959n4gd296e7; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-fc063b58eeda5569e6a615d399be0ab8' 'strict-dynamic'; style-src 'self' 'nonce-fc063b58eeda5569e6a615d399be0ab8'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+{"erreur":"Commande introuvable"}miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i http://localhost:8000/api/curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:07:48 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=e7ulpod5kqn2r0udn9q47gbm6j; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-ce2fafea08bb77881b5c2f828f4405f6' 'strict-dynamic'; style-src 'self' 'nonce-ce2fafea08bb77881b5c2f828f4405f6'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Content-Type: application/json
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ 

@@ -94,3 +94,13 @@ $app->map('notFound', function () use ($app): void {
 	$app->response()->status(404);
 	$app->render('errors/404');
 });
+
+$app->map('error', function (Throwable $error) use ($app): void {
+	$url = Flight::request()->url;
+	if (is_string($url) && str_starts_with($url, '/api')) {
+		Reponse::erreur('Erreur interne du serveur', 500);
+		return;
+	}
+
+	throw $error;
+});
