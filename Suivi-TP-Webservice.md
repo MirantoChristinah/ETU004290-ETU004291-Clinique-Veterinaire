@@ -23,7 +23,7 @@
 | 7 | Version 2 | `Fait` | 45min | 4daacea |
 | 8 | Dépréciation de la v1 | `Fait` | 10min | 23a6f53 |
 | 9 | Documentation | `Fait` | 20min | 6866636 |
-| 10 | Facultatif | `Fait` | 30min | — (travail local) |
+| 10 | Facultatif | `Fait` | 30min | c3a7cbf |
 
 ---
 
