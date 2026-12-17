@@ -15,15 +15,15 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | `Fait` | 15min | 5c0f284 |
 | 1 | Isoler le modèle | `Fait` | 15min | 5c0f284 |
-| 2 | Première route API v1 | `Fait` | 17min | 687568eb0276c4973ec92327f62ea9d7b0444174 |
-| 3 | Codes HTTP et erreurs JSON | `Fait` | 19min | e8578818c72c7c63d4d34a205c9929567a03d5c4 |
-| 4 | POST, PUT, DELETE | `Fait` | 16min | 920ef00a5e63d1ae5a47330df5f21cd9bc029dd9 | 
-| 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| 2 | Première route API v1 | `Fait` | 17min | 687568e |
+| 3 | Codes HTTP et erreurs JSON | `Fait` | 19min | e857881 |
+| 4 | POST, PUT, DELETE | `Fait` | 16min | 920ef00 |
+| 5 | Validation et format d'erreur v1 | `Fait` | 20min | 003226c / 51d29df |
+| 6 | Pourquoi versionner (exercice) | `Fait` | 15min | — (réponses dans le suivi) |
+| 7 | Version 2 | `Fait` | 45min | 4daacea |
+| 8 | Dépréciation de la v1 | `Fait` | 10min | 23a6f53 |
+| 9 | Documentation | `Fait` | 20min | 6866636 |
+| 10 | Facultatif | `Fait` | 30min | — (travail local) |
 
 ---
 
@@ -209,31 +209,18 @@ Content-type: text/html; charset=UTF-8
 
 ```
 (commande + réponse)
-commande: 
+commande:
 curl -i -X POST http://localhost:8000/api/v1/commandes \
   -H "Content-Type: application/json" -d '{"client":"","montant":-5}'
 
-
 reponse:
 HTTP/1.1 400 Bad Request
-Host: localhost:8000
-Date: Tue, 15 Dec 2026 15:44:20 GMT
-Connection: close
-X-Powered-By: PHP/8.4.28
-Set-Cookie: vetcare_session=24ba4fe313ff9b497f0e1495a41170b3; path=/; HttpOnly; SameSite=Lax
-Expires: Thu, 19 Nov 1981 08:52:00 GMT
-Cache-Control: no-store, no-cache, must-revalidate
-Pragma: no-cache
-X-Frame-Options: SAMEORIGIN
-Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-b384ce82c49901bb5c3fb19dc22bd0a5' 'strict-dynamic'; style-src 'self' 'nonce-b384ce82c49901bb5c3fb19dc22bd0a5'; img-src 'self' data:;
-X-XSS-Protection: 1; mode=block
-X-Content-Type-Options: nosniff
-Referrer-Policy: no-referrer-when-downgrade
-Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-Permissions-Policy: geolocation=()
 Content-Type: application/json
 
+{"erreur":"client : obligatoire"}
 ```
+
+> La validation est commune (`CommandeModel::valider()`), utilisée par POST/PUT v1 et v2 (format d'erreur différent selon la version).
 
 ## Partie 7 — Liste v2 avec pagination et filtre
 
@@ -317,13 +304,49 @@ La v1 renvoie toujours les champs bruts de la base (aucune enveloppe, aucun reno
 
 ### Réponses aux questions
 
-
+1. **Pourquoi pas dupliquer le SQL entre v1 et v2 ?** Les deux versions appellent le même `CommandeModel` (SQL/validation centralisés) ; seuls le contrôleur et le présentateur de chaque version formatent la réponse.
+2. **Où modifier une nouvelle règle de validation ? Combien de fichiers ?** Dans `CommandeModel::valider()` (1 fichier). v1, v2 (et le web) l’utilisent déjà ; seul le format de réponse d’erreur diffère par contrôleur.
+3. **Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi pas fait ?** Le filtre `?statut=` (paramètre facultatif) est compatible sans casser le comportement par défaut ; on l’a réservé à la v2 pour garder la v1 figée comme référence de non-régression et parce que la pagination/enveloppe `meta` change la forme de réponse.
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
+```bash
+curl -i http://localhost:8000/api/v1/commandes | head -n 20
 ```
-(commande + en-têtes reçus)
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-API-Version: 2
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+
+[ ... corps JSON v1 inchangé ... ]
 ```
+
+Vérification complémentaire : `GET /api/v9/commandes` → `404` JSON `{"erreur":"Route introuvable"}`.
+
+### Partie 10 — Facultatif
+
+```bash
+# 1) Versions disponibles
+curl -s http://localhost:8000/api
+
+# 2) En-tête X-API-Version
+curl -s -I http://localhost:8000/api/v2/commandes | grep X-API-Version
+
+# 3) Négociation par Accept (en plus de l'URL)
+curl -s -H "Accept: application/vnd.vetcare.v1+json" http://localhost:8000/api/commandes
+curl -s -H "Accept: application/vnd.vetcare.v2+json" http://localhost:8000/api/commandes
+```
+
+Résultats (vérifiés) :
+- `GET /api` → liste `v1` (dépréciée, sunset) et `v2` (stable).
+- `X-API-Version: 2` présent sur les réponses.
+- Négociation `Accept` : `vnd.vetcare.v1+json` renvoie le format v1 (+ en-têtes de dépréciation), `vnd.vetcare.v2+json` renvoie le format v2.
+- Test contrat v1 : `tests/v1_contract.sh` (échoue si un champ/format v1 change).
+- OpenAPI + Swagger UI : `docs/openapi.yaml`, `public/openapi.yaml`, `public/api-docs.html` (ouvrir `/api-docs.html`).
 
 ---
 
@@ -331,12 +354,12 @@ La v1 renvoie toujours les champs bruts de la base (aucune enveloppe, aucun reno
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Les anciens clients peuvent continuer à fonctionner sans utiliser ce nouveau champ. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Les anciens clients ne trouvent plus le champ `date_cmd`. |
+| 3 | Transformer `montant` en objet `{valeur, devise}` | Cassant | Le montant n'est plus un nombre, donc les anciens clients ne peuvent plus le traiter de la même façon. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Les anciens clients peuvent continuer à utiliser l'API sans ce nouveau paramètre. |
+| 5 | Mettre la liste dans un objet `{ "data": [...] }` | Cassant | Les anciens clients attendent une liste, mais reçoivent maintenant un objet. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Les anciens clients attendent une réponse 200, mais reçoivent maintenant une erreur 404. |
 
 ---
 
@@ -371,12 +394,13 @@ Le filtre facultatif `?statut=...` (et la pagination facultative) : sans paramè
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | oui | — |
+| Un élément | oui | — |
+| Élément inexistant (404) | oui | — |
+| Création | oui (testé hors script de ref car écriture) | — |
+| Validation (400) | oui | — |
+| Suppression | oui (testé hors script de ref car écriture) | — |
+| Route inconnue / JSON invalide / PUT 404 | oui | — |
 
 
 
@@ -397,9 +421,9 @@ Résultat : `diff` vide → **la v1 est identique octet pour octet** après la p
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
-| | | |
-| | | |
+| 4 | Réponse 204 avec corps / content-type selon le serveur | Forcer `status(204)` puis `send()` sans corps JSON. |
+| 7 | Garder la v1 identique tout en ajoutant pagination/filtre au modèle | Paramètres optionnels (`$statut`, `$limite`, `$decalage`) avec valeurs par défaut conservant le comportement v1. |
+| 8 | 500 sur `/api/v1` après ajout du middleware (classe non chargée + groupe v1 imbriqué en double) | Correction de `app/api/routes.php` : `require` du middleware + un seul `Flight::group('/api/v1', ..., [new DeprecationMiddleware()])`. |
 
 ---
 
@@ -409,13 +433,13 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| 7 | Assistant IA (chat) | Structurer le contrôleur v2 (enveloppe data/meta, pagination, filtre) | Adaptée au schéma réel `commandes` du projet | `curl` sur `/api/v2/commandes?...` + comparaison v1 |
+| 8 | OpenCode (agent) | Diagnostiquer le 500 sur `/api/v1` et appliquer le middleware de dépréciation | Adaptée (correction du group imbriqué / require manquant) | `php -l`, `curl -i` (headers Deprecation/Sunset/Link), 404 JSON sur `/api/v9` |
+| 10 | OpenCode (agent) | Ajouter GET /api, X-API-Version, négociation Accept, test contrat v1, OpenAPI+Swagger | Adaptée/vérifiée | `curl /api`, `curl -H Accept:... /api/commandes`, script contrat |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+> Lors de la partie 8, le middleware était instancié dans un groupe `/api/v1` imbriqué en double et sans `require` de la classe `DeprecationMiddleware` dans `routes.php`, ce qui provoquait une erreur fatale (500) sur toutes les requêtes. Correction : un seul groupe v1 avec le middleware en 3e argument et `require_once` explicite.
 
 ---
 
@@ -423,8 +447,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| ETU004291 | Parties 0-4, 7 (v2/pagination/filtre), tests | Relecture parties 5, 8, 9 |
+| ETU004290 | Parties 5-6, 8-9, partie 10 (facultatif) | Relecture parties 2-4, 7 |
 
 ---
 
@@ -432,11 +456,11 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. Séparer modèle / contrôleur / présentation permet de réutiliser la même logique métier (SQL + validation) pour le web et plusieurs versions d'API.
+2. Versionner une API (ici par URL) et distinguer changements compatibles/cassants évite de casser les clients existants.
+3. La dépréciation doit être annoncée (en-têtes `Deprecation`, `Sunset`, `Link`) et vérifiée par des tests de non-régression avant retrait.
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
+Ajouter une authentification API (JWT) cohérente sur les routes `/api/*` et des tests automatisés plus complets (PHPUnit/CI) couvrant aussi les cas d'écriture v2 et la négociation `Accept`.
 

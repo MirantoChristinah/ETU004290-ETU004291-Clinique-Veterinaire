@@ -33,5 +33,6 @@ class SecurityHeadersMiddleware
 		$this->app->response()->header('Referrer-Policy', 'no-referrer-when-downgrade');
 		$this->app->response()->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
 		$this->app->response()->header('Permissions-Policy', 'geolocation=()');
+		$this->app->response()->header('X-API-Version', '2');
 	}
 }

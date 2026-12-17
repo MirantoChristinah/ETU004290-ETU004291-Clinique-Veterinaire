@@ -1,0 +1,175 @@
+openapi: 3.0.3
+info:
+  title: VetCare API - Commandes
+  version: "2.0"
+  description: |
+    API REST des commandes (VetCare). La v1 est dépréciée (Sunset: 2027-06-30T23:59:59Z).
+    Versionnement par URL (/api/v1, /api/v2) et négociation par en-tête Accept
+    (application/vnd.vetcare.v1+json / application/vnd.vetcare.v2+json) sur /api/commandes.
+servers:
+  - url: http://localhost:8000
+paths:
+  /api:
+    get:
+      summary: Liste les versions disponibles
+      responses:
+        '200':
+          description: Versions
+  /api/v1/commandes:
+    get:
+      summary: Lister les commandes (v1, dépréciée)
+      responses:
+        '200':
+          description: Tableau de commandes (format brut v1)
+          headers:
+            Deprecation:
+              schema: { type: string }
+            Sunset:
+              schema: { type: string }
+            Link:
+              schema: { type: string }
+    post:
+      summary: Créer une commande (v1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                client_id: { type: integer }
+                animal_id: { type: integer }
+                utilisateur_id: { type: integer }
+                statut: { type: string }
+                notes: { type: string }
+      responses:
+        '201': { description: Créée }
+        '400': { description: Données invalides (erreur string v1) }
+  /api/v1/commandes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Lire une commande (v1)
+      responses:
+        '200': { description: Commande }
+        '404': { description: Introuvable }
+    put:
+      summary: Modifier une commande (v1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { description: Modifiée }
+        '400': { description: Données invalides }
+        '404': { description: Introuvable }
+    delete:
+      summary: Supprimer une commande (v1)
+      responses:
+        '204': { description: Supprimée }
+        '404': { description: Introuvable }
+  /api/v2/commandes:
+    get:
+      summary: Lister les commandes (v2, paginée/filtrable)
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limite
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: statut
+          in: query
+          schema: { type: string, enum: [draft, validated, delivered, cancelled] }
+      responses:
+        '200':
+          description: Liste enveloppée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V2Liste'
+    post:
+      summary: Créer une commande (v2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '201': { description: Créée (enveloppe data) }
+        '400': { description: Erreur structurée }
+  /api/v2/commandes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Lire une commande (v2)
+      responses:
+        '200':
+          description: Commande enveloppée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V2Une'
+        '404': { description: Introuvable (erreur structurée) }
+    put:
+      summary: Modifier une commande (v2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200': { description: Modifiée }
+        '400': { description: Erreur structurée }
+        '404': { description: Introuvable }
+    delete:
+      summary: Supprimer une commande (v2)
+      responses:
+        '204': { description: Supprimée }
+        '404': { description: Introuvable }
+components:
+  schemas:
+    V2Commande:
+      type: object
+      properties:
+        id: { type: integer }
+        client: { type: string }
+        montant:
+          type: object
+          properties:
+            valeur: { type: integer }
+            devise: { type: string, example: MGA }
+        statut: { type: string }
+        date_commande: { type: string, format: date }
+    V2Liste:
+      type: object
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/V2Commande' }
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            limite: { type: integer }
+            total: { type: integer }
+    V2Une:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/V2Commande' }
+    V2Erreur:
+      type: object
+      properties:
+        erreur:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            champs: { type: object }
