@@ -418,12 +418,11 @@ Résultat : `diff` vide → **la v1 est identique octet pour octet** après la p
 ---
 
 ## 6. Difficultés rencontrées
-
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| 4 | Réponse 204 avec corps / content-type selon le serveur | Forcer `status(204)` puis `send()` sans corps JSON. |
-| 7 | Garder la v1 identique tout en ajoutant pagination/filtre au modèle | Paramètres optionnels (`$statut`, `$limite`, `$decalage`) avec valeurs par défaut conservant le comportement v1. |
-| 8 | 500 sur `/api/v1` après ajout du middleware (classe non chargée + groupe v1 imbriqué en double) | Correction de `app/api/routes.php` : `require` du middleware + un seul `Flight::group('/api/v1', ..., [new DeprecationMiddleware()])`. |
+| 4 | La réponse 204 envoyait parfois un corps ou un mauvais type de contenu selon le serveur. | Utiliser `status(204)` puis `send()` sans envoyer de contenu JSON. |
+| 7 | Ajouter la pagination et les filtres sans modifier le fonctionnement de la v1. | Utiliser des paramètres facultatifs (`$statut`, `$limite`, `$decalage`) avec des valeurs par défaut pour garder le fonctionnement de la v1. |
+| 8 | Erreur 500 sur `/api/v1` à cause du middleware non chargé et du groupe v1 déclaré deux fois. | Corriger `app/api/routes.php` en chargeant le middleware avec `require` et en déclarant un seul groupe `/api/v1`. |
 
 ---
 
@@ -433,9 +432,9 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| 7 | Assistant IA (chat) | Structurer le contrôleur v2 (enveloppe data/meta, pagination, filtre) | Adaptée au schéma réel `commandes` du projet | `curl` sur `/api/v2/commandes?...` + comparaison v1 |
-| 8 | OpenCode (agent) | Diagnostiquer le 500 sur `/api/v1` et appliquer le middleware de dépréciation | Adaptée (correction du group imbriqué / require manquant) | `php -l`, `curl -i` (headers Deprecation/Sunset/Link), 404 JSON sur `/api/v9` |
-| 10 | OpenCode (agent) | Ajouter GET /api, X-API-Version, négociation Accept, test contrat v1, OpenAPI+Swagger | Adaptée/vérifiée | `curl /api`, `curl -H Accept:... /api/commandes`, script contrat |
+| 7 | claude code | Structurer le contrôleur v2 (enveloppe data/meta, pagination, filtre) | Adaptée au schéma réel `commandes` du projet | `curl` sur `/api/v2/commandes?...` + comparaison v1 |
+| 8 | claude code | Diagnostiquer le 500 sur `/api/v1` et appliquer le middleware de dépréciation | Adaptée (correction du group imbriqué / require manquant) | `php -l`, `curl -i` (headers Deprecation/Sunset/Link), 404 JSON sur `/api/v9` |
+| 10 | claude code | Ajouter GET /api, X-API-Version, négociation Accept, test contrat v1, OpenAPI+Swagger | Adaptée/vérifiée | `curl /api`, `curl -H Accept:... /api/commandes`, script contrat |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -447,8 +446,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| ETU004291 | Parties 0-4, 7 (v2/pagination/filtre), tests | Relecture parties 5, 8, 9 |
-| ETU004290 | Parties 5-6, 8-9, partie 10 (facultatif) | Relecture parties 2-4, 7 |
+| ETU004291 | **Partie 0 – Préparation :** création de la branche Git, du tag `v0` et vérification du fonctionnement de l'application.<br>**Partie 1 – Isoler le modèle :** extraction des requêtes SQL dans `CommandeModel.php` et adaptation des routes web.<br>**Partie 2 – Première route API v1 :** création des routes `/api/v1`, du contrôleur V1 et récupération des commandes au format JSON.**Partie 5 – Validation et format d'erreur v1 :** mise en place de la validation commune des données et gestion des erreurs.<br>**Partie 6 – Pourquoi versionner ? :** étude des changements compatibles et cassants, ainsi que des stratégies de versionnement.<br>**Partie 7 – Version 2 :** participation à la création de la v2, notamment la pagination, les filtres et les tests de non-régression.<br>**Tests :** vérification du fonctionnement des routes et des deux versions de l'API. | Relecture et vérification des parties 3,4,8,9 ,10. |
+| ETU004290 |<br>**Partie 3 – Codes HTTP :** gestion des réponses HTTP, des erreurs 404 et des réponses JSON.<br>**Partie 4 – Écriture :** implémentation des opérations POST, PUT et DELETE. <br>**Partie 8 – Retrait de la v1 :** création du middleware de dépréciation et ajout des en-têtes HTTP.<br>**Partie 9 – Documentation :** rédaction du fichier `docs/API.md` et présentation des routes, des réponses et des différences entre les versions.<br>**Partie 10 – Améliorations facultatives :** étude et réalisation éventuelle des fonctionnalités supplémentaires. | Relecture et vérification des parties 1,5,6,7|
 
 ---
 
@@ -462,5 +461,5 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-Ajouter une authentification API (JWT) cohérente sur les routes `/api/*` et des tests automatisés plus complets (PHPUnit/CI) couvrant aussi les cas d'écriture v2 et la négociation `Accept`.
+Ajouter une authentification API (JWT) cohérente sur les routes `/api/*` 
 
