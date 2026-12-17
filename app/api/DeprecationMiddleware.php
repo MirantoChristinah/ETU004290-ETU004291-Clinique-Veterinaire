@@ -1,7 +1,7 @@
 <?php
 class DeprecationMiddleware
 {
-    public function before(): void
+    public function before(array $params = []): void
     {
         $r = Flight::response();
         $r->header('Deprecation', 'true');

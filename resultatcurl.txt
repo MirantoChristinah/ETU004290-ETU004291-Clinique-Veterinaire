@@ -1,0 +1,31 @@
+/***************** partie 8 ********************* */
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ curl -i http://localhost:8000/api/v1/commandes | head -n 20
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  1076    0  1076    0     0  41807      0 --:--:-- --:--:-- --:--:-- 43040
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 03:23:01 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: vetcare_session=8bqhf5cogaane7t1ndg9k592qg; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-a5a1637de1730eb05da79753ee31d0e4' 'strict-dynamic'; style-src 'self' 'nonce-a5a1637de1730eb05da79753ee31d0e4'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
+miranto@hp:~/L3/MrRojo/ETU004290-ETU004291-Clinique-Veterinaire$ tests/v1.sh
+Réponses v1 enregistrées dans /tmp/v1-courant
+
+
